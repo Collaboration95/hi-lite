@@ -127,7 +127,7 @@ export function coerceMove(
 ): MoveId {
   if (situation === 'opened') {
     if (zone === 'pity') return 'offer-choice';
-    if (zone === 'avoid') return 'keep-them-in';
+    if (zone === 'avoid' || zone === null) return 'keep-them-in';
     if (moveId === 'offer-choice' || LISTENING_MOVES.has(moveId)) return moveId;
     return 'ask-one-thing';
   }
@@ -195,7 +195,7 @@ export function applyRulesGuardrail(
       return {
         highlight: null,
         sigh: null,
-        move: 'offer-choice',
+        move: 'keep-them-in',
         good: false,
         zone: null,
         source: 'live',
@@ -206,7 +206,7 @@ export function applyRulesGuardrail(
         return {
           highlight: modelResult.highlight,
           sigh: null,
-          move: 'offer-choice',
+          move: 'keep-them-in',
           good: false,
           zone: null,
           source: 'live',

@@ -37,6 +37,12 @@ function startState() {
   return resolveStartState(window.location.search, getFlags());
 }
 
+interface RewriteVerdict {
+  text: string;
+  nod: boolean;
+  zone: BeamZone | null;
+}
+
 interface FocusMemory {
   el: HTMLElement | null;
   testId: string | null;
@@ -104,8 +110,8 @@ export default function App() {
   const [played, setPlayed] = useState(false);
   const [dismissedDraft, setDismissedDraft] = useState<string | null>(null);
   const [rewrite, setRewrite] = useState(init.rewrite);
-  const [nod, setNod] = useState(false);
-  const [rewriteZone, setRewriteZone] = useState<BeamZone | null>(init.situation === 'opened' ? 'pity' : null);
+  const [rewriteVerdict, setRewriteVerdict] = useState<RewriteVerdict | null>(null);
+  const [demoHoldZone, setDemoHoldZone] = useState<BeamZone | null>(null);
   const [sentText, setSentText] = useState(init.sentText);
   const [sentNod, setSentNod] = useState(init.sentNod);
   const [demoSent, setDemoSent] = useState(false);
@@ -132,6 +138,8 @@ export default function App() {
   draftRef.current = draft;
   const rewriteRef = useRef(rewrite);
   rewriteRef.current = rewrite;
+  const rewriteVerdictRef = useRef(rewriteVerdict);
+  rewriteVerdictRef.current = rewriteVerdict;
   const bridgeOpener = useRef<FocusMemory | null>(null);
   const wasBridgeOpen = useRef(init.bridge);
   const privacyOpener = useRef<FocusMemory | null>(null);
@@ -283,9 +291,6 @@ export default function App() {
     void Promise.resolve(coachDraft(sit, text)).then((r) => {
       if (id === coachReq.current) {
         setCoach(r);
-        if (!rewriteDirty.current) {
-          setRewriteZone(r.zone);
-        }
       }
     });
   }, []);
@@ -332,8 +337,8 @@ export default function App() {
     setCoach(null);
     setPlayed(false);
     setDismissedDraft(null);
-    setNod(false);
-    setRewriteZone(null);
+    setRewriteVerdict(null);
+    setDemoHoldZone(null);
     go('draft');
   };
 
@@ -363,8 +368,8 @@ export default function App() {
       bridgeSeenText.current = null;
     }
     setRewrite(draft);
-    setNod(false);
-    setRewriteZone(coach ? coach.zone : null);
+    setRewriteVerdict(null);
+    setDemoHoldZone(null);
     go('rewrite');
   };
 
@@ -377,30 +382,38 @@ export default function App() {
     async (text: string) => {
       const sit = situation ?? 'heavy';
       const trimmed = text.trim();
+      setDemoHoldZone(null);
       if (!trimmed) {
-        setNod(false);
-        if (sit === 'opened') setRewriteZone(coachRef.current ? coachRef.current.zone : null);
+        setRewriteVerdict(null);
         return;
       }
-      if (classify(text).level === 'clear') {
+      const safety = classify(text);
+      if (safety.level === 'clear') {
+        setRewriteVerdict(null);
         if (!shouldOpenClearRiskBridge(text, 'auto', bridgeSeenText.current)) return;
         bridgeSeenText.current = trimmed;
         openBridge();
         return;
       }
+      if (safety.level === 'ambiguous') {
+        setRewriteVerdict({ text, nod: false, zone: null });
+        return;
+      }
       if (looksPasted(text)) {
-        setNod(false);
+        setRewriteVerdict({ text, nod: false, zone: null });
         return;
       }
       const r = await Promise.resolve(checkRewrite(sit, text));
+      if (text !== rewriteRef.current) return;
       const hostile = isHostileDraft(text);
-      if (sit === 'opened') {
-        setRewriteZone(r.zone);
-      }
-      setNod((was) => {
-        const nextNod = !hostile && r.nod;
-        if (nextNod && !was) pop();
-        return nextNod;
+      const nextNod = !hostile && r.nod;
+      const prevVerdict = rewriteVerdictRef.current;
+      const wasNod = prevVerdict?.text === text && prevVerdict.nod;
+      if (nextNod && !wasNod) pop();
+      setRewriteVerdict({
+        text,
+        nod: nextNod,
+        zone: sit === 'opened' ? r.zone : null,
       });
     },
     [situation, openBridge],
@@ -460,8 +473,8 @@ export default function App() {
     setCoach(null);
     setPlayed(false);
     setDismissedDraft(null);
-    setNod(false);
-    setRewriteZone(null);
+    setRewriteVerdict(null);
+    setDemoHoldZone(null);
     setCheckin(false);
     setPasted(false);
     go(flags.demo ? 'lock' : 'situation');
@@ -505,7 +518,15 @@ export default function App() {
       const addBudget = Math.max(120, totalMs - delBudget);
       const startTime = performance.now();
 
-      if (isRewrite) rewriteDirty.current = true;
+      if (isRewrite) {
+        rewriteDirty.current = true;
+        setRewriteVerdict(null);
+        const startZone =
+          situation === 'opened'
+            ? (coachRef.current?.zone ?? (init.situation === 'opened' ? 'pity' : null))
+            : null;
+        setDemoHoldZone(startZone === 'pity' || startZone === 'avoid' ? startZone : null);
+      }
       bridgeSeenText.current = null;
       setDemoTyping(true);
 
@@ -555,6 +576,19 @@ export default function App() {
   }, [flags.demo, bridge, privacy, screen, situation, stopDemoTyping]);
 
   const activeSituation: SituationId = situation ?? 'heavy';
+  const rewriteSafety = rewrite.trim() ? classify(rewrite) : { level: 'none' as const, matched: null };
+  const verdictMatchesRewrite = rewriteVerdict !== null && rewriteVerdict.text === rewrite;
+  const effectiveRewriteNod = rewriteSafety.level === 'none' && verdictMatchesRewrite && rewriteVerdict.nod;
+  const effectiveRewriteZone: BeamZone | null =
+    activeSituation !== 'opened' || rewriteSafety.level !== 'none'
+      ? null
+      : verdictMatchesRewrite
+        ? rewriteVerdict.zone
+        : demoHoldZone !== null
+          ? demoHoldZone
+          : !rewriteDirty.current && rewrite === draft
+            ? (coach ? coach.zone : init.situation === 'opened' ? 'pity' : null)
+            : null;
 
   let body;
   if (bridge) {
@@ -624,14 +658,16 @@ export default function App() {
             draft={draft}
             coach={coach}
             text={rewrite}
-            nod={nod}
-            zone={rewriteZone}
+            nod={effectiveRewriteNod}
+            zone={effectiveRewriteZone}
             typing={demoTyping}
             demo={flags.demo}
             cueDismissed={dismissedDraft !== null && dismissedDraft === draft}
             onChange={(t) => {
               stopDemoTyping();
               rewriteDirty.current = true;
+              setRewriteVerdict(null);
+              setDemoHoldZone(null);
               if (bridgeSeenText.current !== null && t.trim() !== bridgeSeenText.current) {
                 bridgeSeenText.current = null;
               }

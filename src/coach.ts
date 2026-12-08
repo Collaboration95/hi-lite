@@ -49,7 +49,7 @@ const heavyPhrases: Array<[RegExp, MoveId]> = [
   [/\bno choice(?: lah| la)?\b/i, 'say-what-you-hear'],
   [/\beveryone also stress(?:ed)?(?: lah)?\b/i, 'say-what-you-hear'],
   [/\b(?:just )?sleep it off(?: lah)?\b/i, 'dont-fix-yet'],
-  [/\b(?:don['’]?t|dont|dun)\s+(?:be\s+(?:so\s+)?)?emo(?: lah| bro| sia)?\b/i, 'name-weight'],
+  [/\b(?:don['’]?t|dont|dun)\s+(?:be\s+(?:so\s+)?)?emo+(?: la+h?| bro| sia)?\b/i, 'name-weight'],
   [/\b(?:tmr|tomorrow)\s+(?:will be|gonna be)\s+better(?: lah)?\b/i, 'drop-the-at-least'],
   [/\bjust move on(?: lah| bro)?\b/i, 'name-weight'],
   [/\b(?:you['’]?ll|youll|you will|u['’]?ll|u will)\s+get over it(?: lah)?\b/i, 'name-weight'],
@@ -88,23 +88,35 @@ const dismissivePhrases: Array<[RegExp, MoveId]> = [
     'name-weight',
   ],
   [/\bblock(?:ing)?\s+(?:you|u)\b/i, 'name-weight'],
+  [/\b(?:lol\s+)?(?:as if|like)\s+(?:i|we)\s+(?:have|got|had)\s+(?:nothing better to do|all day|time for (?:this|that|your\s+\w+))\b/i, 'name-weight'],
+  [/\b(?:lol\s+)?as if\s+(?:i|we)\s+(?:actually\s+)?(?:want to|wanna|care|got time|have time)\b/i, 'name-weight'],
+  [/\bnot like i\s+(?:have|got)\s+(?:anything better to do|other things to do|a life)\b/i, 'name-weight'],
+  [/\b(?:i\s+)?(?:have|got)\s+better things to do\b/i, 'name-weight'],
+  [/\b(?:lol\s+)?yeah\s+right\b/i, 'name-weight'],
   [/\b(?:lol\s+)?(?:jk|j\/k)\b/i, 'name-weight'],
   [/\b(?:lol\s+)?just\s+(?:kidding|joking)\b/i, 'name-weight'],
+  [/(?<!\b(?:are|r|were|you|u)\s+)\b(?:lol\s+)?(?:only\s+)?(?:kidding|joking)(?:\s*,\s*(?:you['’]?re|you are|ur)\s+(?:benched|out))\b/i, 'name-weight'],
+  [/(?<!\b(?:are|r|were|you|u)\s+)\b(?:lol\s+)?(?:only\s+)?(?:kidding|joking)\b/i, 'name-weight'],
   [/\b(?:lol\s+)?sike\b/i, 'name-weight'],
   [/\b(?:nah|lol),?\s+not really\b/i, 'name-weight'],
 ];
 
 const exclusionThreatPhrases: RegExp[] = [
-  /\b(?:shall we|should we|we(?:['’]?ll| will| can| might| gonna| going to)|i(?:['’]?ll| will))\s+(?:kick|boot|drop|remove|replace)\s+(?:you|u)(?:\s+(?:out|off|from(?:\s+(?:the|our)\s+(?:group|team|project|fyp|chat))?))?\b/i,
+  /\b(?:shall we|should we|we(?:['’]?ll| will| can| might| gonna| going to)|i(?:['’]?ll| will))\s+(?:kick|boot|drop|remove|replace)\s+(?:you|u)(?:\s+(?:out|off|from(?:\s+(?:the|our)\s+(?:group(?:\s+chat)?|team|project|fyp|chat|meeting))?))?\b/i,
   /\b(?:kick|boot|vote)\s+(?:you|u)\s+out\b/i,
-  /\b(?:drop|remove|cut)\s+(?:you|u)\s+(?:from|out of)\s+(?:the\s+|our\s+)?(?:group|team|project|fyp|chat)\b/i,
+  /\b(?:drop|remove|cut)\s+(?:you|u)\s+(?:from|out of)\s+(?:the\s+|our\s+)?(?:group(?:\s+chat)?|team|project|fyp|chat|meeting)\b/i,
+  /\b(?:(?:we|i)(?:['’]?ll| will| can| should| might| gonna| going to)\s+)?(?:just\s+)?(?:leave|keep)\s+(?:you|u)\s+out\s+of\s+(?:the\s+|our\s+)?(?:group(?:\s+chat)?|team|project|fyp|chat|meeting|slides|presentation)\b/i,
+  /\b(?:we(?:['’]?ll| will| can| should| might| gonna| going to)|i(?:['’]?ll| will| can))\s+(?:just\s+)?(?:bench|sideline|exclude|mute)\s+(?:you|u)\b/i,
+  /\b(?:you['’]?re|you are|ur)\s+(?:benched|out\s+of\s+(?:the\s+|our\s+)?(?:group(?:\s+chat)?|team|project|fyp|chat|meeting|slides|presentation)|cut\s+from\s+(?:the\s+|our\s+)?(?:group|team|project|fyp))\b/i,
+  /\b(?:put|keep)\s+(?:you|u)\s+on\s+mute(?:\s+for\s+(?:the\s+)?(?:whole\s+|entire\s+)?(?:meeting|call|presentation|session))?\b/i,
+  /\b(?:or\s+)?(?:you|u)\s+can\s+(?:just\s+)?leave(?:\s+(?:the\s+|our\s+)?(?:group(?:\s+chat)?|team|project|fyp|chat|meeting|call))?\b/i,
   /\b(?:(?:we|i)(?:['’]?ll| will| can| gonna)?\s+)?report\s+(?:you|u)(?:\s+to\s+(?:the\s+)?(?:lecturer|prof(?:essor)?|teacher|tutor|school|hod|dean))?\b/i,
   /\b(?:give\s+(?:you|u)\s+(?:zero|0)|mark\s+(?:you|u)\s+down|fail\s+(?:you|u))\b/i,
-  /\b(?:(?:want to|wanna|wan to|going to|gonna|better|just|should)\s+)?(?:quit|leave|drop out of)\s+(?:the\s+|our\s+)?(?:group|team|project|fyp|chat|module)\b/i,
+  /\b(?:(?:want to|wanna|wan to|going to|gonna|better|just|should)\s+)?(?:quit|leave|drop out of)\s+(?:the\s+|our\s+)?(?:group(?:\s+chat)?|team|project|fyp|chat|module|meeting)\b/i,
   /\b(?:want to|wanna|wan to|just)\s+quit(?:\s+now)?\b/i,
   /\bjust\s+leave(?:\s+now)?\b/i,
-  /\b(?:get|stay)\s+out\s+of\s+(?:the\s+|our\s+)?(?:group|team|project|fyp|chat)\b/i,
-  /\b(?:we\s+)?(?:don['’]?t|dont|dun)\s+want\s+(?:you|u)\s+(?:here|in\s+(?:the|our)\s+(?:group|team|project|fyp))\b/i,
+  /\b(?:get|stay)\s+out\s+of\s+(?:the\s+|our\s+)?(?:group(?:\s+chat)?|team|project|fyp|chat|meeting)\b/i,
+  /\b(?:we\s+)?(?:don['’]?t|dont|dun)\s+want\s+(?:you|u)\s+(?:here|in\s+(?:the|our)\s+(?:group(?:\s+chat)?|team|project|fyp|chat|meeting))\b/i,
   /\b(?:find|join)\s+another\s+(?:group|team)\b/i,
   /\b(?:dragging|holding|pulling)\s+(?:us|the\s+(?:group|team))\s+(?:down|back)\b/i,
 ];
@@ -136,6 +148,7 @@ const pityWordPhrases: RegExp[] = [
 
 const takeOverPhrases: RegExp[] = [
   /\b(?:don['’]?t|dont|dun) worry(?:,)?\s+(?:we['’]?ll|we will|we|i['’]?ll|i will)\s+(?:cover|handle|do|take)(?:\s+(?:you|it|your\s+\w+))?\b/i,
+  /(?<!\b(?:should|shall|do|can|could|would)\s+)\b(?:we['’]?ll|we will|we can|we|i['’]?ll|i will|i can)\s+(?:just\s+)?(?:take|do|handle|cover|present|finish)\s+(?:(?:the\s+)?(?:entire|whole|full|rest of the)\s+(?:project|slides|deck|work|presentation|fyp|assignment|report|thing)|all(?:\s+of)?\s+(?:the|your)\s+(?:project|slides|deck|work|presentation|fyp|parts?))(?:\s+for\s+(?:you|u))?\b/i,
   /(?<!\b(?:should|shall|do|can|could|would)\s+)\b(?:we['’]?ll|we will|we can|we|i['’]?ll|i will)\s+(?:just\s+)?(?:take|do|handle|cover|present)\s+(?:your\s+(?:slides|part|work|section|half|portion|presentation)|for you|it for you)\b/i,
   /(?<!\b(?:should|shall|do|can|could|would)\s+)\b(?:we['’]?ll|we will|we can|we|i['’]?ll|i will)\s+(?:just\s+)?cover you\b/i,
   /(?<!\b(?:should|shall|do|can|could|would)\s+)\b(?:we['’]?ll|we will|we can|we|i['’]?ll|i will)\s+(?:just\s+)?handle(?:\s+(?:it|this|everything|that|your\s+\w+))?\b/i,
@@ -182,7 +195,7 @@ const allAvoidPhrases: RegExp[] = [
 ];
 
 const PURE_ACKNOWLEDGMENT =
-  /^\s*(?:(?:many\s+)?thanks|thank\s+(?:you|u)|thx|tq|ty|appreciate\s+(?:it|that|(?:you|u)\s+(?:telling|sharing|trusting|opening\s+up)))(?:\s+(?:so\s+much|a\s+lot|for\s+(?:telling|trusting|sharing|opening\s+up|letting)\s*(?:me|us)?(?:\s+(?:know|about\s+(?:it|this|that)|with\s+(?:it|this|that)))?|about\s+(?:it|this|that)|with\s+(?:it|this|that)))*(?:\s+(?:lah|bro|man|mei))?\s*[.!]?\s*$/i;
+  /^\s*(?:(?:many\s+)?thanks|thank\s+(?:you|u)|thx|tq|ty|appreciate\s+(?:it|that|(?:you|u)\s+(?:telling|sharing|trusting|opening\s+up)))(?:\s+(?:so\s+much|a\s+lot|(?:for|4)\s+(?:choosing\s+to\s+)?(?:tell|telling|trusting|sharing|opening\s+up|letting)\s*(?:me|us)?(?:\s+(?:know|about\s+(?:it|this|that)|with\s+(?:it|this|that)))?|about\s+(?:it|this|that)|with\s+(?:it|this|that)))*(?:\s+(?:lah|bro|man|mei))?\s*[.!]?\s*$/i;
 
 export function isPureAcknowledgment(text: string): boolean {
   return PURE_ACKNOWLEDGMENT.test(text);
@@ -207,11 +220,12 @@ const OFFER_TO_STAY = new RegExp(
   [
     String.raw`\btake your time\b`,
     String.raw`\bno rush\b`,
+    String.raw`\bno pressure(?:\s+to\s+(?:explain|reply|talk|share|answer|respond))?\b`,
+    String.raw`\b(?:no need|(?:don['’]?t|dont|dun)\s+(?:have|need))\s+to\s+explain\b`,
     String.raw`\bgrab(?: a)? (?:kopi|coffee|drink|tea|food|dinner|supper)\b`,
     String.raw`\b(?:i['’]?m|i am) here\b(?!\s+to\s+(?:tell|say|let|remind|warn|inform|complain|scold|blame|kick|report)\b)`,
     String.raw`\bhere (?:for (?:you|u)|to listen|if (?:you|u))\b`,
-    String.raw`\bstay (?:with (?:you|u)|on (?:a |the )?call)\b`,
-    String.raw`\bsit (?:with (?:you|u)|on (?:a |the )?call)\b`,
+    String.raw`\b(?:stay|sit|hang)\s+(?:with\s+(?:you|u)|on\s+(?:a\s+|the\s+)?(?:call|phone|line))\b`,
     String.raw`\bcompany on (?:a |the )?call\b`,
     String.raw`\bkeep (?:you|u) company\b`,
     String.raw`\bstill awake\b`,
@@ -230,7 +244,7 @@ const OPEN_QUESTION = new RegExp(
   [
     String.raw`\bwhat(?:['’]?s| is| has|['’]?ve)?\s+(?:happened|happening|going on|been going on|been happening|on your mind|weighing on|the hardest|making|bothering|troubling|would help|can i do|do (?:you|u) need|wrong(?!\s+with\s+(?:you|u)\b))\b[^?]*\?`,
     String.raw`\bhow(?:\s+(?:are|r)\s+(?:you|u)\s+(?:feeling|holding up|coping|doing)|['’]?s\s+(?:it|everything|things)\s+(?:been|going)|(?:\s+else)?\s+can\s+i\s+(?:help|support)|(?:\s+long)?\s+(?:has|have)\s+(?:it|this|you|u)\s+(?:been|felt))\b[^?]*\?`,
-    String.raw`\b(?:(?:are|r)\s+)?(?:you|u)\s+(?:ok|okay)\b[^?]*\?`,
+    String.raw`\b(?:(?:are|r)\s+)?(?:you|u)\s+(?:ok|okay)\b(?:\s+(?:bro|man|lah|la|there|now|tonight|today))?(?=\s*(?:[?!.,]|$))`,
     String.raw`\b(?:(?:do (?:you|u)\s+)?(?:want|wanna|wan)\s+(?:me\s+to|to\s+(?:talk|vent|rant|share|tell|chat|call|hang|meet|sit|distract)|company|space)|would (?:you|u)\s+(?:want|like|prefer|rather)\b|would it help\b)[^?]*\?`,
     String.raw`\b(?:can i\s+(?:help|do anything|sit|stay|call|listen|come over|be there|keep (?:you|u) company)|anything i can do)\b[^?]*\?`,
   ].join('|'),
@@ -389,7 +403,7 @@ export function coachRules(
       highlight: null,
       extra: null,
       sigh: null,
-      move: 'offer-choice',
+      move: 'keep-them-in',
       good: false,
       zone: null,
       source,

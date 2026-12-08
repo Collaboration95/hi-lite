@@ -560,30 +560,177 @@ try {
   await tid(page, 'screen-draft').waitFor(WAIT_OPTS);
 
   // ---------- Bridge loop fix: auto check stays debounced, explicit Copy still reopens bridge ----------
-  const DIRECT_ASK = 'Are you thinking about suicide?';
+  const CLEAR_RISK_REWRITE = 'I might hurt myself tonight';
   await page.goto(`${BASE}?screen=rewrite&chip=heavy`);
   await tid(page, 'screen-rewrite').waitFor(WAIT_OPTS);
-  await tid(page, 'rewrite-input').fill(DIRECT_ASK);
+  await tid(page, 'rewrite-input').fill(CLEAR_RISK_REWRITE);
   await assertBridge(page);
   await tid(page, 'bridge-close').click();
   await tid(page, 'screen-rewrite').waitFor(WAIT_OPTS);
   await page.waitForTimeout(900);
   if (await tid(page, 'bridge').count()) throw new Error('bridge re-opened in a loop for unchanged rewrite text');
   const retainedRewrite = await tid(page, 'rewrite-input').inputValue();
-  if (retainedRewrite !== DIRECT_ASK) {
+  if (retainedRewrite !== CLEAR_RISK_REWRITE) {
     throw new Error(`rewrite text lost after closing bridge (got ${JSON.stringify(retainedRewrite)})`);
   }
   const activeAfterBridge = await page.evaluate(() => ({
     testId: document.activeElement?.getAttribute('data-testid'),
     pos: document.activeElement?.selectionStart,
   }));
-  if (activeAfterBridge.testId !== 'rewrite-input' || activeAfterBridge.pos !== DIRECT_ASK.length) {
+  if (activeAfterBridge.testId !== 'rewrite-input' || activeAfterBridge.pos !== CLEAR_RISK_REWRITE.length) {
     throw new Error(`caret not restored after closing bridge: ${JSON.stringify(activeAfterBridge)}`);
   }
   await tid(page, 'copy').click();
   await assertBridge(page);
   await tid(page, 'bridge-close').click();
   await tid(page, 'screen-rewrite').waitFor(WAIT_OPTS);
+
+  // ---------- R7 issue 2: approved edit -> clear-risk edit -> Back shows calm return state (no stale nod/beam) ----------
+  await page.goto(`${BASE}?screen=rewrite&chip=heavy`);
+  await tid(page, 'screen-rewrite').waitFor(WAIT_OPTS);
+  await tid(page, 'rewrite-input').fill('text me anytime');
+  await tid(page, 'nod').waitFor(WAIT_OPTS);
+  await tid(page, 'rewrite-input').fill('i might hurt myself tonight');
+  await assertBridge(page);
+  await tid(page, 'bridge-close').click();
+  await tid(page, 'screen-rewrite').waitFor(WAIT_OPTS);
+  await tid(page, 'rewrite-checkin').waitFor(WAIT_OPTS);
+  if (await tid(page, 'nod').count()) {
+    throw new Error('stale nod survived clear-risk edit after Back on heavy rewrite');
+  }
+  const heavyCalmPose = await tid(page, 'mascot').getAttribute('data-pose');
+  if (heavyCalmPose !== 'calm') {
+    throw new Error(`expected calm mascot after clear-risk Back, got ${heavyCalmPose}`);
+  }
+  await tid(page, 'copy').click();
+  await assertBridge(page);
+  await tid(page, 'bridge-close').click();
+
+  await page.goto(`${BASE}?screen=rewrite&chip=opened`);
+  await tid(page, 'screen-rewrite').waitFor(WAIT_OPTS);
+  await tid(page, 'rewrite-input').fill('would you like to keep the intro or swap with me?');
+  await tid(page, 'nod').waitFor(WAIT_OPTS);
+  await tid(page, 'rewrite-input').fill('my friend said they want to die');
+  await assertBridge(page);
+  await tid(page, 'bridge-close').click();
+  await tid(page, 'screen-rewrite').waitFor(WAIT_OPTS);
+  await tid(page, 'rewrite-checkin').waitFor(WAIT_OPTS);
+  if (await tid(page, 'nod').count()) {
+    throw new Error('stale nod survived clear-risk edit after Back on opened rewrite');
+  }
+  const openedBackZone = await tid(page, 'beam').getAttribute('data-zone');
+  if (openedBackZone !== 'neutral') {
+    throw new Error(`expected neutral unscored beam after clear-risk Back, got ${openedBackZone}`);
+  }
+  await tid(page, 'copy').click();
+  await assertBridge(page);
+  await tid(page, 'bridge-close').click();
+
+  // ---------- R7 issue 6: direct helper safety question stays calm, no bridge loop, allows copy ----------
+  const DIRECT_ASK = 'Are you thinking about suicide?';
+  await page.goto(`${BASE}?screen=draft&chip=family`);
+  await tid(page, 'screen-draft').waitFor(WAIT_OPTS);
+  await tid(page, 'draft-input').fill(DIRECT_ASK);
+  await tid(page, 'draft-checkin').waitFor(WAIT_OPTS);
+  const draftAskText = (await tid(page, 'draft-checkin').textContent()) ?? '';
+  if (!draftAskText.includes('asking directly is okay. if they say yes, talk to a person now.')) {
+    throw new Error(`unexpected direct-ask draft check-in: ${JSON.stringify(draftAskText)}`);
+  }
+  await tid(page, 'check-draft').click();
+  await tid(page, 'screen-coach').waitFor(WAIT_OPTS);
+  if (await tid(page, 'bridge').count()) throw new Error('bridge opened on direct helper safety question');
+  await tid(page, 'coach-checkin').waitFor(WAIT_OPTS);
+  const coachAskText = (await tid(page, 'coach-checkin').textContent()) ?? '';
+  if (!coachAskText.includes('asking directly is okay. if they say yes, talk to a person now.')) {
+    throw new Error(`unexpected direct-ask coach check-in: ${JSON.stringify(coachAskText)}`);
+  }
+  if (await tid(page, 'move-card').count()) {
+    throw new Error('direct helper safety question should not show a praise/corrective move card');
+  }
+  await tid(page, 'write-reply').click();
+  await page.waitForFunction(
+    () => document.querySelector('[data-testid="copy-status"]')?.textContent?.includes('copied. paste it in WhatsApp.'),
+    undefined,
+    WAIT_OPTS,
+  );
+  const copiedDirectAsk = await page.evaluate(() => navigator.clipboard.readText());
+  if (copiedDirectAsk !== DIRECT_ASK) {
+    throw new Error(`direct-ask coach copy clipboard mismatch: ${JSON.stringify(copiedDirectAsk)}`);
+  }
+  await tid(page, 'edit-anyway').click();
+  await tid(page, 'screen-rewrite').waitFor(WAIT_OPTS);
+  await page.waitForTimeout(800);
+  if (await tid(page, 'bridge').count()) throw new Error('bridge auto-opened on direct-ask rewrite');
+  await tid(page, 'rewrite-checkin').waitFor(WAIT_OPTS);
+  if (await tid(page, 'nod').count()) throw new Error('direct-ask rewrite should not nod');
+  await tid(page, 'copy').click();
+  await page.waitForFunction(
+    () => document.querySelector('[data-testid="copy-status"]')?.textContent?.includes('copied. paste it in WhatsApp.'),
+    undefined,
+    WAIT_OPTS,
+  );
+  if (await tid(page, 'bridge').count()) throw new Error('bridge opened on direct-ask rewrite copy');
+
+  // Direct ask on opened: beam remains neutral/unscored and no bridge opens
+  await page.goto(`${BASE}?screen=draft&chip=opened`);
+  await tid(page, 'screen-draft').waitFor(WAIT_OPTS);
+  await tid(page, 'draft-input').fill(DIRECT_ASK);
+  await tid(page, 'check-draft').click();
+  await tid(page, 'screen-coach').waitFor(WAIT_OPTS);
+  await tid(page, 'coach-checkin').waitFor(WAIT_OPTS);
+  const directAskBeamZone = await tid(page, 'beam').getAttribute('data-zone');
+  if (directAskBeamZone !== 'neutral') {
+    throw new Error(`direct-ask opened beam should be neutral, got ${directAskBeamZone}`);
+  }
+
+  // ---------- R7 issue 3: long drafts (455-char & ~2000-char) keep highlight, move card, edit & talk-now reachable ----------
+  for (const [label, longDraft] of [
+    ['455-char', `${'sounds hard. '.repeat(34)}stop whining lah`],
+    ['2000-char', `${'sounds hard. '.repeat(150)}stop whining lah`],
+  ]) {
+    await page.goto(`${BASE}?screen=draft&chip=heavy`);
+    await tid(page, 'screen-draft').waitFor(WAIT_OPTS);
+    await tid(page, 'draft-input').fill(longDraft);
+    await tid(page, 'check-draft').click();
+    await tid(page, 'screen-coach').waitFor(WAIT_OPTS);
+    await tid(page, 'move-card').waitFor(WAIT_OPTS);
+    await tid(page, 'hl-mark').waitFor(WAIT_OPTS);
+    const hlText = (await tid(page, 'hl-mark').textContent())?.trim();
+    if (hlText !== 'stop whining') {
+      throw new Error(`long draft (${label}) highlight mismatch: ${JSON.stringify(hlText)}`);
+    }
+    await tid(page, 'talk-now').scrollIntoViewIfNeeded();
+    const metrics = await page.evaluate(() => {
+      const vpH = window.innerHeight;
+      const boxOf = (id) => {
+        const r = document.querySelector(`[data-testid="${id}"]`)?.getBoundingClientRect();
+        return r ? { top: Math.round(r.top), bottom: Math.round(r.bottom) } : null;
+      };
+      const paper = document.querySelector('.coach-paper');
+      const coach = document.querySelector('[data-testid="screen-coach"]');
+      return {
+        vpH,
+        hl: boxOf('hl-mark'),
+        card: boxOf('move-card'),
+        edit: boxOf('write-reply'),
+        talk: boxOf('talk-now'),
+        paperScrollable: paper ? paper.scrollHeight > paper.clientHeight : false,
+        coachOverflowY: coach ? getComputedStyle(coach).overflowY : '',
+      };
+    });
+    if (
+      !metrics.card ||
+      !metrics.edit ||
+      !metrics.talk ||
+      metrics.edit.bottom > metrics.vpH + 2 ||
+      metrics.talk.bottom > metrics.vpH + 2
+    ) {
+      throw new Error(`long draft (${label}) controls unreachable on phone: ${JSON.stringify(metrics)}`);
+    }
+    if (!metrics.paperScrollable) {
+      throw new Error(`long draft (${label}) quoted paper was not scrollable: ${JSON.stringify(metrics)}`);
+    }
+  }
 
   // ---------- Browser Back: coach -> back -> draft (and bridge -> back -> screen) ----------
   await page.goto(`${BASE}?demo=1&clean=1&screen=situation`);

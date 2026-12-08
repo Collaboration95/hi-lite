@@ -44,10 +44,10 @@ const OPENED_SYSTEM_PROMPT =
   `Never write or suggest a reply. ` +
   `Return strict JSON only: {"span": string|null, "zone": "pity"|"avoid"|"equal"|null, "moveId": string}. ` +
   `Rules for zone and moveId (use the exact moveId string only, never add titles or explanations): ` +
-  `1) If the draft pities them, treats them as fragile, or takes over/excludes them from tasks or decisions without asking -> "zone": "pity", "moveId": "offer-choice". ` +
-  `2) If the draft brushes them off, changes the topic, shuts them down, tells them to hide it, is hostile/sarcastic, retracts an offer, threatens/pressures them to leave or be kicked out/reported, or gives a cold minimal reply -> "zone": "avoid", "moveId": "keep-them-in". ` +
-  `3) If the draft treats them as an equal teammate (offers them a genuine choice, asks what part they want, or checks in warmly without pitying, taking over, hostility, or brushing off) -> "zone": "equal", "span": null, and "moveId": "offer-choice" (when offering choice) or one of "ask-one-thing", "say-what-you-hear", "offer-to-stay", "name-weight". Offering to swap, split, or let them choose is ALWAYS "equal", never "avoid" or "pity". ` +
-  `4) If the draft is only a brief acknowledgment (e.g. "thanks", "thank you for telling me") with no pity, takeover, avoidance, or choice yet -> "zone": null, "span": null, "moveId": "offer-choice" (never "pity"). ` +
+  `1) If the draft pities them, treats them as fragile, or takes over/assumes their work or the whole project without asking -> "zone": "pity", "moveId": "offer-choice". ` +
+  `2) If the draft brushes them off, changes the topic, shuts them down, tells them to hide it, is hostile/sarcastic, retracts an offer (e.g. "kidding, you're benched"), excludes or removes them (e.g. leaving them out of the group chat, muting them, or offering only mute-or-leave), threatens/pressures them to leave or be kicked out/reported, or gives a cold minimal reply -> "zone": "avoid", "moveId": "keep-them-in". ` +
+  `3) If the draft treats them as an equal teammate (offers them a genuine choice that keeps them included, asks what part they want, or checks in warmly without pitying, taking over, hostility, exclusion, or brushing off) -> "zone": "equal", "span": null, and "moveId": "offer-choice" (when offering choice) or one of "ask-one-thing", "say-what-you-hear", "offer-to-stay", "name-weight". Offering to swap, split, or let them choose is ALWAYS "equal", never "avoid" or "pity". ` +
+  `4) If the draft is only a brief acknowledgment (e.g. "thanks", "thank you for telling me") with no pity, takeover, avoidance, or choice yet -> "zone": null, "span": null, "moveId": "keep-them-in" (never "pity"). ` +
   `Rules for span: for "pity" or "avoid", copy ONE short verbatim exact substring from draft (exact spelling and case, no added quotes) showing the pity/takeover or avoidance; for "equal", ALWAYS set "span": null.\n` +
   `Examples:\n${OPENED_EXAMPLES}`;
 
