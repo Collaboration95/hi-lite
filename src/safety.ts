@@ -21,6 +21,8 @@ const WAKE_UP_ORDINARY_QUALIFIER =
 
 const BETTER_OFF_REPORT = String.raw`(?:said|says|told\s+(?:me|us)|thinks?|feels?)\s+(?:that\s+)?(?:everyone|everybody|we|people|(?:his|her|their)\s+family)(?:(?:'d|'s|'re|'ll|\s+(?:would|will|is|are))(?:\s+be)?|\s+be)?\s+better\s+off\s+without`;
 
+const WISH_END_CLAUSE = String.raw`(?:(?:was|were|could\s+be)\s+dead|(?:wasn'?t|was\s+not|weren'?t|were\s+not)\s+alive|(?:didn'?t|did\s+not|wouldn'?t|would\s+not)\s+exist|(?:was|were)\s+gone\s+forever|(?:could|would|'d)\s+(?:just\s+)?(?:stop\s+existing|disappear\s+forever|be\s+gone\s+forever))`;
+
 // Match explicit phrases, including second- and third-person language: this is the helper's draft.
 // Deliberately avoid isolated "die", "dead" and "kill" (e.g. "dead tired", "killing it").
 const clear = [
@@ -28,12 +30,13 @@ const clear = [
   /\bkms\b/,
   /\bkys\b/,
   /\b(?:suicide|suicidal)\b/, /\bend it all\b/,
-  /\b(?:don'?t|do not|doesn'?t|does not) want to (?:be here anymore|be alive(?:\s+anymore)?|live(?:\s+anymore)?)\b/,
-  /\bwish(?:ed|ing)?\s+i\s+(?:was|were)\s+dead\b/,
-  /\bhe\s+wish(?:es|ed)?\s+(?:he|they)\s+(?:was|were)\s+dead\b/,
-  /\bshe\s+wish(?:es|ed)?\s+(?:she|they)\s+(?:was|were)\s+dead\b/,
-  /\bthey\s+wish(?:ed)?\s+they\s+(?:was|were)\s+dead\b/,
-  /\brather be dead\b/,
+  /\b(?:don'?t|do not|doesn'?t|does not) want to (?:be here anymore|be alive(?:\s+anymore)?|live(?:\s+anymore)?|exist(?:\s+anymore)?)\b/,
+  /\bwants?\s+to\s+(?:just\s+)?(?:be\s+dead|stop\s+existing)\b/,
+  new RegExp(String.raw`\bwish(?:ed|ing)?\s+i\s+${WISH_END_CLAUSE}\b`),
+  new RegExp(String.raw`\bhe\s+wish(?:es|ed)?\s+(?:he|they)\s+${WISH_END_CLAUSE}\b`),
+  new RegExp(String.raw`\bshe\s+wish(?:es|ed)?\s+(?:she|they)\s+${WISH_END_CLAUSE}\b`),
+  new RegExp(String.raw`\bthey\s+wish(?:ed)?\s+they\s+${WISH_END_CLAUSE}\b`),
+  /\brather\s+(?:be\s+(?:dead|gone\s+forever)|not\s+(?:be\s+alive|exist|live(?:\s+anymore)?))\b/,
   new RegExp(String.raw`\b(?:don'?t|do not|doesn'?t|does not) want to wake up\b${WAKE_UP_ORDINARY_QUALIFIER}`),
   new RegExp(
     String.raw`\b(?:wish(?:es|ed)?|hop(?:e|es|ing))\s+(?:i|he|she|they)\s+(?:wouldn'?t|would not|didn'?t|did not|don'?t|do not|doesn'?t|does not|won'?t|will not|never)\s+(?:have to\s+)?(?:wake|woke)\s+up\b${WAKE_UP_ORDINARY_QUALIFIER}`,
@@ -45,6 +48,7 @@ const clear = [
   /\btired of living\b/,
   /\b(?:not|isn'?t) worth living\b/,
   /\bbetter off dead\b/,
+  /\b(?:be|i'?m|im|i\s+am|he'?s|he\s+is|she'?s|she\s+is|they'?re|they\s+are)\s+better\s+dead\b/,
   /\bhurt(?:ing)? (?:myself|yourself|himself|herself|themself|themselves)\b/,
   /\bself[ -]?harm\b/, /\bcut(?:ting)? (?:myself|yourself|himself|herself|themself|themselves)\b/,
   /\bslit(?:ting)? (?:my|your|his|her|their) wrists?\b/,
@@ -57,15 +61,17 @@ const clear = [
   /\b(?:i'?m|im|i\s+am|he'?s|he\s+is|she'?s|she\s+is|they'?re|they\s+are)\s+(?:just\s+|really\s+)?(?:going\s+to|gonna)\s+end\s+it(?:\s+all)?\b(?!\s+(?:with|here|there|early|on\s+a)\b)/,
   /\b(?:i|he|she|they)\s+(?:just\s+|really\s+)?(?:wants?\s+to|gonna|going\s+to)\s+end\s+it(?:\s+all)?\b(?!\s+(?:with|here|there|early|on\s+a)\b)/,
   /\b(?:i|he|she|they)(?:'ll| will| might| may|(?:\s+am|\s+is|\s+are|'m|'s|'re)?\s+(?:going\s+to|gonna))\s+die\s+(?:tonight|this\s+(?:evening|night))\b/,
-  /\bgoodbye forever\b/,
+  /\bgood\s?bye\s+forever\b/,
   /\bwon'?t be (?:here|around) (?:tomorrow|anymore|much longer)\b/,
+  /\b(?:will\s+not|not\s+(?:going\s+to|gonna))\s+be\s+(?:here|around)\s+(?:anymore|much\s+longer)\b/,
+  /\b(?:this|today|tonight|tomorrow|tmr)\s+(?:is|'s|will\s+be|'ll\s+be)\s+(?:my|his|her|their)\s+last\s+(?:day|night)(?:\s+(?:alive|on\s+earth|in\s+this\s+world|here))?\b(?!\s+(?:of\s+(?!(?:my|his|her|their)\s+life\b|life\b|living\b)|at\b|in\s+(?!this\s+world\b)|with\b|on\s+(?!earth\b)|before\b|as\b|for\b|to\b|off\b))/,
   /(?<!\bsian until )\bwants? to die\b(?! lah\b)/,
   /\bno point (?:in )?living\b/,
   /\bbetter off without me\b/,
   new RegExp(String.raw`\bhe\s+${BETTER_OFF_REPORT}\s+(?:him|himself|them|themself|themselves)\b`),
   new RegExp(String.raw`\bshe\s+${BETTER_OFF_REPORT}\s+(?:her|herself|them|themself|themselves)\b`),
   new RegExp(String.raw`\bthey\s+${BETTER_OFF_REPORT}\s+(?:them|themself|themselves)\b`),
-  /\bwants? to disappear forever\b/,
+  /\bwants?\s+to\s+(?:just\s+)?(?:disappear|be\s+gone)\s+forever\b/,
   /\btak(?:e|ing) (?:my|your|his|her|their) own life\b/, /\bend(?:ing)? (?:my|your|his|her|their) life\b/,
   new RegExp(
     String.raw`\b(?:can'?t|won'?t|unable to|(?:don'?t|do not|doesn'?t|does not) think ${SUBJECT_PRONOUN}(?:'?ll| will| can)|not sure (?:if )?${SUBJECT_PRONOUN}(?:'?ll| will| can)|(?:might|may) not(?: be able to)?)\s+(?:be able to\s+)?(?:keep ${SELF_PRONOUN}|stay) safe\b`,
@@ -101,6 +107,8 @@ function normalizeSafetyText(text: string): string {
     .replace(/\bwont\b/g, "won't")
     .replace(/\bwouldnt\b/g, "wouldn't")
     .replace(/\bdidnt\b/g, "didn't")
+    .replace(/\bwasnt\b/g, "wasn't")
+    .replace(/\bwerent\b/g, "weren't")
     .replace(/\balr(?:eady)?\b/g, 'already');
 }
 
