@@ -166,7 +166,7 @@ systemctl restart "$SERVICE.service"
 
 ok=0
 for _ in $(seq 40); do
-  if curl -fsS -o /dev/null "http://127.0.0.1:$PORT$HEALTH_PATH"; then ok=1; break; fi
+  if curl -fs -o /dev/null "http://127.0.0.1:$PORT$HEALTH_PATH"; then ok=1; break; fi
   sleep 1
 done
 if [ "$ok" != 1 ]; then
