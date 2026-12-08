@@ -317,6 +317,10 @@ try {
   await tid(page, 'sent-composer').waitFor(WAIT_OPTS);
   await tid(page, 'send-demo').click();
   await tid(page, 'reply-copied').waitFor(WAIT_OPTS);
+  const noNodBadge = (await tid(page, 'reply-copied').textContent())?.trim();
+  if (noNodBadge !== 'sent in this demo') {
+    throw new Error(`unexpected sent status badge on no-nod send: ${JSON.stringify(noNodBadge)}`);
+  }
   const noNodBubble = (await tid(page, 'sent-bubble').textContent()) ?? '';
   if (!noNodBubble.includes("poor thing, we'll take your slides")) {
     throw new Error('no-nod sent bubble did not show exact copied draft');
@@ -325,6 +329,30 @@ try {
   if (await tid(page, 'dramatised').count()) throw new Error('dramatised reply pill appeared without nod');
   await tid(page, 'start-over').waitFor(WAIT_OPTS);
   await shot(page, '15-sent-no-nod');
+
+  // ---------- Free-typed good reply in demo ends at student bubble with "sent in this demo" ----------
+  const FREE_OPENED_REWRITE = 'up to you which part you want to keep';
+  await page.goto(`${BASE}?demo=1&clean=1&screen=rewrite&chip=opened`);
+  await tid(page, 'screen-rewrite').waitFor(WAIT_OPTS);
+  await tid(page, 'rewrite-input').fill(FREE_OPENED_REWRITE);
+  await tid(page, 'nod').waitFor(WAIT_OPTS);
+  await tid(page, 'copy').click();
+  await tid(page, 'screen-sent').waitFor(WAIT_OPTS);
+  await tid(page, 'sent-composer').waitFor(WAIT_OPTS);
+  await tid(page, 'send-demo').click();
+  await tid(page, 'reply-copied').waitFor(WAIT_OPTS);
+  const freeSentBadge = (await tid(page, 'reply-copied').textContent())?.trim();
+  if (freeSentBadge !== 'sent in this demo') {
+    throw new Error(`expected "sent in this demo" after free-typed send, got ${JSON.stringify(freeSentBadge)}`);
+  }
+  const freeSentBubble = (await tid(page, 'sent-bubble').textContent()) ?? '';
+  if (!freeSentBubble.includes(FREE_OPENED_REWRITE)) {
+    throw new Error(`free-typed sent bubble mismatch: ${freeSentBubble}`);
+  }
+  await page.waitForTimeout(800);
+  if ((await tid(page, 'friend-reply').count()) || (await tid(page, 'dramatised').count())) {
+    throw new Error('free-typed non-storyboard send triggered dramatised reply');
+  }
 
   // ---------- Non-demo copy (success + clipboard failure fallback) ----------
   await page.goto(`${BASE}?screen=rewrite`);
@@ -660,6 +688,10 @@ try {
   await tid(page, 'sent-composer').waitFor(WAIT_OPTS);
   await tid(page, 'send-demo').click();
   await tid(page, 'reply-copied').waitFor(WAIT_OPTS);
+  const hostileBadge1 = (await tid(page, 'reply-copied').textContent())?.trim();
+  if (hostileBadge1 !== 'sent in this demo') {
+    throw new Error(`unexpected hostile sent badge: ${JSON.stringify(hostileBadge1)}`);
+  }
   const hostileBubble = (await tid(page, 'sent-bubble').textContent()) ?? '';
   if (!hostileBubble.includes(HOSTILE_DRAFT)) {
     throw new Error(`hostile sent bubble mismatch: ${hostileBubble}`);
@@ -685,6 +717,10 @@ try {
   await tid(page, 'screen-sent').waitFor(WAIT_OPTS);
   await tid(page, 'send-demo').click();
   await tid(page, 'reply-copied').waitFor(WAIT_OPTS);
+  const hostileBadge2 = (await tid(page, 'reply-copied').textContent())?.trim();
+  if (hostileBadge2 !== 'sent in this demo') {
+    throw new Error(`unexpected hostile rewrite sent badge: ${JSON.stringify(hostileBadge2)}`);
+  }
   await page.waitForTimeout(800);
   if ((await tid(page, 'friend-reply').count()) || (await tid(page, 'dramatised').count())) {
     throw new Error('hostile rewrite triggered dramatised reply');
@@ -809,6 +845,120 @@ try {
   if (!checkinAboveEditor) throw new Error('rewrite check-in bar is not positioned above editor');
   await tid(page, 'rewrite-input').fill('want to talk tonight?');
   await tid(page, 'rewrite-checkin').waitFor({ state: 'hidden', timeout: 3000 });
+
+  // ---------- Practice retry: ambiguous check-in immediately levels/unscores beam + approval waits for equal settle ----------
+  await page.goto(`${BASE}?demo=1&clean=1&practice=1`);
+  await tid(page, 'practice-card-fyp-groupmate').click();
+  await tid(page, 'practice-try-awkward').click();
+  await tid(page, 'check-draft').click();
+  await tid(page, 'move-card').waitFor(WAIT_OPTS);
+  await tid(page, 'write-reply').click();
+  await tid(page, 'beam').waitFor(WAIT_OPTS);
+  await page.waitForFunction(
+    () => document.querySelector('[data-testid="beam"]')?.getAttribute('data-zone') === 'pity',
+    undefined,
+    WAIT_OPTS,
+  );
+
+  const assertPracticeBeamCalmUnscored = async (label) => {
+    const state = await page.evaluate(() => {
+      const beam = document.querySelector('[data-testid="beam"]');
+      const checkin = document.querySelector('[data-testid="practice-retry-checkin"]');
+      const talk = document.querySelector('[data-testid="practice-retry-checkin-talk"]');
+      const next = document.querySelector('[data-testid="practice-next"]');
+      const mascot = beam?.querySelector('[data-testid="mascot"]');
+      return {
+        checkinVisible: Boolean(checkin && checkin.getBoundingClientRect().height > 0),
+        talkText: talk?.textContent?.trim() ?? '',
+        dataZone: beam?.getAttribute('data-zone') ?? null,
+        hasNeutralClass: beam?.classList.contains('beam-zone-neutral') ?? false,
+        hasStaticClass: beam?.classList.contains('beam-static') ?? false,
+        activeTags: beam?.querySelectorAll('.beam-tag.is-active').length ?? -1,
+        startTags: beam?.querySelectorAll('.beam-tag.is-start').length ?? -1,
+        litKnobs: beam?.querySelectorAll('.beam-knob.is-lit').length ?? -1,
+        mascotPose: mascot?.getAttribute('data-pose') ?? null,
+        hasNod: Boolean(document.querySelector('[data-testid="nod"]')),
+        nextHasLime: next?.classList.contains('btn-hl') ?? false,
+      };
+    });
+    if (
+      !state.checkinVisible ||
+      state.talkText !== 'talk to a person' ||
+      state.dataZone !== 'neutral' ||
+      !state.hasNeutralClass ||
+      !state.hasStaticClass ||
+      state.activeTags !== 0 ||
+      state.startTags !== 0 ||
+      state.litKnobs !== 0 ||
+      state.mascotPose !== 'calm' ||
+      state.hasNod ||
+      state.nextHasLime
+    ) {
+      throw new Error(`practice retry beam not immediately level/unscored (${label}): ${JSON.stringify(state)}`);
+    }
+  };
+
+  // Pure ambiguous phrase: immediate (no 450 ms lag)
+  await tid(page, 'rewrite-input').fill('sian until want to die');
+  await assertPracticeBeamCalmUnscored('pure-ambiguous-immediate');
+
+  // Mixed ambiguous + pity phrase: immediate AND still calm/unscored after debounce
+  await tid(page, 'rewrite-input').fill("poor thing, we'll take your slides, sian until want to die");
+  await assertPracticeBeamCalmUnscored('mixed-pity-ambiguous-immediate');
+  await page.waitForTimeout(600);
+  await assertPracticeBeamCalmUnscored('mixed-pity-ambiguous-after-debounce');
+
+  // Return to pity draft, wait for beam to tilt back to pity, then test equal settle gating
+  await tid(page, 'rewrite-input').fill("poor thing, we'll take your slides");
+  await page.waitForFunction(
+    () => document.querySelector('[data-testid="beam"]')?.getAttribute('data-zone') === 'pity',
+    undefined,
+    WAIT_OPTS,
+  );
+  await tid(page, 'rewrite-input').fill(OPENED_REWRITE);
+  await page.waitForFunction(
+    () => document.querySelector('[data-testid="beam"]')?.classList.contains('beam-zone-equal'),
+    undefined,
+    WAIT_OPTS,
+  );
+  const midLevelState = await page.evaluate(() => {
+    const beam = document.querySelector('[data-testid="beam"]');
+    const next = document.querySelector('[data-testid="practice-next"]');
+    return {
+      dataZone: beam?.getAttribute('data-zone') ?? null,
+      hasNod: Boolean(document.querySelector('[data-testid="nod"]')),
+      nextHasLime: next?.classList.contains('btn-hl') ?? false,
+      nextDisabled: next?.hasAttribute('disabled') ?? true,
+    };
+  });
+  if (
+    midLevelState.dataZone !== 'pity' ||
+    midLevelState.hasNod ||
+    midLevelState.nextHasLime ||
+    midLevelState.nextDisabled
+  ) {
+    throw new Error(`practice retry approved before beam settled on equal: ${JSON.stringify(midLevelState)}`);
+  }
+  await tid(page, 'nod').waitFor(WAIT_OPTS);
+  const settledState = await page.evaluate(() => {
+    const beam = document.querySelector('[data-testid="beam"]');
+    const nod = document.querySelector('[data-testid="nod"]');
+    const next = document.querySelector('[data-testid="practice-next"]');
+    return {
+      dataZone: beam?.getAttribute('data-zone') ?? null,
+      nodText: nod?.textContent?.trim() ?? '',
+      nextHasLime: next?.classList.contains('btn-hl') ?? false,
+      nextDisabled: next?.hasAttribute('disabled') ?? true,
+    };
+  });
+  if (
+    settledState.dataZone !== 'equal' ||
+    settledState.nodText !== 'you left the choice with them' ||
+    !settledState.nextHasLime ||
+    settledState.nextDisabled
+  ) {
+    throw new Error(`practice retry settled approval mismatch: ${JSON.stringify(settledState)}`);
+  }
 
   // ---------- Desktop 1920x1080: coach + bridge ----------
   const wide = await browser.newContext({

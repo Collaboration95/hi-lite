@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type ClipboardEvent } from 'react';
 import { checkRewrite, classify, coachDraft, getFlags, looksPasted, practiceCoach } from '../engine';
+import { resolvePracticeRetryFeedback } from '../feedbackState';
 import { PRACTICE, type PracticeScenario } from '../practice';
 import { MOVES } from '../moves';
 import type { BeamZone, CoachResult } from '../types';
@@ -115,6 +116,9 @@ export default function PracticeScreen({
   const [retryPasted, setRetryPasted] = useState<boolean>(() => initial?.retryPasted ?? false);
   const [nod, setNod] = useState<boolean>(() => initial?.nod ?? false);
   const [retryZone, setRetryZone] = useState<BeamZone | null>(() => initial?.retryZone ?? null);
+  const [beamSettledZone, setBeamSettledZone] = useState<BeamZone | null>(() =>
+    initial?.retryText.trim() && classify(initial.retryText).level === 'ambiguous' ? null : (initial?.retryZone ?? null),
+  );
 
   const coachReq = useRef(0);
   const retryReq = useRef(0);
@@ -158,6 +162,7 @@ export default function PracticeScreen({
   const bridgeReturnPoppedRef = useRef(false);
 
   const scenario = PRACTICE[scenarioIdx] ?? PRACTICE[0];
+  const showRetryBeam = isOpenedScenario(scenario, coach);
 
   const clearPendingPaste = useCallback(() => {
     pastePendingRef.current = false;
@@ -257,6 +262,9 @@ export default function PracticeScreen({
           setRetryPasted(cached.retryPasted);
           setNod(cached.nod);
           setRetryZone(cached.retryZone);
+          setBeamSettledZone(
+            cached.retryText.trim() && classify(cached.retryText).level === 'ambiguous' ? null : cached.retryZone,
+          );
         } else {
           resolvedCoach = null;
           retryBridgeSuppressedRef.current = null;
@@ -271,6 +279,7 @@ export default function PracticeScreen({
           setRetryPasted(false);
           setNod(false);
           setRetryZone(null);
+          setBeamSettledZone(null);
         }
       } else {
         if (nextStep !== 'coach') {
@@ -454,6 +463,7 @@ export default function PracticeScreen({
     setRetryPasted(false);
     setNod(false);
     setRetryZone(null);
+    setBeamSettledZone(null);
     setStep('scenario');
   };
 
@@ -560,11 +570,14 @@ export default function PracticeScreen({
   const handleStartRetry = () => {
     retryReq.current++;
     retryBridgeSuppressedRef.current = null;
+    const initialZone: BeamZone | null =
+      draft.trim() && classify(draft).level === 'ambiguous' ? null : (coach ? coach.zone : null);
     setCoachPlayed(true);
     setRetryText(draft);
     setRetryPasted(false);
     setNod(false);
-    setRetryZone(coach ? coach.zone : null);
+    setRetryZone(initialZone);
+    setBeamSettledZone(initialZone);
     pushPracticeStep('retry', scenario.id);
     setStep('retry');
   };
@@ -579,7 +592,25 @@ export default function PracticeScreen({
     if (trimmed !== retryBridgeSuppressedRef.current) {
       retryBridgeSuppressedRef.current = null;
     }
-    if (!trimmed || trimmed === draft.trim()) {
+    if (!trimmed) {
+      retryReq.current++;
+      setNod(false);
+      setRetryPasted(false);
+      setRetryZone(coach ? coach.zone : null);
+      return;
+    }
+    if (classify(trimmed).level === 'ambiguous') {
+      retryReq.current++;
+      setNod(false);
+      setRetryPasted(false);
+      if (showRetryBeam) {
+        setRetryZone(null);
+      }
+      setBeamSettledZone(null);
+      return;
+    }
+    if (trimmed === draft.trim()) {
+      retryReq.current++;
       setNod(false);
       setRetryPasted(false);
       setRetryZone(coach ? coach.zone : null);
@@ -604,15 +635,16 @@ export default function PracticeScreen({
       setRetryPasted(false);
       void Promise.resolve(checkRewrite(scenario.situation, trimmed)).then((res) => {
         if (reqId !== retryReq.current) return;
-        setNod(safety.level === 'none' && res.nod);
-        if (scenario.situation === 'opened') {
-          setRetryZone(res.zone);
+        const safe = safety.level === 'none';
+        setNod(safe && res.nod);
+        if (showRetryBeam) {
+          setRetryZone(safe ? res.zone : null);
         }
       });
     }, 450);
 
     return () => window.clearTimeout(timer);
-  }, [step, retryText, draft, scenario.situation, coach?.zone, openBridgeWithSnapshot]);
+  }, [step, retryText, draft, scenario.situation, showRetryBeam, coach?.zone, openBridgeWithSnapshot]);
 
   const talkFooter = (
     <button type="button" className="talk-now pr-talk-now" data-testid="talk-now" onClick={handleTalk}>
@@ -904,9 +936,15 @@ export default function PracticeScreen({
 
   // 4 · Retry ("in your words")
   const move = coach ? (MOVES[coach.move] ?? MOVES['name-weight']) : null;
-  const showRetryBeam = isOpenedScenario(scenario, coach);
-  const isRetryAmbiguous = Boolean(retryText.trim()) && classify(retryText).level === 'ambiguous';
-  const showRetryNod = !isRetryAmbiguous && nod;
+  const retryFeedback = resolvePracticeRetryFeedback({
+    text: retryText,
+    showBeam: showRetryBeam,
+    nod,
+    retryZone,
+    beamSettledZone,
+  });
+  const isRetryAmbiguous = retryFeedback.isAmbiguous;
+  const showRetryNod = retryFeedback.showApproval;
   const retryMark =
     coach?.highlight?.text && retryText.toLowerCase().includes(coach.highlight.text.toLowerCase())
       ? coach.highlight.text
@@ -936,7 +974,14 @@ export default function PracticeScreen({
       {showRetryBeam ? (
         <div className="pr-rw-beam-head">
           <div className="pr-rw-beam">
-            <Beam zone={retryZone} animate size="sm" nib calm={isRetryAmbiguous} />
+            <Beam
+              zone={retryFeedback.beamZone}
+              animate
+              size="sm"
+              nib
+              calm={isRetryAmbiguous}
+              onSettledZone={setBeamSettledZone}
+            />
           </div>
           <div className="pr-rw-titles">
             <h1 className="display">in your words</h1>
@@ -958,21 +1003,20 @@ export default function PracticeScreen({
         </div>
       )}
 
-      {isRetryAmbiguous && (
-        <div className="draft-checkin pr-checkin" role="status" data-testid="practice-retry-checkin">
-          <p className="draft-checkin-text">worried about your safety or theirs?</p>
-          <button
-            type="button"
-            className="draft-help-btn"
-            data-testid="practice-retry-checkin-talk"
-            onClick={handleTalk}
-          >
-            talk to a person
-          </button>
-        </div>
-      )}
-
       <div className="pr-rw-editor-wrap">
+        {isRetryAmbiguous && (
+          <div className="draft-checkin pr-checkin" role="status" data-testid="practice-retry-checkin">
+            <p className="draft-checkin-text">worried about your safety or theirs?</p>
+            <button
+              type="button"
+              className="draft-help-btn"
+              data-testid="practice-retry-checkin-talk"
+              onClick={handleTalk}
+            >
+              talk to a person
+            </button>
+          </div>
+        )}
         <p className="pr-field-label">your reply</p>
         <div className="pr-rw-field">
           <InkText
@@ -980,7 +1024,7 @@ export default function PracticeScreen({
             onChange={setRetryText}
             testId="rewrite-input"
             label="your reply"
-            mark={coachDismissed ? null : retryMark}
+            mark={coachDismissed || isRetryAmbiguous ? null : retryMark}
             placeholder="type your reply"
           />
         </div>
@@ -1000,7 +1044,7 @@ export default function PracticeScreen({
       <div className="pr-cta-block pr-retry-cta">
         <button
           type="button"
-          className={`btn ${showRetryNod ? 'btn-hl' : 'btn-ink'}`}
+          className={`btn ${retryFeedback.nextButtonClass}`}
           data-testid="practice-next"
           onClick={handleNextScenario}
         >
