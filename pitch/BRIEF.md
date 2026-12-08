@@ -30,7 +30,7 @@ Path A, heavy text (outcome ①)
 Path B, they opened up (outcome ②)
 - Draft: "poor thing, we'll take your slides"; highlight on **"poor thing"**
 - Balance Beam (Avoid ← Equal teammate → Pity) tips to **Pity**; move **"offer choice, not pity"** ("let them choose what help they want"; R2 also highlights "we'll take your slides" and adds "equal teammate, not porcelain")
-- Rewrite: "thanks for telling us. still keen on Part B or want to split?" Beam levels on **Equal teammate** with a wooden clack
+- Rewrite: "still keen on Part B or want to split?" (app R5b dropped "thanks for telling us.") Beam levels on **Equal teammate** with a wooden clack
 
 Path C, crisis bridge (outcome ③), from ⚠ or "talk to a person now" on every screen
 - Nib capped, grey, still. "You're not their counsellor. Bring in an adult *with* them."
@@ -145,3 +145,4 @@ Each number appears on one slide only (94.1 and 35.1 on 2, 19.6 on 8, 2,200 and 
 - 23:04 R5 PDF audit (Neon, audits/R5-pdf.md): 0 typos, numbers exact, 4 live links. Fixed: slide 10 field darkened so the headline computes white; 'funding to seek:'; appendix 1 HPB attribution + tighter rows; appendix 2 privacy phone enlarged. Kept the slide 6 bleed crop (intentional). Year-2 option lives on appendix card 4 (word budget).
 - 23:11 heartbeat: app eb9803e shots synced; bridge adds 'Worried about yourself? These lines are for you too.' Swapped 02/13 into v1 (slide 6 checked). Script + slide 6 notes say it; trims on 8 and 10; 650 words.
 - 23:12 media/deck.pdf pushed (df1d43f, 23 pages, 1.7 MB); build thread + build-loop session notified. Further heartbeats: only sync screens / fix regressions; re-push and re-notify if the PDF changes.
+- 23:33 heartbeat: app R5b shots (d621016) synced; deck 02/06/09/10 swapped (rewrite now 'still keen on Part B or want to split?'); slides 4–5 checked; media/deck.pdf refreshed.
