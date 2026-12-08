@@ -1,6 +1,20 @@
 # Judging rubric and how we score ideas against it
 
-The official weights and key questions are quoted from the T&Cs. Score every idea with this file.
+The official weights and key questions are quoted from the T&Cs and the problem-statement PDF. Score every idea with this file **and** with hack/PROBLEM_STATEMENT.md.
+
+**The PDF adds two key questions:**
+- Needs (25%): "Does the team understand **whom they are helping and the problem they face**?"
+- Feasibility (25%): "How effective is the project in **addressing the scenario**?"
+
+The scenario is the official Mental Health problem statement: move young people from awareness to active empathy, inclusion and support, by tackling stigma, uncertainty and social norms around offering support, seeking help and including peers.
+
+**New gate, PS (problem-statement fit, 1–10):**
+- How many of the 3 desired outcomes does the idea hit?
+- Is it an *everyday experience*?
+- Does it target behaviour rather than awareness?
+- Does it name stigma, uncertainty or norms as the barrier?
+
+Any idea with PS < 7 is out.
 
 | # | Criterion | Weight | Official key question | What a 10/10 looks like for us |
 |---|---|---|---|---|

@@ -1,197 +1,173 @@
-# Hi-Lite — Finalist Pack
+# Hi-Lite v2 — Finalist Pack
 
-**One-line pitch:** When a friend texts *"honestly I'm so done lol"*, Hi-Lite coaches **your** reply. It never writes it.
+Mental Health track, Youth Impact Hack 2026. The canonical product description is in `SPEC.md`. Submission materials are a deck PDF and a presentation recording of up to five minutes.
 
----
+## 1. One-line pitch and submission description
 
-## 1. Five-Minute Video Storyboard (4:55)
+**Pitch**  
+When a friend texts “I'm so done lol”, Hi-Lite coaches your reply. It never writes it.
 
-> Tone: plain, warm, unhurried (target running time 4:55). Small on-screen corner label **"Dramatised demo"** appears on all demo shots (never spoken in VO). One laugh beat at 1:33. Ends on the human moment, not on the grey crisis screen.
+**Submission description**  
+A Singapore student wants to support a friend who has opened up. Offering to take over their group slides sounds kind, but it makes a decision for them. Hi-Lite highlights one phrase in the student's own draft and offers a move they can try. The student chooses their words. If they're worried about their friend's safety, the first button takes them straight to human help.
 
-| Time | What's on screen | Voiceover (exact words) | Sound |
+## 2. Five-minute presentation storyboard
+
+**Planned runtime 4:45 (285 seconds across 11 slides).** Read only the narration column. Let the phone carry the action during the demo. Every fictional scene carries a small “Dramatised demo” label. Put “Dramatised” beside the incoming reply itself, including in cropped shots.
+
+| Slide | Time | On screen | Narration |
 |---|---|---|---|
-| **0:00–0:30** | **Hook (phone-only vertical frame)** *(corner label: `Dramatised demo`)*. Dark bedroom, phone clock reads **1:14 am**. Prelims timetable on the desk (or Tekong pack in the corner). A WhatsApp notification drops: *"honestly I'm so done lol"*. Thumb types *"don't stress bro, sleep early can already"*, hovers over the green Send button, backspaces two words, retypes them, freezes. | "It's 1:14 am, prelims week. Your friend texts: *'honestly I'm so done lol.'* You care about them. So you type the only thing you can think of — *'don't stress bro, sleep early can already'* — and stare at Send. Because you know it sounds wrong, you just don't know what sounds right." | Soft night-room hum; single WhatsApp chime; quick thumb-taps; silence as thumb freezes. |
-| **0:30–1:15** | **Problem + SG stats.** Two cards on screen: **70%** (MOH, 2026, citing the 2024 NYMHS) and **over 2,200** IHL student peer supporters trained by HPB in 2023 *(on screen only)*. Cut back to the blinking cursor. | "MOH reported in 2026 that 70% of young persons with mental health symptoms did not seek professional support, citing the 2024 National Youth Mental Health Study. HPB trained student peer supporters at institutes of higher learning in 2023. Picture someone who's done that training. It's one in the morning. Their friend is waiting. What helps them put what they learned into words?" | Warm, minimal lo-fi Rhodes pulse underneath, soft page-turn ticks on each card. |
-| **1:15–1:20** | **Practice Mode setup (5 s)** *(corner label: `Dramatised demo`)*. Daytime campus peer-support session: student runs a quick fictional H2 Chem scenario in Hi-Lite's **Practice Mode**, seeing one listening move card before night ever hits. | "They see Hi-Lite first in daytime peer-supporter Practice Mode—so it's already in their pocket at 1 am." | Bright, crisp tap; soft daytime room tone fading into night. |
-| **1:20–1:30** | **Flow setup (1:14 am)** *(corner label: `Dramatised demo`)*. Switch from WhatsApp to **Hi-Lite** (standalone mobile web app — no login screen). Five chips appear: `exam spiral · exhausted/numb · family/NS · ghosting · ⚠ scared for their safety`. User taps `exam spiral`. Callout tag: *Type only your reply. Leave out names and your friend's message.* User types their own rough draft: `"don't stress bro, sleep early can already"`. | "Open it, no login. Tap the situation—no need to paste the chat. Type what *you* were about to send." | Crisp UI tap; soft typing clicks. |
-| **1:30–1:50** | **The 20-second wow (highlight squeak + laugh beat + friend reply)** *(corner label: `Dramatised demo`)*. Chunky yellow highlighter mascot hops onto the text line. **Laugh beat:** squints at `"sleep early can already"`, lets out a tiny deadpan sigh, then zips a bright yellow squeak under `"don't stress bro"`. Holds up **one move card**: *Name the weight* (with a tiny `Dismiss` X). Close-up on the clean bottom bar: **no "Rewrite for me" button**. User rewrites in their own voice: `"eh sounds damn heavy lah. still awake? want to vent or just sit on call?"` Mascot nods → `Copy` → user pastes into WhatsApp and hits Send. Typing bubble (`...`) appears. Friend replies: **`"actually yeah, can call for 10 mins?"`** | "Hi-Lite sighs at *'sleep early can already'*, squeaks under the part that brushes them off, and shows one move: *name the weight.* No 'rewrite for me' button—you rewrite it in your own voice, copy, and send. In this scene, the friend asks for a ten-minute call." | **Deadpan tiny sigh** (`"hff..."`); **signature marker squeak**; brisk typing; wooden *pop* on nod; WhatsApp send swoosh; warm incoming chime. |
-| **1:50–2:15** | **How it stays yours** *(corner label: `Dramatised demo`)*. Quick cutaway showing Hi-Lite's hard constraints: it can only point at a phrase and pick one of 6 human-written listening moves (never generate a reply), and a mock warning shows the proposed on-device check for a possible pasted incoming message. | "In this demo, Hi-Lite points at a phrase and shows one of six human-written listening moves. Here’s the warning we’d show before upload if a draft looks like an incoming message." | Subtle UI lock-click; gentle Rhodes warmth. |
-| **2:15–2:45** | **Paper slide (HAILEY).** Sharma et al. (2023), 300 TalkLife peer supporters: conversational empathy **19.6% higher** overall, **38.9% higher** among supporters who reported difficulty providing support. Adult MHFA (Morgan et al., 2018) and Cross et al. (2011) below, plus one *"What we know / what we'll test"* box on screen. | "HAILEY tested human-AI coaching in peer support. In a trial with 300 adult TalkLife peer supporters, suggested rewrites were associated with 19.6 percent higher conversational empathy—and 38.9 percent higher among supporters who reported difficulty providing support. MHFA trials improved adults' knowledge and confidence to help, and Cross found that adding role-play improved observed gatekeeper skills in school staff and parents. Our proposed pilot would test highlight-only coaching with Singapore youth." | Music drops to quiet underscore, crisp slide transition. |
-| **2:45–3:15** | **Crisis bridge** *(corner label: `Dramatised demo` on staged call screen)*. User taps `⚠ scared for their safety`. Mascot caps itself and goes still. Top of card: **Immediate danger? Call 995 now.** Below: **1. Ask directly** *(draft for practitioner review: “Are you thinking about suicide?”)* · **2. Stay in touch if safe. Don't promise secrecy.** · **3. Bring in a trusted adult now.** You can get help yourself, even if your friend says no or goes quiet. **SOS 1767** (call) or **CareText WhatsApp 9151 1767**. **National mindline 1771** (call) or **WhatsApp +65 6669 1771**. Footer: *“You don't have to carry this alone either.”* Show the helper choosing a trusted adult in a staged call screen. | "If they're in immediate danger, call 995 now. You can bring in a trusted adult right away, even if your friend asks you to keep it secret or stops replying. You can reach out for yourself too. You don't have to carry this alone." | Sharp cap-click. Music stops while the card is up. A soft breath out as the helper reaches for the phone. |
-| **3:15–3:50** | **Comparison table.** Show the six rows from §5. Highlight *Who writes? · What do you enter? · Where can you turn?* | "School peer-support training gives you skills to draw on. Mindline has advice for friends and family, and Koko has a course on supporting a friend. Grammarly can flag how your writing sounds. In ChatGPT you can ask for feedback or a whole reply. Here's the choice we made: you pick a situation, write your draft, and get one listening move. You decide what to send." | Light percussive tick on each highlighted column. |
-| **3:50–4:30** | **Impact, Practice Mode & Pilot.** Split screen: left shows **Practice Mode** (5 fictional SG scenarios: H2 Chem prelims, ITE internship burnout, Sunday Tekong book-in, family clash, optional facilitated safety drill). Right shows **4-week pilot card**: 1 IHL peer-supporter club + 1 JC PSL cohort · blind-rated empathy pre/post on fictional vignettes vs static tip card · practice crisis-bridge completion · helping self-efficacy · helper WHO-5 · cost card: **about S$380–620/year** for hosting + model at 1,000 active students (estimate). | "Practice Mode offers five local scenarios, from H2 Chem spirals to Sunday book-in, so peer supporters can try a reply before a late-night text arrives. We propose a four-week pilot with one IHL peer-supporter club and one JC PSL cohort, measuring blind-rated empathy against a static tip card, helper confidence, and helper wellbeing on WHO-5. At a thousand active students, we estimate about 380 to 620 Singapore dollars a year for hosting and model calls. Practitioner time is a separate cost." | Steady warm Rhodes returns; clean graphic swooshes. |
-| **4:30–4:55** | **Close (human moment)** *(corner label: `Dramatised demo` on phone frame)*. Return to the bedroom phone frame: the WhatsApp call timer is ticking (`00:42`) with the friend. Soft smile. Hi-Lite mascot sits quietly in the corner, gives one small nod, then steps off-screen. End slate: **Hi-Lite** logo + tagline + team names. | "We don't need an AI to replace your friends. When a friend texts you, a first reply can be as simple as offering to listen. And you can bring someone else in. Thank you." | Soft acoustic guitar/piano resolve; gentle final marker *squeak* on logo reveal. |
+| 1 · The group slides | 0:00–0:20 | A groupmate mentions seeing a psychiatrist. Freeze on the draft “poor thing, we'll take your slides”. | Your groupmate tells you they've been seeing a psychiatrist. You type, “Poor thing, we'll take your slides.” You meant to help. But who just decided whether they're still presenting? What could you ask instead? |
+| 2 · The Singapore brief | 0:20–0:50 | Caption “Aware of mental-health support and resources”. Slide footnote: “as reported; n=2,087 programme participants; secondary press”. Return to the groupmate's half-written reply. | The brief cites Beyond the Label FY2025: 94.1% aware, yet supportive attitudes and help-seeking willingness fell. Our groupmate already knows where to get help. What they need right now is a way to offer help that leaves their teammate a choice. |
+| 3 · From the table to the phone | 0:50–1:10 | Proposed Marker & Beam onboarding: one fictional card at the table, a QR code to open the pocket tool, then the same tool at 1:14 am. Caption: “HPB trained over 2,200 IHL student peer supporters in 2023.” | Hi-Lite is for students aged sixteen to twenty-five. At the table, friends try one fictional draft and scan the card. That puts Hi-Lite in their pocket. At one in the morning, they can open it as they write. |
+| 4 · The first screen | 1:10–1:35 | First and largest button: **“⚠ I'm worried they may be unsafe”**. Below it: heavy text · they opened up · exhausted / numb · family / NS. Show the empty draft field and “their text stays out”. Caption the everyday flow “On-device rules”. | If you're worried they may be unsafe, tap here before typing. You can reach a person straight away. For an everyday reply, pick the situation and type your own draft. On-device rules look at your words and pick one cue. The chat stays outside Hi-Lite. Use the cue or dismiss it. |
+| 5 · Two replies | 1:35–2:05 | Follow the shot list in §4. Hold on the friend's “actually yeah, can call for 10 mins?” bubble with its adjacent **Dramatised** label. End on the group slides. | Hear the squeak? “Don't stress bro” gets one cue: “Name the weight.” The student writes the next line. They copy their reply and send it in chat. Now back to the slides. The beam tips when I take over. “Still keen on Part B or want to split?” Now my teammate gets to decide. |
+| 6 · What the evidence covers | 2:05–2:35 | HAILEY and teen Mental Health First Aid (MHFA). Use the trial wording in §6. Caption: “Youth highlight-only coaching still needs testing”. | In the TalkLife trial, HAILEY gave peer supporters feedback and suggested rewrites. Researchers measured empathy in the reply. In Hart's Australian teen first-aid trial, students improved their intended responses to a vignette. Measured peer helping didn't significantly improve at twelve months. Hi-Lite puts the cue where the student writes the reply. |
+| 7 · Getting human help | 2:35–3:05 | Cut the music. Nib caps shut and stays still. Show the full bridge copy and contact list in §10 at readable size, with **Danger now? Call 995 first.** | Look at the helper's draft: “Still awake?” Only the helper has seen the message that came before it. They can bring in a trusted adult or contact a professional, even if they feel unable to ask a question. In immediate danger, call 995 first. If you think they might not be safe, bring in a trusted adult now, even if they say no. |
+| 8 · What already exists | 3:05–3:30 | Four labels: HAILEY · Kognito Friend2Friend · Grammarly · Koko. Alongside, the student's draft and a single dismissible cue. | HAILEY suggests edits to a peer reply. Kognito lets adolescents practise a simulated conversation. Grammarly detects tone. Koko connects people for anonymous peer replies. Our question is narrower: can one cue help you write something in your own voice that gives a teammate a choice? |
+| 9 · What counts | 3:30–3:50 | A local event labelled **reply copied**. Separately, the seven-day questions from §5. Show the three brief outcomes as “Offer a choice · Include a teammate · Bring in help”. | Copy tells us the student copied a draft. Seven days later we ask whether there was an opportunity and whether they sent a reply offering a choice. A separate exercise lets reviewers rate the words students use in a fictional situation. |
+| 10 · Trying it with students | 3:50–4:25 | Proposed four-week pilot with adult peer supporters. Later JC outreach would require school consent arrangements. Show the printable Marker & Beam card. Estimated hosting and model budget: S$380–620/year for 1,000 active students. | Our pilot starts with wording review by young people and practitioners. We'll invite adult peer supporters and compare Hi-Lite with a static tip card. A facilitator introduces the pocket tool with the table game. For everyday replies, rules on the phone select a phrase from the library. The cloud model only sees fictional practice drafts. |
+| 11 · Close | 4:25–4:45 | Return to the group slide headed “Part B”. Hold on “Still keen on Part B or want to split?” End on team names. | Our student offered to share the work and left their teammate a place in the presentation. The teammate gets to choose. That's the reply we want to help someone write. |
 
-> **Safety note:** Backup slide: show ambiguous wording beside an explicit request for urgent help (see `ideas/gen2/blind-spots.md` `two-beat`). “Talk to a person now” stays visible in both examples.
+**Optional live opener.** Replace slide 1's narration in its existing slot. Over the group-project scene, ask “Would my friends see me as weak?” Pause, then reveal the survey result. Use this wording on screen and aloud: “In a survey of 940 Singapore students aged 14–18, 35.1% anticipated that most friends would see them as weak if they thought they had a mental illness.” The students were reporting their own expectations. [Pang et al., 2017, table 4](https://doi.org/10.1136/bmjopen-2017-016432)
 
----
+## 3. Deck outline
 
-## 2. The Wow Moment (Shot-by-Shot, 20 Seconds: 1:30–1:50)
+Use the eleven storyboard rows as the slide order and narration. Slide 3 shows how the table game introduces the pocket tool. The group slides on 1 and 5 cover inclusion, the helper's own rewrite on 4–5 covers respectful action, and slide 7 covers help-seeking. Put the source and population next to the relevant figure. Show proposed recruitment and costs on slide 10. Add team attribution on slide 11. For the rubric, slides 1–3 establish need, 4–5 demonstrate the product, 6 and 9 explain the evidence and measures, 7 and 10 address feasibility, and 8 shows how the idea differs from existing options.
 
-Three clean beats: **mess → transformation → human**.
+**Backup slide for Q&A.** Show the two safety routes side by side, the local versus cloud data flow, and the cost assumptions in §8. Keep this slide outside the timed recording.
 
-| Shot | Time | Visual | Sound |
-|---|---|---|---|
-| **1. The awkward draft** | 0:00–0:03 *(1:30–1:33)* | Tight shot of Hi-Lite's compose box. Chip `exam spiral` is selected at top. The student's draft sits in the box: `"don't stress bro, sleep early can already"`. Blinking cursor. | Quiet room tone; one hesitant key tap. |
-| **2. The laugh beat + squeak** | 0:03–0:08 *(1:33–1:38)* | The chunky yellow highlighter mascot hops onto the baseline, squints at `"sleep early can already"`, lets out a **deadpan little sigh**, then darts across `"don't stress bro"` leaving a glowing yellow streak underneath. | Deadpan tiny sigh (`"hff..."`) followed by a crisp, unmistakable **felt-tip marker squeak**. |
-| **3. One move, no rewrite** | 0:08–0:11 *(1:38–1:41)* | Mascot pops up **one short card**: *"Name the weight"* (plus a small `Dismiss` X in case it misread banter). Subtle camera nudge toward the clean bottom bar showing there is **no "Rewrite" button**. | Soft card-flip snap. |
-| **4. Your own voice** | 0:11–0:16 *(1:41–1:46)* | Time-lapsed slightly (1.2×): student backspaces the minimising line and types in natural Singlish: `"eh sounds damn heavy lah. still awake? want to vent or just sit on call?"` | Natural, confident thumb-typing cadence. |
-| **5. The nod → friend's reply** | 0:16–0:20 *(1:46–1:50)* | The yellow highlight dissolves. Mascot gives one small nod and reveals a `Copy` pill. Student pastes into WhatsApp and hits Send; typing bubble (`...`) appears, and the friend replies: **`"actually yeah, can call for 10 mins?"`** *(small corner label: `Dramatised demo`)*. | Warm wooden *pop* on the nod; WhatsApp send swoosh; warm incoming chime. |
+## 4. Demo shot list
 
----
+| Time within slide 5 | Picture and sound |
+|---|---|
+| 0:00–0:03 | Caption both examples **On-device rules**. Heavy text selected. The student's draft reads “don't stress bro, sleep early can already”. The friend's chat stays outside Hi-Lite. |
+| 0:03–0:08 | Nib, a chunky lime highlighter, sighs at “sleep early can already”. One marker squeak under “don't stress bro”. |
+| 0:08–0:11 | Hold on one dismissible move card, **Name the weight**, and the compose field. There is no rewrite button. |
+| 0:11–0:16 | Show the student's edit: “eh sounds damn heavy lah. still awake? want to vent or just sit on call?” Nib nods at the edit. |
+| 0:16–0:20 | Tap **Copy to WhatsApp**. Cut to the separate fictional chat, where the student pastes and sends. Caption the incoming bubble **Dramatised** directly beside “actually yeah, can call for 10 mins?” |
+| 0:20–0:25 | Select **they opened up**. “Poor thing, we'll take your slides” tips the Balance Beam from **Equal teammate** toward **Pity**. Nib holds up **Offer choice, not pity**. |
+| 0:25–0:30 | The student types “still keen on Part B or want to split?” The beam levels with a wooden clack. Hold on the question. The three beam positions are Avoid, Equal teammate and Pity. |
 
-## 3. Paper Slide (Exact Slide Text)
+## 5. Problem-statement outcomes and pilot measures
 
-> **Slide Title:** Grounded in Peer-Reviewed Evidence — Adapted Honestly for Youth
-
-- **Primary anchor — HAILEY (Sharma et al., 2023, *Nature Machine Intelligence*):**
-  In a 300-person TalkLife trial, AI feedback was associated with **19.6% higher conversational empathy**. The relative increase was **38.9% among supporters who reported difficulty providing support**.
-- **Supporting anchor — Mental Health First Aid (Morgan, Ross & Reavley, 2018, *PLOS ONE*):**
-  A review of 18 trials found Mental Health First Aid training improved adults’ mental health knowledge and confidence to help.
-- **Practice Mode — Cross et al. (2011, *Journal of Primary Prevention*):** In a randomized study of school staff and parents, adding role-play improved observed suicide-prevention gatekeeper skills.
-- **Why now:** A language model could flag a phrase in an unscripted draft. The pilot would test whether its cues are useful in Singlish.
-
-> **What We Know / What We'll Test (single caveat box on slide):**
-> - **What we know:** HAILEY tested adult TalkLife peer supporters using suggested rewrites and measured conversational empathy; MHFA and Cross et al. evaluated adult trainees and school staff/parents.
-> - **What we'll test:** Hi-Lite asks for the helper’s own draft and offers a highlight plus one of 6 human-written listening moves. **This youth adaptation is untested** (the video shows a dramatised demo with scripted cues and no live model call). Our proposed four-week pilot uses blind human ratings of replies to fictional vignettes; recipient clinical outcomes are outside its scope.
-
-*Footer:* Sharma et al. (2023) `doi:10.1038/s42256-022-00593-2` · Morgan, Ross & Reavley (2018) `doi:10.1371/journal.pone.0197102` · Cross et al. (2011) `doi:10.1007/s10935-011-0250-z`
-
----
-
-## 4. Needs Slide (Exact Slide Text + Primary Survey Placeholder)
-
-> **Slide Title:** When a Friend Texts at 1 am, What Do You Say?
-
-### Two Verified Singapore Stats
-
-1. MOH reported in 2026 that **70% of young persons with mental health symptoms did not seek professional support**, citing the 2024 National Youth Mental Health Study. [MOH consultation](https://www.moh.gov.sg/newsroom/public-consultation-on-proposed-guidelines-to-support-young-persons--access-to-mental-health-services/)
-2. HPB trained **over 2,200 IHL student peer supporters in 2023**. [MOH parliamentary speech](https://www.moh.gov.sg/newsroom/speech-by-mdm-rahayu-mahzam-senior-parliamentary-secretary-ministry-of-health-ministry-of-law-at-the-motion-debate-on-advancing-mental-health-on-7-february-2024/)
-
-### Our Peer Needs Check *(Placeholder — insert tonight's primary survey before submission)*
-- **Sample:** Insert actual respondent count, age range, school types and survey dates after collection. Omit unfilled results and quotes from the submitted slide.
-- **Key signals:** Report each result with its question-specific denominator.
-  - `[XX]%` have received a heavy late-night message from a friend in the past 6 months.
-  - `[XX]%` froze or worried about saying the wrong thing before replying.
-  - `[XX]%` said they would **not** send a ChatGPT-written reply to a close friend, while `[XX]%` would try a 10-second highlight cue.
-- **Student quotes:**
-  - *"[Quote 1 — ITE/Poly student on freezing at night or saying 'don't stress']"*
-  - *"[Quote 2 — JC/Uni/NS student on why AI-written replies feel fake]"*
-- **Practitioner / PSL sanity check:** *"[1-line quote from a school counsellor or IHL peer supporter on what helpers described]"*
-
----
-
-## 5. Comparison Table
-
-| Solution | In-the-moment use | Who writes? | What do you enter? | Crisis support | SG context | Cost |
-|---|---|---|---|---|---|---|
-| **[MHFA](https://stjohn.org.sg/association/mental-health-first-aid/) / [MOE peer support](https://www.moe.gov.sg/news/press-releases/-/media/files/news/press/2020/infosheet-on-key-changes-under-cce2021.pdf)** | Apply learned skills when needed | Helper | No draft needed to use a learned skill | MHFA teaches crisis response and referral | Local courses and school programmes | Depends on programme |
-| **[mindline.sg / national mindline](https://letstalk.mindline.sg/pub/get-help)** | Online guidance for helpers and access to 24/7 counselling | Helper can use the site's listening guidance | Browse advice or choose what to share with a counsellor | Local emergency and counselling routes | Singapore | Public guidance is free |
-| **[ChatGPT](https://chatgpt.com/pricing/)** | On-demand chat | User can request feedback or a drafted reply | User chooses what to submit. [Data controls](https://help.openai.com/en/articles/7730893-data-controls-in-chatgpt) | Conversational guidance varies | User can specify Singapore | Free tier |
-| **[Grammarly tone](https://support.grammarly.com/hc/en-us/articles/10674801783309-How-do-Grammarly-s-tone-suggestions-work)** | Tone feedback while drafting | Writer can keep their words or accept suggestions | Writer’s own text | Tone feature addresses writing | General writing tool | Free tone detection, paid sentence-level tone suggestions |
-| **[Koko](https://pages.kokocares.org/free-anonymous-support)** | Anonymous peer support and self-paced courses | Peers write to one another. A course covers supporting friends | Peer chat or course activities | Global crisis-resource directory | Global service | Free |
-| **Hi-Lite (proposed)** | At draft time, with a target of <30 s | Helper writes and sends. One highlight and one move | Situation chip + own draft. Leave out names and received texts | Manual SG crisis card, with offline access planned after first load | Local scenarios and contacts | Free to students by design. Estimates in §7 |
-
-**The wedge in one line:** A friend’s late-night text prompts you to open Hi-Lite. You choose a situation, write your own reply and decide whether one listening cue fits.
-
----
-
-## 6. Q&A Pre-empts (10 Hardest Questions)
-
-1. **"Isn't AI-coached empathy fake?"**
-   The helper writes the reply. Hi-Lite highlights a phrase and offers a listening move. In Sharma et al.'s 300-supporter TalkLife trial, human–AI feedback was associated with 19.6% higher measured conversational empathy, and here the helper can dismiss any cue and chooses every word they send.
-
-2. **"What if the teen helper is overwhelmed — aren't you making a 16-year-old responsible for a friend's suicide risk?"**
-   The crisis card puts **Immediate danger? Call 995 now** at the top and tells the helper they can bring in a trusted adult right away without waiting for permission or a reply. Helpers are guided to stay in touch only if safe, step back once an adult or responder takes over, and use **Talk to a person now** on every screen for their own support too.
-
-3. **"On-device vs cloud — who sees what's typed, and is it PDPA-compliant for under-18s?"**
-   Hi-Lite asks for a situation and the helper’s own draft. The proposed cloud pilot would send both through our proxy to the provider, including any names or pasted text the check misses. On-device inference is planned for a later phase, pending student-phone tests. Before any live pilot moves beyond our scripted wireframe to a cloud proxy, we verify provider zero-retention/no-training terms, zero draft logging, and local clearing (noting closing a tab cannot delete a provider copy), and have the host school review the data flow, consent, and teen-readable notice.
-
-4. **"Isn't this just ChatGPT with a cute highlighter skin?"**
-   The design limits feedback to a phrase from the draft and one of six human-written listening moves, with a manual crisis card that opens without a model call (offline display after first load to be tested; calls need phone service and WhatsApp needs data).
-
-5. **"What if Hi-Lite misreads banter or Singlish, or misses a hidden crisis when it only asks for the helper’s draft?"**
-   Hi-Lite never treats a cue—or the mascot's edit nod—as a safety verdict, and any misread Singlish or banter cue can be dismissed or skipped in one tap. Because a helper's draft alone cannot determine whether a friend is safe, the pinned safety chip opens the crisis card at any time (even before typing), backed by planned local phrase tests and practitioner review.
-
-6. **"Does a cute highlighter mascot trivialise a serious mental-health crisis?"**
-   The squeak accompanies everyday drafts. We’ll ask students whether they find it approachable. Crisis screens stay quiet. The instant the safety chip is tapped, the mascot caps itself, turns grey, and drops all humour.
-
-7. **"What if a user pastes their friend's message or real name into the draft box anyway, or leaves text on their phone clipboard?"**
-   Before a live pilot, we plan to test an on-device check that warns and blocks upload when a draft looks like a pasted incoming message (such as quote marks, names, or multi-sentence second-person text), reinforcing the prompt to enter only your own reply. Because an accidental paste that slips past could reach the proposed cloud endpoint and `Copy` places text on the device clipboard where it may remain or sync after the tab closes, we disclose both risks clearly upfront.
-
-8. **"HAILEY tested adult TalkLife volunteers with suggested rewrites. How do you know highlight-only works for Singapore teens?"**
-   HAILEY showed human–AI coaching was associated with 19.6% higher measured conversational empathy overall (and 38.9% among supporters reporting difficulty) in a 300-person TalkLife trial, giving us a peer-reviewed foundation to adapt without ghostwriting. Because adult rewrites don't establish youth highlight-only efficacy, our 4-week pilot compares Hi-Lite against a static tip card using blind-rated fictional SG vignettes, helping self-efficacy, Practice Mode crisis-bridge completion, and helper WHO-5.
-
-9. **"Why would youths come back after week one?"**
-   It's not meant to be daily: success is being used on the few nights a year it matters—like prelims, FYP crunch, or Sunday book-in—and Practice Mode gives them a chance to try it beforehand. Our 4-week pilot tests whether Practice Mode onboarding translates into voluntary return when those moments arrive.
-
-10. **"How do you reach schools without getting stuck in MOE bureaucracy — and who pays?"**
-    We start where peer supporters already meet—approaching **IHL peer-supporter clubs** (building on the over 2,200 IHL student peer supporters HPB trained in 2023) and **JC PSL teachers** for Practice Mode onboarding—rather than waiting on top-down curriculum changes. We would seek a campus or youth grant that budgets separately for hosting, model calls, and local practitioner review of crisis copy.
-
----
-
-## 7. Sustainability & Cost
-
-### Per-User Cost Arithmetic (with explicit assumptions)
-- **Model pricing assumption:** Illustrative SGD rates for the proposed cloud service: S$0.20 per million input tokens and S$0.80 per million output tokens. Provider terms and rates still need confirmation.
-- **Per coaching check:** 450 input tokens × S$0.20/million + 80 output tokens × S$0.80/million = **S$0.000154** (0.0154 Singapore cents). The output budget covers span offsets and a move ID.
-- **Monthly active usage:** At **10 checks/month**, model spend is **S$0.00154 per active student per month** (about S$0.0185/year).
-- **Hosting & proxy:** Assume **S$30–50/month** fixed. At 5,000 active students this is S$0.006–0.010 each per month before model use. At 1,000 it is S$0.030–0.050 each.
-- **Hosting + model:** At 1,000 active students each month, **S$0.03154–0.05154 per student per month**, or **S$378.48–618.48/year** for the cohort. At 5,000, **S$0.00754–0.01154 per student per month**. These estimates exclude review, staffing, monitoring, domain and usage spikes.
-- **Phase 2:** If on-device inference passes quality, speed and device-coverage checks, those checks would avoid the per-call cloud model charge.
-
-### Who Pays (Always Free for Students)
-- **Year 1 (Pilot & Practitioner Review):** Seek a campus wellness or youth innovation grant. Obtain practitioner and operating estimates before setting the funding request.
-- **Year 2+ (Scale):** Low-cost institutional support via **IHL Student Wellness Offices** (bundled into annual peer-supporter onboarding), **HPB** peer-support training refreshes, or integration as a proposed draft-coaching widget alongside **mindline.sg** / **MOE PSL** resource packs.
-
-### Pilot Partner Types
-1. **IHL Peer-Supporter Networks (First Wedge):** Polytechnic, ITE, and University peer-support clubs & student-care offices (proposed four-week pilot using fictional vignettes).
-2. **JC / Secondary Peer Support Leader (PSL) Cohorts:** School counsellors and PSL teacher-in-charges running Practice Mode during onboarding workshops (with student agreement and guardian consent as required by the host school’s protocol).
-3. **Clinical & Crisis-Review Partners:** Youth mental health practitioners (e.g., **CHAT @ IMH**, **Limitless**, **TOUCH Youth**, **SOS**) to review the 3-step crisis-bridge wording, direct suicide-question phrasing, and referral links before any live student rollout.
-
----
-
-## 8. Team-Contribution Split (4 Members — Proposed Ownership)
-
-| Member | Role | Concrete deliverables owned |
+| Outcome | Participant action | How the proposed pilot measures it |
 |---|---|---|
-| **Member 1** | **Needs & Research Lead** | Verify SG stats & academic anchors (`anchors-verified.md`, `sg-stats.md`), design and run the peer needs survey across ITE/JC/Poly/Uni, prepare the competitive comparison and 4-week blind-rated pilot protocol (vignettes + WHO-5). |
-| **Member 2** | **AI & Privacy Engineer** | Build and verify the constrained highlight-only JSON schema (enforcing no-rewrite output), proxy and endpoint retention controls, offline static crisis-card fallback, and Singlish/banter/crisis red-team test set. |
-| **Member 3** | **Product, UX & Character Designer** | Design the mobile-first single-flow UI (5 situation chips, highlight animation, deadpan sigh + edit acknowledgement states, cap-shut grey crisis screen), chunky highlighter mascot + sound design (squeak, sigh, cap-click), and the 5 SG Practice Mode scenarios. |
-| **Member 4** | **Safety, Partnerships & Pitch Lead** | Design the 3-step crisis bridge (995 / trusted adult / SOS 1767 & CareText / mindline 1771), draft PDPA & under-18 pilot consent workflow, map IHL/PSL/VWO pilot outreach, and direct the slide deck & 5-minute video edit. |
+| Concrete, respectful action | Respond to a friend despite uncertainty about what to say. | Primary seven-day self-report: “Did an opportunity to support a friend come up?” If yes: “Did you send a reply offering them a choice?” Report the number with an opportunity and the number answering yes. Keep missing follow-up separate. |
+| Inclusive spaces | Offer a teammate who discloses a condition a choice about their role. | In the seven-day self-report, ask whether there was a disclosure opportunity and whether the helper sent an equal-choice offer. Separately, blind-rate fictional disclosure replies for whether they leave the choice with the teammate. |
+| Help-seeking as strength | Bring in a person who can help when safety is a concern. | Observe bridge completion in a facilitated fictional exercise. Ask about an adult handoff, where applicable, at seven days. Include helper help-seeking willingness and the WHO-5 wellbeing questionnaire. |
 
-## Fact-check log (Astra)
+With consent, **reply copied** records only a content-free local timestamp. The seven-day self-report is the only source for **reply sent**. Students can step away at any time. For both pilot groups, also ask about attitudes toward people with mental-health conditions and willingness to seek help. These cover the BtL themes. The original evaluation items are unavailable.
 
-Original line numbers below refer to the pack before this review. Each entry groups repeated instances of the same correction.
+## 6. Evidence and peer needs check
 
-1. L14, 59, 62–63, 22 — “25.5%”, “81.8% … versus 64%” and “Youths tell friends first.” Removed the NPHS figures outside the approved anchor list. Willingness to use informal support does not establish whom youths contact first. The slide now asks what to say when a friend texts.
-2. L14, 63 — “Seventy percent of youths with symptoms didn't seek professional help.” Restored MOH’s 2026 attribution to the 2024 NYMHS and its wording about young persons with mental health symptoms and professional support.
-3. L14, 64, 126, 145 — “~5% of students”, “yet none have an in-the-moment coaching tool” and “already trained under HPB's 2,200+ cohort.” Retained only “HPB trained over 2,200 IHL student peer supporters in 2023.” Proposed recruits’ ages, training and access are unconfirmed.
-4. L66 — “leading cause of death for ages 10–29 … 2018–2024.” Omitted this context line because the approved anchor covers all-age 2024 death counts, a different measure.
-5. L18, 45, 51, 120 — “post-hoc subgroup of 91”, “mean age 26.3” and “HAILEY proves …”. Retained the 300-supporter trial, 19.6% higher measured conversational empathy overall and 38.9% among those reporting difficulty. Removed unsupported subgroup, taxonomy and supplement details. The adult rewrite study leaves Hi-Lite’s youth adaptation untested.
-6. L18, 47–48 — “helping-behaviour gains” and “wasn't possible before LLMs.” Used the approved adult MHFA knowledge/confidence wording, restored the spec’s Cross et al. finding about observed skills in school staff and parents, and made Singlish performance a pilot question.
-7. L16, 34, 108, 134 — “Name the weight · Ask once · Don't fix yet” and “1-line cue”. Show one listening move per draft. The proposed app validates span offsets and selects a fixed card by ID.
-8. L15, 17, 90, 105, 108, 117, 142, 156 — “friend's text never uploaded”, “wiped the second you close the tab” and “zero-PII”. Labelled the scripted demo. Described the proposed cloud data flow, accidental pastes, clipboard persistence, checks needed for a live pilot, and on-device inference as future work.
-9. L19, 102, 111 — “1. Ask directly” before “995 first if immediate danger”, and “Stay”. Moved immediate danger above the steps. A helper can involve an adult immediately, stay in contact if safe, and step back after handoff. Restored helper access to human support on every screen.
-10. L19, 90, 108, 111 — “works offline too”, “practitioner-reviewed” and “a real human responder joins”. Kept the supplied call and WhatsApp routes, staged only the decision to contact someone, and marked copy review and offline display testing as pending. Offline display cannot place a call or send a message.
-11. L19, 111, 114 — “conservative flagging of high-risk phrases” and “the squeak lowers friction and stigma”. Kept manual crisis access, removed implied risk detection and stigma reduction, and clarified that the nod acknowledges an edit.
-12. L20, 85 — “one-off workshop”, “free for ~5% PSLs” and “adult MHFA paid, 12 h”. Described skills usable in the moment and programme-specific costs. The MOE and MHFA sources are linked in §5.
-13. L20, 86 — “built for the distressed user, not the friend”. Mindline publishes advice for friends and family. Users choose what to share with a counsellor.
-14. L20, 87, 99 — “users paste friend's private texts” and “everyone can spot a ChatGPT paragraph”. ChatGPT accepts user-selected input and can provide feedback or a drafted reply. Removed unsupported claims about trust and the geography of its crisis advice.
-15. L20, 88 — “uploads full draft/page text” and “Western workplace prose”. Grammarly offers tone detection and optional paid sentence-level suggestions.
-16. L20, 89, 92 — “US-centric routing”, “2023 GPT-3 trial” and “the only tool built for the friend”. Koko offers peer support, a friend-support course and a global crisis directory. The comparison now describes each published workflow.
-17. L21, 90, 120, 123 — “five local Singapore scenarios in two minutes” and “<30 s”. Short practice and draft time are design aims. Restored pre/post blind ratings and Practice Mode crisis-bridge completion to the proposed pilot.
-18. L122–123 — “96% of mental-health apps die” and “median 3.3% 30-day retention across 93 apps”. Removed the unapproved retention citation and causal explanation. Repeat use is an open pilot question.
-19. L21, 90, 126, 133–138 — “<S$0.05 / active user / month” and “<S$600/year”. At the assumed rates, one check costs S$0.000154. Ten checks per month and S$30–50 fixed hosting imply S$378.48–618.48 annually for 1,000 active students, before other costs.
-20. L21, 126, 141–147 — “a S$500–S$2,000 grant funds full pilot operations and practitioner review” and “with a local VWO … reviewing crisis copy”. Funding and partner participation are prospective. Budget review time separately and confirm the host school’s consent process.
-21. L68–77, 151–158 — “surveyed Dec 2026”, “designed and ran” and “Built … zero-retention API proxy”. Kept the survey as a placeholder for actual responses and quotes, and recorded team assignments as proposed ownership.
+- **Sharma et al. (2023).** In a 300-person TalkLife trial, feedback with suggested rewrites was associated with 19.6% higher conversational empathy. It was 38.9% higher among supporters who reported difficulty providing support. The outcome was expressed empathy in the reply. A secondary exploration of empathy scores had mixed results. Recipient outcomes and the effect of Hi-Lite's single cue for young people remain open questions. [HAILEY trial](https://doi.org/10.1038/s42256-022-00593-2) · [Author manuscript, pp. 10–12](https://behavioral-data.github.io/resources/pubpdfs/sharma2023human.pdf#page=12)
+- **Hart et al. (2022).** Teen MHFA improved students' intended responses to a peer in a vignette, while measured peer-helping behaviours did not significantly improve at 12 months. This was an Australian school study. [Teen MHFA trial](https://doi.org/10.1186/s12889-022-13554-6)
+- **Dazzi et al. (2014).** A review of 13 studies found no statistically significant increase in suicidal thoughts after participants were asked about suicide. This finding concerns asking a question. The review did not evaluate app triage. [Direct-enquiry review](https://doi.org/10.1017/S0033291714001299)
+- **Cross et al. (2011).** In a randomized study of school staff and parents, adding role-play improved observed suicide-prevention gatekeeper skills. This informs the choice to rehearse. [Role-play study](https://doi.org/10.1007/s10935-011-0250-z)
+- **Corrigan (2016).** The paper motivates attention to pity in responses to disclosure. Whether the three-zone Balance Beam recognises these drafts accurately still needs testing. [Stigma framing](https://doi.org/10.1002/wps.20295)
+- **Singapore context.** The brief attributes awareness and the direction of the attitude and willingness changes to the BtL evaluation. The participant count on slide 2 comes from secondary reporting. The original evaluation could not be independently verified. [Secondary press account](https://www.thefluxmedia.com/post/mental-health-awareness-has-gone-mainstream-now-what)
+- **Professional support.** MOH reported in 2026 that 70% of young persons with mental health symptoms did not seek professional support, citing the 2024 National Youth Mental Health Study. [MOH statement](https://www.moh.gov.sg/newsroom/public-consultation-on-proposed-guidelines-to-support-young-persons--access-to-mental-health-services/)
+- **Peer supporters.** HPB trained over 2,200 IHL student peer supporters in 2023. This gives a historical count of people trained. [MOH parliamentary speech](https://www.moh.gov.sg/newsroom/speech-by-mdm-rahayu-mahzam-senior-parliamentary-secretary-ministry-of-health-ministry-of-law-at-the-motion-debate-on-advancing-mental-health-on-7-february-2024/)
 
-### Round 2
+**Primary peer needs check, proposed.** Ask students when they've hesitated before replying, whether the cue leaves room for their own words, and how it would feel to be offered a choice about the group slides. Seek lived-experience feedback on the beam and crisis wording. Use a student quote only with permission and report the denominator for each question if responses become available. The storyboard uses fictional scenes.
 
-1. The needs voiceover credits HPB’s 2023 IHL training without assigning it an unverified effect on the professional-support gap.
-2. The voiceover describes what the friend says in the dramatised exchange. The pilot measures helpers’ replies to fictional scenarios.
-3. The demo and Q1/Q4 identify the helper as the author and describe the actual output choices.
-4. The demo marks paste blocking as proposed. Q3/Q7 distinguish what helpers should enter from what could reach the cloud if a check misses it.
-5. The research voiceover identifies HAILEY’s adult rewrite condition and Cross’s observed gatekeeper skills in school staff and parents. The Singapore pilot is proposed.
-6. Practice Mode offers early rehearsal. Habit formation, voluntary return and the mascot’s approachability remain student research questions.
-7. Q2 leads with the immediate-danger instruction. The backup slide keeps the human exit visible for ambiguous wording and explicit requests for help.
+## 7. Comparison and finalist distinctness
+
+| Precedent | What it does | Where Hi-Lite fits |
+|---|---|---|
+| HAILEY | Gives peer supporters feedback on a draft and suggests insertions or replacements. | One dismissible cue on the helper's own words. The helper writes every edit. [HAILEY](https://doi.org/10.1038/s42256-022-00593-2) |
+| Kognito Friend2Friend | An adolescent role-play simulation for practising conversations about mental health. | A draft-time cue for an existing friendship, with an optional fictional practice mode. [Kognito](https://kognito.com/solution/friend2friend/) |
+| Grammarly | Detects tone in writing. | A specific question about inclusion: does the draft give the teammate a choice? [Grammarly tone detector](https://www.grammarly.com/blog/product/tone-detector/) |
+| Koko | Facilitates anonymous peer replies. | The student writes privately to a friend they already know. [Koko](https://pages.kokocares.org/try-koko) |
+| Beyond the Label, Empact's Chat Circles and school peer-support programmes | Beyond the Label promotes everyday half steps. Chat Circles schedules conversations between youth and volunteer listeners. Schools teach peer support. [Beyond the Label](https://beyondthelabel.sg/btl-mini-series) · [Chat Circles](https://www.mccy.gov.sg/about-us/news-and-resources/launch-of-empact-s-chat-circles/) · [MOE](https://www.moe.gov.sg/news/parliamentary-replies/20210225-peer-support-network-programmes) | A peer supporter could use the printable card at a workshop and the draft cue later. |
+| National mindline 1771 | Gives people a way to reach professional support. | A direct contact on the crisis bridge. |
+| General chat assistants | Can generate a complete reply. | Hi-Lite returns one move from a fixed library. |
+
+| Finalist | Whose situation? | When and why |
+|---|---|---|
+| Hi-Lite | A friend is struggling or has opened up. | While writing a reply, offer support and preserve the friend's choice. |
+| Care Label | Anyone can describe what helps them. | Prepare the label on a calm day so friends can use it on a rough one. |
+| Plus-One | I want help taking a step. | Ask someone I choose for company. |
+
+## 8. Pilot, partners and sustainability
+
+**Proposed hosts.** Start by inviting peer supporters aged 18+ at an institute of higher learning (IHL) and approaching IMPART LEVEL or Youth Corps Singapore about facilitating. Approach a junior college (JC) Peer Support Leader cohort after agreeing consent arrangements with the school. A PAYM Sengkang East or CCSS facilitator could run the printable Marker & Beam activity without a phone. These are prospective partners. [IMPART LEVEL](https://impart.sg/levelup/) · [Youth Corps Singapore](https://youthcorps.nyc.gov.sg/connect/youth-corps-communities/)
+
+| Proposed timing | Activity |
+|---|---|
+| Week 1 | Have practitioners and young people with lived experience review the move cards, disclosure scenes and exact crisis copy. Agree the minors' consent, access and deletion process with the host's data protection officer. Obtain separate research consent. Gather baseline responses to fictional scenarios and attitude, willingness and wellbeing items. |
+| Weeks 2–3 | Allow up to 20 minutes for onboarding, with ten minutes using fictional cards in each arm. In the Hi-Lite arm, introduce the pocket tool with the Marker & Beam table game and QR code. The comparison arm gets the static tip card. Use fictional Singapore scenarios covering prelims, a poly group project, NS book-in, family conflict and a facilitated safety drill. Everyday use is voluntary. |
+| Seven days after starting use | Ask all enrolled students the opportunity and sent questions in §5. Offer the same unseen fictional vignettes to both groups. Have reviewers who do not know the group score empathy and whether the draft preserves the peer's choice. |
+| Week 4 | Debrief with participants and facilitators, review unwanted pressure or misread cues, and summarise the separate self-report, copy and blind-rating results. |
+
+**Cost estimate.** The proposed pilot is free to students. The planning estimate for hosting and model use is about **S$380–620 per year for 1,000 active students**, pending quotes and usage checks. The illustrative budget assumes S$30–50/month for hosting and about S$18/year for model traffic at that scale (120,000 fictional practice checks at an assumed S$0.000154 per check). Real pilot drafts use local rules, so actual pilot cloud use depends on fictional practice volume. Price practitioner review, printing and monitoring separately. Ask the PAYM Youth Network about local funding and consider NYC's Young ChangeMakers grant. Eligibility and grant caps are to verify. A year-two option is a participating IHL wellness office covering hosting. Funding and adoption would need agreement. [NYC funding routes](https://www.youthplan.gov.sg/contribute/youth-led-projects/)
+
+## 9. Judge Q&A
+
+1. **How would you know a reply happened?** At seven days we ask whether an opportunity arose and whether the helper sent a reply offering a choice. A local copy tap only tells us the helper copied text.
+2. **Why add this to workshops or campaigns?** The table game introduces the pocket tool. A facilitator uses a fictional card to show one move, and the QR code opens the tool. A student can open it directly and get a cue while drafting a real reply.
+3. **Does the cue work for young people?** That is the pilot question. HAILEY studied TalkLife peer supporters and offered rewrites. Our comparison uses a static tip card and blind ratings of fictional drafts.
+4. **Does the friend have to disclose anything?** The friend can keep using their usual chat. There's no friend account or chat import. “They opened up” is a situation the helper can select without identifying the friend.
+5. **What if the helper is worried and the friend goes quiet?** They can reach an adult or professional immediately. In immediate danger, call 995 first. If you think they might not be safe, bring in a trusted adult now, even if they say no.
+6. **How do you measure inclusion?** In a fictional group project, a reviewer can see whether the wording offers the teammate a choice. At seven days the helper can report whether they made such an offer. How the teammate felt remains unknown.
+7. **Who would run it and pay for it?** The campus and community hosts in §8 are prospective. A facilitator can run the print exercise. The annual estimate covers hosting and model use. Partner time, review and printing need separate budgets.
+8. **What if the model gets Singlish wrong?** For real pilot drafts, on-device rules select from a phrase library. A small on-device model is a later option after device and language testing. In fictional cloud practice, the model can select a span, a beam zone and a fixed move. Students can dismiss the cue. Test ambiguous Singlish and examples of pity with youths and practitioners before a live pilot.
+9. **Have you interviewed students?** The needs check is proposed. The figures in this pack come from named sources. The incoming demo reply is scripted.
+10. **Could a typed name still leave the phone?** A blocker can miss a name the helper types. Real pilot drafts use on-device rules. The clipboard can retain or sync a copied reply. Any later live cloud use would require a separate opt-in explaining what leaves the device.
+
+## 10. Safety, privacy and additions to the earlier design
+
+### First screen and crisis bridge
+
+Place **“⚠ I'm worried they may be unsafe”** first and largest, above the four everyday situations. It opens the bridge before typing. Keep **“talk to a person now”** on every screen. The helper can contact a trusted adult or professional immediately, including if the friend goes quiet or the helper feels unable to ask. The helper can also seek help for themselves.
+
+The deterministic gate runs on-device before any model call. Clear danger opens the bridge directly. Ambiguous language such as “sian until want to die” brings up a calm check-in with help already visible. “Just venting” cannot establish safety. The gate sees only the helper's draft. On this route Nib is capped, grey and still. Omit timers, approval cues and scores.
+
+**Bridge screen copy for practitioner review**
+
+> **Danger now? Call 995 first.**  
+> You're not their counsellor. Bring in an adult with them.  
+> If you feel able to ask directly: “Are you thinking about suicide?” You can get help even if you can't ask or they go quiet.  
+> Stay in touch if it's safe. Don't promise secrecy. “I care too much to keep this secret, so let's tell someone together.”  
+> **If you think they might not be safe, bring in a trusted adult now, even if they say no.**  
+> **SOS 1767 · SOS CareText WhatsApp 9151 1767 · mindline 1771 (WhatsApp +65 6669 1771)**  
+> You don't have to carry this alone either.
+
+Plan to cache the bridge after first load. Before rollout, check that contacts remain readable offline on the pilot devices. Making a call or sending a WhatsApp message needs service. [SOS guidance for helpers](https://www.sos.org.sg/i-want-to-help-someone-who-has-suicidal-thoughts/) · [SOS contacts](https://www.sos.org.sg/contact-us/) · [National mindline](https://www.moh.gov.sg/newsroom/national-mindline-1771-to-provide--round-the-clock-support-for-mental-health/)
+
+### Draft handling and consent
+
+- **Real conversations.** No account or chat integration. The helper selects a situation and types their own words. Check for pasted friend quotes on-device. Real pilot drafts use local pattern rules only. A typed name or identifying detail can escape the blocker. Clear the draft on close and explain that copying puts it on the device clipboard.
+- **Cloud practice.** Use fictional scenarios and drafts in the cloud demo. A server-side proxy returns only `{span, zone, moveId}`, selecting from the human-authored move library. It never returns reply text.
+- **Any later live cloud use.** Explain that the situation and entire typed draft would leave the device, including any identifying details still in it. Obtain explicit opt-in first. Inspect network requests and proxy logs, and verify provider retention and training terms before enabling the route or making a zero-retention claim. A small on-device model is a later option after device and language testing.
+- **School pilot.** Give students age-appropriate privacy information, separate choices for cloud use and research participation, and a way to withdraw. Agree the process for minors, including any guardian involvement, access and deletion, with the host's data protection officer before enrolment.
+
+### What v2 adds for the brief
+
+1. The **they opened up** situation and Balance Beam give students a way to spot when kindness removes a teammate's choice.
+2. The helper-first crisis bridge puts human help before typing and addresses requests for secrecy when safety is at stake.
+3. On-device paste blocking and the deterministic gate run before any request. Real-draft feedback defaults to on-device rules.
+4. A local **reply copied** count and the separate seven-day **reply sent** question give the pilot distinct process and behaviour measures.
+5. A printable Marker & Beam card makes the same scenarios available to a facilitator without a device.
+6. Accompanied help-seeking belongs to Plus-One. Hi-Lite focuses on writing a supportive reply.
+
+## 11. Proposed team contributions
+
+| Member | Ownership |
+|---|---|
+| Needs and evidence lead | Check sources, organise the peer needs check, and design the seven-day questions and blind vignette ratings. |
+| AI, safety and privacy engineer | Implement the first-screen handoff, local rules, quote blocker, constrained proxy and offline bridge. Check network requests and logs. |
+| Product and character designer | Design Nib's cues, the Balance Beam, practice scenarios and printable card. Label the incoming demo reply. |
+| Partnerships and pitch lead | Coordinate practitioner review, host consent and funding enquiries. Prepare the deck PDF and timed recording. |
+
+## Astra fix log
+
+- Led with the teammate's choice about the slides. Labelled the incoming call request at the bubble and in narration.
+- Moved the safety handoff before typing and limited overriding a friend's refusal to concern that they might be unsafe.
+- Updated draft handling, named the four closest precedents, and separated local copying, seven-day self-report and blind vignette ratings.
+- Corrected the evidence wording and Pang opener. Removed unsupported survey results, grant caps and claims about training fading. Partner recruitment, costs and timing are labelled as proposals or estimates.
+
+## Narration fix log
+
+- Moved the BtL source qualification to the slide footnote and kept the verified 2023 HPB training caption. Kept “Dramatised” beside the incoming reply.
+- Made the table game onboarding for the pocket tool. The everyday demo identifies its on-device rules when the cue appears. The cloud model is for fictional practice.
