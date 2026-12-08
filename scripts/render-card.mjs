@@ -11,7 +11,7 @@ const ROOT = resolve(new URL('..', import.meta.url).pathname);
 const PUBLIC_DIR = join(ROOT, 'public');
 const CARD_HTML = join(PUBLIC_DIR, 'card.html');
 const IMAGES_DIR = join(ROOT, 'docs', 'images');
-const QR_URL = 'https://54-251-104-130.sslip.io/';
+const QR_URL = 'https://hi-lite.54-251-104-130.sslip.io/';
 
 // ---------------------------------------------------------------------------
 // Dependency-free ISO/IEC 18004 QR Code Encoder (Version 3-M: 29x29, 1 block)
