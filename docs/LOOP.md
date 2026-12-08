@@ -67,3 +67,4 @@ One line per round or heartbeat. Newest last. Times SGT.
 - 01:40 · heartbeat: R10 judges + Astra regression running; not BLOCKED; nothing to start.
 - 01:47 · R10 Astra 7.5/10 (docs/audits/r10-astra.md; 5/5 R8 + 7/10 R9 pass, 22/30 fresh drafts). R10a Neon launched (sleep-and-never-wake → clear, refusal-of-secrecy good vs promise, 'others have it worse' minimiser, reset+reload history, keyboard-only focus ring on coach sentence (no ring on pointer/URL → filmed shots unchanged), bridge opener on replay). Judges R10 running.
 - 01:52 · R10 judges 8.63 (PS 9.20) → docs/audits/r10-judges.md. R10b queued after R10a merges (safety.ts overlap). USER ITEM: judges cap Needs at 8.1 without 5–6 real student quotes — only the user can supply; never fabricate.
+- 01:57 · heartbeat: R10a running (R10b queued behind it); not BLOCKED; nothing to start.
