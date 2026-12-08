@@ -61,3 +61,4 @@ One line per round or heartbeat. Newest last. Times SGT.
 - 01:12 · Slides refreshed deck with R8c screens (c865d1b); privacy count on appendix p.15; 23 pp, script unchanged.
 - 01:14 · R9 Sol (motion/audio frame audit): video 8.6/10 (docs/audits/r9-sol.md, updated filming cues). R9a Neon launched (Nib size flash at sweep handoff, stop squeak on bridge open, stable sent footer, phone approval slot, wrapped sweep hop, Situation still on bridge return). Filming step: warm tabs + document.fonts.ready before rolling. Astra R9 (a11y/PWA) running.
 - 01:16 · R9 Astra 6.5/10 a11y/robustness/PWA (docs/audits/r9-astra.md; Lighthouse 100/100/100). R9b Neon launched on all 10 fixes (scroll on short/zoomed screens, landscape layout, bridge focus 995 first, Start over history, SW on prod loopback, coach announcement, copy debounce, practice forward restore, bridge history, lock badge contrast).
+- 01:17 · heartbeat: R9a + R9b running; not BLOCKED; nothing to start.
