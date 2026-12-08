@@ -59,6 +59,55 @@ interface FocusMemory {
   el: HTMLElement | null;
   testId: string | null;
   ariaLabel: string | null;
+  selectionStart: number | null;
+  selectionEnd: number | null;
+  selectionDirection: 'forward' | 'backward' | 'none' | null;
+}
+
+interface HistoryState {
+  screen: Screen;
+  bridge?: boolean;
+  privacy?: boolean;
+  idx?: number;
+}
+
+function captureFocus(): FocusMemory | null {
+  const active = document.activeElement;
+  if (!(active instanceof HTMLElement) || active === document.body) return null;
+  const isText = active instanceof HTMLTextAreaElement || active instanceof HTMLInputElement;
+  return {
+    el: active,
+    testId: active.getAttribute('data-testid'),
+    ariaLabel: active.getAttribute('aria-label'),
+    selectionStart: isText ? active.selectionStart : null,
+    selectionEnd: isText ? active.selectionEnd : null,
+    selectionDirection: isText ? active.selectionDirection : null,
+  };
+}
+
+function restoreFocus(mem: FocusMemory | null) {
+  if (!mem) return;
+  let target: HTMLElement | null = null;
+  if (mem.el?.isConnected) {
+    target = mem.el;
+  } else if (mem.testId) {
+    target = document.querySelector<HTMLElement>(`[data-testid="${CSS.escape(mem.testId)}"]`);
+  } else if (mem.ariaLabel) {
+    target = document.querySelector<HTMLElement>(`[aria-label="${CSS.escape(mem.ariaLabel)}"]`);
+  }
+  if (!target) return;
+  target.focus({ preventScroll: true });
+  if (
+    (target instanceof HTMLTextAreaElement || target instanceof HTMLInputElement) &&
+    mem.selectionStart !== null &&
+    mem.selectionEnd !== null
+  ) {
+    try {
+      target.setSelectionRange(mem.selectionStart, mem.selectionEnd, mem.selectionDirection ?? undefined);
+    } catch {
+      // ignore if element does not support selection range
+    }
+  }
 }
 
 export default function App() {
@@ -73,9 +122,10 @@ export default function App() {
   const [played, setPlayed] = useState(false);
   const [rewrite, setRewrite] = useState(init.rewrite);
   const [nod, setNod] = useState(false);
-  const [rewriteZone, setRewriteZone] = useState<BeamZone | null>(null);
+  const [rewriteZone, setRewriteZone] = useState<BeamZone | null>(init.situation === 'opened' ? 'pity' : null);
   const [sentText, setSentText] = useState(init.sentText);
   const [sentNod, setSentNod] = useState(init.sentNod);
+  const [demoSent, setDemoSent] = useState(false);
   const [bridge, setBridge] = useState(init.bridge);
   const [privacy, setPrivacy] = useState(false);
   const [demoTyping, setDemoTyping] = useState(false);
@@ -85,6 +135,16 @@ export default function App() {
   const typingTimer = useRef<number | null>(null);
   const copyTimer = useRef<number | null>(null);
   const rewriteDirty = useRef(false);
+  const bridgeSeenText = useRef<string | null>(null);
+  const screenRef = useRef(screen);
+  screenRef.current = screen;
+  const bridgeRef = useRef(bridge);
+  bridgeRef.current = bridge;
+  const privacyRef = useRef(privacy);
+  privacyRef.current = privacy;
+  const coachRef = useRef(coach);
+  coachRef.current = coach;
+  const historyIdxRef = useRef(0);
   const draftRef = useRef(draft);
   draftRef.current = draft;
   const rewriteRef = useRef(rewrite);
@@ -117,72 +177,110 @@ export default function App() {
     };
   }, []);
 
+  // Seed initial history entry (preserving URL flags) and handle Browser Back in-app.
+  useEffect(() => {
+    const initial: HistoryState = {
+      screen: init.screen,
+      bridge: init.bridge,
+      privacy: false,
+      idx: 0,
+    };
+    window.history.replaceState(initial, '', window.location.href);
+
+    const onPopState = (e: PopStateEvent) => {
+      stopDemoTyping();
+      clearCopyTimer();
+      const st = e.state as HistoryState | null;
+      if (st && SCREENS.includes(st.screen)) {
+        const nextBridge = Boolean(st.bridge);
+        const nextPrivacy = !nextBridge && Boolean(st.privacy);
+        const nextIdx = typeof st.idx === 'number' ? st.idx : 0;
+        const goingBack = nextIdx < historyIdxRef.current;
+        historyIdxRef.current = nextIdx;
+        if (
+          goingBack &&
+          nextIdx > 0 &&
+          st.screen === screenRef.current &&
+          nextBridge === bridgeRef.current &&
+          nextPrivacy === privacyRef.current
+        ) {
+          window.history.back();
+          return;
+        }
+        setBridge(nextBridge);
+        setPrivacy(nextPrivacy);
+        setScreen(st.screen);
+        return;
+      }
+      if (bridgeRef.current) {
+        setBridge(false);
+      } else if (privacyRef.current) {
+        setPrivacy(false);
+      }
+    };
+
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, [init.screen, init.bridge, stopDemoTyping, clearCopyTimer]);
+
   // Crisis bridge is still and silent — no animation, no sound.
-  // Remember what opened it so focus returns there when it closes.
+  // Remember what opened it (including textarea caret) so focus returns there when it closes.
   const openBridge = useCallback(() => {
     stopDemoTyping();
     clearCopyTimer();
-    const active = document.activeElement;
-    if (active instanceof HTMLElement && active !== document.body) {
-      bridgeOpener.current = {
-        el: active,
-        testId: active.getAttribute('data-testid'),
-        ariaLabel: active.getAttribute('aria-label'),
-      };
-    } else {
-      bridgeOpener.current = null;
+    bridgeOpener.current = captureFocus();
+    if (!bridgeRef.current) {
+      const nextIdx = ++historyIdxRef.current;
+      window.history.pushState(
+        { screen: screenRef.current, bridge: true, privacy: false, idx: nextIdx } satisfies HistoryState,
+        '',
+        window.location.href,
+      );
     }
     setBridge(true);
   }, [stopDemoTyping, clearCopyTimer]);
 
   const closeBridge = useCallback(() => {
     setBridge(false);
+    window.history.replaceState(
+      { screen: screenRef.current, bridge: false, privacy: privacyRef.current, idx: historyIdxRef.current } satisfies HistoryState,
+      '',
+      window.location.href,
+    );
   }, []);
 
   const openPrivacy = useCallback(() => {
     stopDemoTyping();
     clearCopyTimer();
-    const active = document.activeElement;
-    if (active instanceof HTMLElement && active !== document.body) {
-      privacyOpener.current = {
-        el: active,
-        testId: active.getAttribute('data-testid'),
-        ariaLabel: active.getAttribute('aria-label'),
-      };
-    } else {
-      privacyOpener.current = null;
+    privacyOpener.current = captureFocus();
+    if (!privacyRef.current) {
+      const nextIdx = ++historyIdxRef.current;
+      window.history.pushState(
+        { screen: screenRef.current, bridge: false, privacy: true, idx: nextIdx } satisfies HistoryState,
+        '',
+        window.location.href,
+      );
     }
     setPrivacy(true);
   }, [stopDemoTyping, clearCopyTimer]);
 
   const closePrivacy = useCallback(() => {
     setPrivacy(false);
+    window.history.replaceState(
+      { screen: screenRef.current, bridge: bridgeRef.current, privacy: false, idx: historyIdxRef.current } satisfies HistoryState,
+      '',
+      window.location.href,
+    );
   }, []);
 
-  // Return focus to the element that opened the bridge after the underlying screen remounts.
+  // Return focus (and textarea caret) to the element that opened the bridge after the underlying screen remounts.
   useEffect(() => {
     const prev = wasBridgeOpen.current;
     wasBridgeOpen.current = bridge;
     if (!prev || bridge) return;
     const mem = bridgeOpener.current;
     bridgeOpener.current = null;
-    if (!mem) return;
-
-    if (mem.el?.isConnected) {
-      mem.el.focus({ preventScroll: true });
-      return;
-    }
-    if (mem.testId) {
-      const target = document.querySelector<HTMLElement>(`[data-testid="${CSS.escape(mem.testId)}"]`);
-      if (target) {
-        target.focus({ preventScroll: true });
-        return;
-      }
-    }
-    if (mem.ariaLabel) {
-      const target = document.querySelector<HTMLElement>(`[aria-label="${CSS.escape(mem.ariaLabel)}"]`);
-      if (target) target.focus({ preventScroll: true });
-    }
+    restoreFocus(mem);
   }, [bridge]);
 
   // Return focus to the element that opened the privacy sheet after the underlying screen remounts.
@@ -192,23 +290,7 @@ export default function App() {
     if (!prev || privacy) return;
     const mem = privacyOpener.current;
     privacyOpener.current = null;
-    if (!mem) return;
-
-    if (mem.el?.isConnected) {
-      mem.el.focus({ preventScroll: true });
-      return;
-    }
-    if (mem.testId) {
-      const target = document.querySelector<HTMLElement>(`[data-testid="${CSS.escape(mem.testId)}"]`);
-      if (target) {
-        target.focus({ preventScroll: true });
-        return;
-      }
-    }
-    if (mem.ariaLabel) {
-      const target = document.querySelector<HTMLElement>(`[aria-label="${CSS.escape(mem.ariaLabel)}"]`);
-      if (target) target.focus({ preventScroll: true });
-    }
+    restoreFocus(mem);
   }, [privacy]);
 
   const runCoach = useCallback((sit: SituationId, text: string) => {
@@ -236,9 +318,18 @@ export default function App() {
     (s: Screen) => {
       stopDemoTyping();
       clearCopyTimer();
+      const changed = s !== screenRef.current || bridgeRef.current || privacyRef.current;
       setBridge(false);
       setPrivacy(false);
       setScreen(s);
+      if (changed) {
+        const nextIdx = ++historyIdxRef.current;
+        window.history.pushState(
+          { screen: s, bridge: false, privacy: false, idx: nextIdx } satisfies HistoryState,
+          '',
+          window.location.href,
+        );
+      }
     },
     [stopDemoTyping, clearCopyTimer],
   );
@@ -246,11 +337,13 @@ export default function App() {
   const pickSituation = (id: SituationId) => {
     coachReq.current++;
     rewriteDirty.current = false;
+    bridgeSeenText.current = null;
     setSituation(id);
     setDraft(flags.demo ? demoFor(id).draft : '');
     setRewrite('');
     setSentText('');
     setSentNod(false);
+    setDemoSent(false);
     setPasted(false);
     setCheckin(false);
     setCoach(null);
@@ -261,9 +354,11 @@ export default function App() {
   };
 
   const submitDraft = () => {
-    if (!draft.trim()) return;
+    const trimmed = draft.trim();
+    if (!trimmed) return;
     const safety = classify(draft);
-    if (safety.level === 'clear') {
+    if (safety.level === 'clear' && bridgeSeenText.current !== trimmed) {
+      bridgeSeenText.current = trimmed;
       openBridge();
       return;
     }
@@ -272,13 +367,16 @@ export default function App() {
       return;
     }
     rewriteDirty.current = false;
-    setCheckin(safety.level === 'ambiguous');
+    setCheckin(safety.level === 'ambiguous' || safety.level === 'clear');
     runCoach(situation ?? 'heavy', draft);
     go('coach');
   };
 
   const toRewrite = () => {
     rewriteDirty.current = false;
+    if (bridgeSeenText.current !== null && draft.trim() !== bridgeSeenText.current) {
+      bridgeSeenText.current = null;
+    }
     setRewrite(draft);
     setNod(false);
     setRewriteZone(coach?.zone ?? (situation === 'opened' ? 'pity' : null));
@@ -291,12 +389,15 @@ export default function App() {
   const judgeRewrite = useCallback(
     async (text: string) => {
       const sit = situation ?? 'heavy';
-      if (!text.trim()) {
+      const trimmed = text.trim();
+      if (!trimmed) {
         setNod(false);
-        if (sit === 'opened') setRewriteZone(null);
+        if (sit === 'opened') setRewriteZone(coachRef.current?.zone ?? 'pity');
         return;
       }
       if (classify(text).level === 'clear') {
+        if (bridgeSeenText.current === trimmed) return;
+        bridgeSeenText.current = trimmed;
         openBridge();
         return;
       }
@@ -312,36 +413,50 @@ export default function App() {
     [situation, openBridge],
   );
 
-  const copy = () => {
-    if (demoTyping) return;
+  const copy = async (): Promise<'ok' | 'fail' | 'blocked'> => {
+    if (demoTyping) return 'blocked';
     const copiedText = rewrite;
-    if (classify(copiedText).level === 'clear') {
+    const trimmed = copiedText.trim();
+    if (!trimmed) return 'blocked';
+    if (classify(copiedText).level === 'clear' && bridgeSeenText.current !== trimmed) {
+      bridgeSeenText.current = trimmed;
       openBridge();
-      return;
+      return 'blocked';
+    }
+    if (!navigator.clipboard?.writeText) {
+      return 'fail';
+    }
+    try {
+      await navigator.clipboard.writeText(copiedText);
+    } catch {
+      return 'fail';
     }
     const sit = situation ?? 'heavy';
     const didNod = checkRewrite(sit, copiedText).nod;
-    void navigator.clipboard?.writeText(copiedText).catch(() => {});
     logCopy();
     if (flags.demo) {
       setSentText(copiedText);
       setSentNod(didNod);
+      setDemoSent(false);
       clearCopyTimer();
       copyTimer.current = window.setTimeout(() => {
         copyTimer.current = null;
         go('sent');
       }, 420);
     }
+    return 'ok';
   };
 
   const startOver = () => {
     coachReq.current++;
     rewriteDirty.current = false;
+    bridgeSeenText.current = null;
     setSituation(null);
     setDraft(flags.demo ? DEMO.draft : '');
     setRewrite('');
     setSentText('');
     setSentNod(false);
+    setDemoSent(false);
     setCoach(null);
     setPlayed(false);
     setNod(false);
@@ -382,6 +497,7 @@ export default function App() {
       const startTime = performance.now();
 
       if (isRewrite) rewriteDirty.current = true;
+      bridgeSeenText.current = null;
       setDemoTyping(true);
 
       let delDone = 0;
@@ -460,6 +576,9 @@ export default function App() {
             pasted={pasted}
             onChange={(t) => {
               stopDemoTyping();
+              if (bridgeSeenText.current !== null && t.trim() !== bridgeSeenText.current) {
+                bridgeSeenText.current = null;
+              }
               setDraft(t);
               setPasted(false);
             }}
@@ -498,6 +617,9 @@ export default function App() {
             onChange={(t) => {
               stopDemoTyping();
               rewriteDirty.current = true;
+              if (bridgeSeenText.current !== null && t.trim() !== bridgeSeenText.current) {
+                bridgeSeenText.current = null;
+              }
               setRewrite(t);
             }}
             onJudge={judgeRewrite}
@@ -513,6 +635,8 @@ export default function App() {
             situation={activeSituation}
             text={sentText || rewrite || demoFor(activeSituation).rewrite}
             nodded={sentNod}
+            sent={demoSent}
+            onSend={() => setDemoSent(true)}
             onStartOver={startOver}
             onTalk={openBridge}
           />

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ComponentType, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { copyConsent, setCopyConsent } from '../engine';
 import { MOVES } from '../moves';
 import type { BeamZone, CoachResult, SituationId } from '../types';
@@ -6,16 +6,6 @@ import Beam from '../components/Beam';
 import Mascot from '../components/Mascot';
 import TalkNow from '../components/TalkNow';
 import '../styles/flow.css';
-
-// Beam in the merged coach slice accepts `zone: BeamZone | null` and `nib?: boolean`.
-type BeamCompatProps = {
-  zone: BeamZone | null;
-  animate?: boolean;
-  size?: 'lg' | 'sm';
-  nib?: boolean;
-  children?: ReactNode;
-};
-const BalanceBeam = Beam as unknown as ComponentType<BeamCompatProps>;
 
 interface Props {
   situation: SituationId;
@@ -27,7 +17,7 @@ interface Props {
   typing?: boolean;
   onChange: (t: string) => void;
   onJudge: (t: string) => Promise<void>;
-  onCopy: () => void;
+  onCopy: () => Promise<'ok' | 'fail' | 'blocked'>;
   onStartOver?: () => void;
   onTalk: () => void;
 }
@@ -72,9 +62,10 @@ export default function RewriteScreen({
   onTalk,
 }: Props) {
   const move = coach ? MOVES[coach.move] : null;
-  const [copied, setCopied] = useState(false);
+  const [copyState, setCopyState] = useState<'idle' | 'ok' | 'fail'>('idle');
   const [consent, setConsent] = useState<boolean>(() => copyConsent());
   const touched = useRef(false);
+  const copyingRef = useRef(false);
   const backRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const isOpened = situation === 'opened';
@@ -93,23 +84,49 @@ export default function RewriteScreen({
     }
   }, []);
 
-  // Clear copied feedback whenever the reply text changes.
+  // Clear copy status whenever the reply text changes.
   useEffect(() => {
-    setCopied(false);
+    setCopyState('idle');
   }, [text]);
 
-  // Live on-device check as they type (300 ms debounce).
+  // Live on-device check 600 ms after the last keystroke (and after ctrl+. demo typing finishes).
   useEffect(() => {
+    if (typing) return;
     const t = text.trim();
     if (!t) {
-      if (touched.current) void onJudge('');
-      return;
+      if (!touched.current) return;
+      const id = window.setTimeout(() => void onJudge(''), 600);
+      return () => window.clearTimeout(id);
     }
     if (!touched.current && t === draft.trim()) return;
     touched.current = true;
-    const id = window.setTimeout(() => void onJudge(t), 300);
+    const id = window.setTimeout(() => void onJudge(t), 600);
     return () => window.clearTimeout(id);
-  }, [text, draft, onJudge]);
+  }, [text, draft, typing, onJudge]);
+
+  const handleCopy = async () => {
+    if (typing || copyingRef.current || !text.trim()) return;
+    copyingRef.current = true;
+    try {
+      const res = await onCopy();
+      if (res === 'ok') {
+        setCopyState('ok');
+      } else if (res === 'fail') {
+        setCopyState('fail');
+        const el = inputRef.current;
+        if (el) {
+          el.focus({ preventScroll: true });
+          try {
+            el.setSelectionRange(0, el.value.length);
+          } catch {
+            el.select();
+          }
+        }
+      }
+    } finally {
+      copyingRef.current = false;
+    }
+  };
 
   const marks = [coach?.highlight?.text, coach?.extra?.text];
 
@@ -144,6 +161,12 @@ export default function RewriteScreen({
         </header>
       )}
 
+      {isOpened && (
+        <div className="rw-beam-wrap">
+          <Beam zone={zone} animate size="lg" nib />
+        </div>
+      )}
+
       <div className="ink-text rw-editor">
         <div className="ink-back" ref={backRef} aria-hidden="true">
           {renderMarked(text, marks)}
@@ -160,7 +183,7 @@ export default function RewriteScreen({
           rows={isOpened ? 3 : 4}
           onChange={(e) => {
             touched.current = true;
-            setCopied(false);
+            setCopyState('idle');
             onChange(e.target.value);
           }}
           onScroll={(e) => {
@@ -168,12 +191,6 @@ export default function RewriteScreen({
           }}
         />
       </div>
-
-      {isOpened && (
-        <div className="rw-beam-wrap">
-          <BalanceBeam zone={zone} animate size="lg" nib />
-        </div>
-      )}
 
       <p className={`rw-nod-line${nod ? ' is-shown' : ''}`} aria-live="polite">
         {nod && <span data-testid="nod">{nodLine}</span>}
@@ -184,18 +201,18 @@ export default function RewriteScreen({
           type="button"
           className="btn btn-hl rw-copy-btn"
           data-testid="copy"
-          onClick={() => {
-            if (typing || !text.trim()) return;
-            setCopied(true);
-            onCopy();
-          }}
+          onClick={() => void handleCopy()}
           disabled={typing || !text.trim()}
         >
           copy reply
         </button>
 
         <p className="rw-copy-status" role="status" aria-live="polite" data-testid="copy-status">
-          {copied ? 'copied. paste it in WhatsApp.' : ''}
+          {copyState === 'ok'
+            ? 'copied. paste it in WhatsApp.'
+            : copyState === 'fail'
+              ? "couldn't copy. use your phone's copy."
+              : ''}
         </p>
 
         <label className="rw-consent">

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { DEMO, DEMO_OPENED } from '../moves';
 import type { SituationId } from '../types';
 import Mascot from '../components/Mascot';
@@ -11,12 +11,22 @@ interface Props {
   situation: SituationId;
   text: string;
   nodded: boolean;
+  sent?: boolean;
+  onSend?: () => void;
   onStartOver: () => void;
   onTalk: () => void;
 }
 
-/** Demo only: fictional chat with the helper's copied text and (if nodded) a dramatised friend reply. */
-export default function SentScreen({ situation, text, nodded, onStartOver, onTalk }: Props) {
+/** Demo only: fictional chat with a composer bar, outgoing bubble on tap, and (if nodded) a dramatised friend reply. */
+export default function SentScreen({
+  situation,
+  text,
+  nodded,
+  sent: sentProp,
+  onSend,
+  onStartOver,
+  onTalk,
+}: Props) {
   const isOpened = situation === 'opened';
   const friendName = isOpened ? DEMO_OPENED.friendName : DEMO.friendName;
   const friendText = isOpened ? DEMO_OPENED.friendText : DEMO.friendText;
@@ -29,25 +39,48 @@ export default function SentScreen({ situation, text, nodded, onStartOver, onTal
     typeof window !== 'undefined' &&
     typeof window.matchMedia === 'function' &&
     window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const [step, setStep] = useState(() => (nodded && calm ? 2 : 0));
+  const [localSent, setLocalSent] = useState(Boolean(sentProp));
+  const sent = sentProp ?? localSent;
+  const mountedSent = useRef(sent);
+  const [step, setStep] = useState(() => (sent && nodded ? 2 : 0));
 
   useEffect(() => {
-    if (!nodded) {
+    if (sentProp === undefined) {
+      setLocalSent(false);
+    }
+    if (!sentProp) {
+      mountedSent.current = false;
+      setStep(0);
+    }
+  }, [situation, text, sentProp]);
+
+  useEffect(() => {
+    if (!sent || !nodded) {
       setStep(0);
       return;
     }
-    if (calm) {
+    if (calm || mountedSent.current) {
+      mountedSent.current = false;
       setStep(2);
       return;
     }
     setStep(0);
-    const a = window.setTimeout(() => setStep(1), 400);
-    const b = window.setTimeout(() => setStep(2), 1100);
+    const a = window.setTimeout(() => setStep(1), 180);
+    const b = window.setTimeout(() => setStep(2), 700);
     return () => {
       window.clearTimeout(a);
       window.clearTimeout(b);
     };
-  }, [nodded, calm]);
+  }, [sent, nodded, calm]);
+
+  const handleSend = () => {
+    mountedSent.current = false;
+    if (onSend) {
+      onSend();
+    } else {
+      setLocalSent(true);
+    }
+  };
 
   return (
     <section className="screen sent" data-testid="screen-sent" aria-label="your chat">
@@ -65,12 +98,14 @@ export default function SentScreen({ situation, text, nodded, onStartOver, onTal
           <time>{inTime}</time>
         </div>
 
-        <div className="bubble me" data-testid="sent-bubble">
-          {text}
-          <time>{sentTime}</time>
-        </div>
+        {sent && (
+          <div className="bubble me" data-testid="sent-bubble">
+            {text}
+            <time>{sentTime}</time>
+          </div>
+        )}
 
-        {nodded && step === 1 && (
+        {sent && nodded && step === 1 && (
           <div className="bubble them typing" aria-hidden="true">
             <i />
             <i />
@@ -78,7 +113,7 @@ export default function SentScreen({ situation, text, nodded, onStartOver, onTal
           </div>
         )}
 
-        {nodded && step === 2 && (
+        {sent && nodded && step === 2 && (
           <div className="bubble them reply sent-reply" data-testid="friend-reply">
             <span className="bubble-drama" data-testid="dramatised">
               dramatised
@@ -88,7 +123,7 @@ export default function SentScreen({ situation, text, nodded, onStartOver, onTal
           </div>
         )}
 
-        {!nodded && (
+        {sent && !nodded && (
           <p className="sent-copied" data-testid="reply-copied">
             reply copied
           </p>
@@ -96,19 +131,37 @@ export default function SentScreen({ situation, text, nodded, onStartOver, onTal
       </div>
 
       <div className="grow" />
-      <div className="sent-foot">
-        {nodded ? (
-          <div className="sent-nib">
-            <Mascot pose="nod" className="sent-mascot" />
-            <p className="sent-nib-line">that was all you</p>
+
+      {!sent ? (
+        <div className="sent-composer" data-testid="sent-composer">
+          <div className="sent-composer-box" data-testid="sent-composer-text">
+            {text}
           </div>
-        ) : (
-          <Mascot pose="ready" className="sent-mascot" />
-        )}
-        <button type="button" className="btn btn-quiet" data-testid="start-over" onClick={onStartOver}>
-          start over
-        </button>
-      </div>
+          <button
+            type="button"
+            className="btn btn-hl sent-send-btn"
+            data-testid="send-demo"
+            onClick={handleSend}
+          >
+            send in demo
+          </button>
+        </div>
+      ) : (
+        <div className="sent-foot">
+          {nodded ? (
+            <div className="sent-nib">
+              <Mascot pose={step === 2 ? 'nod' : 'ready'} className="sent-mascot" />
+              {step === 2 && <p className="sent-nib-line">that was all you</p>}
+            </div>
+          ) : (
+            <Mascot pose="ready" className="sent-mascot" />
+          )}
+          <button type="button" className="btn btn-quiet" data-testid="start-over" onClick={onStartOver}>
+            start over
+          </button>
+        </div>
+      )}
+
       <div className="foot flow-foot">
         <TalkNow onClick={onTalk} />
       </div>
