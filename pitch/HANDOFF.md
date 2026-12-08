@@ -50,3 +50,4 @@ Click, → or Space: next · ← back · 0: empty intro (press once to play the 
 - **R3** Neon legibility: demo phones enlarged and bleeding off the bottom so claim text reads; slide 6 ring, overlaps, count-up overflow fixed.
 - **R4** Slide 3 polish, everything readable at 0.3 s, URL under the QR, consistency pass (one headline size, radius, shadow, chip style).
 - **R5** Fable critic 7.3/10: appendix cards appended as PDF pages, clickable QR/links, slide 10 table drawing with proposed partners, slide 9 demo pictures, slide 8 before/during order, slide 5 ghost beam, close bookend, Nib on 2/7/10, field variety 7–10. Script: slide 3 split, HMW words on 9, bookend on 11. Restored "willingness to seek help" on slide 2.
+- **R5b** Neon PDF audit: slide 10 headline contrast and "funding to seek", appendix fixes. Latest app bridge screen ("these lines are for you too") on slide 6; script line added. **23:12 SGT: media/deck.pdf pushed (df1d43f) and the build thread notified.**
