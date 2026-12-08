@@ -4,7 +4,7 @@
  *
  * - Trims each recorded segment to its exact frame-synced start/duration (NO zoom,
  *   scale-up, crop, pan, or Ken Burns: every frame is full 1920x1080).
- * - Concats segments with a gentle <=6-frame crossfade (video xfade + audio acrossfade).
+ * - Concats segments with hard cuts by default (crossfadeFrames 0; optional <=6-frame crossfade via xfade + acrossfade).
  * - Renders high-contrast rounded pill overlays using the local OFL fonts in
  *   scripts/media/fonts/ (Fredoka + Titan One) and composites them cleanly via FFmpeg
  *   overlay (with optional drawtext fallback if FFmpeg was built with libfreetype).
@@ -43,6 +43,7 @@ function parseArgs(argv) {
     rawDir: DEFAULT_RAW,
     music: true,
     renderer: 'auto', // auto | pill | drawtext
+    crossfadeFrames: null,
   };
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
@@ -51,12 +52,16 @@ function parseArgs(argv) {
     else if (arg === '--raw-dir' && argv[i + 1]) opts.rawDir = path.resolve(argv[++i]);
     else if (arg === '--no-music') opts.music = false;
     else if (arg === '--renderer' && argv[i + 1]) opts.renderer = argv[++i];
+    else if (arg === '--crossfade-frames' && argv[i + 1]) opts.crossfadeFrames = Number(argv[++i]);
     else if (arg === '--help' || arg === '-h') {
       console.log(
-        'Usage: node scripts/media/compose.mjs [--video demo|walkthrough|all] [--no-music] [--renderer auto|pill|drawtext]',
+        'Usage: node scripts/media/compose.mjs [--video demo|walkthrough|all] [--no-music] [--renderer auto|pill|drawtext] [--crossfade-frames 0..6]',
       );
       process.exit(0);
     }
+  }
+  if (opts.crossfadeFrames !== null && (!Number.isInteger(opts.crossfadeFrames) || opts.crossfadeFrames < 0 || opts.crossfadeFrames > 6)) {
+    throw new Error(`--crossfade-frames must be an integer between 0 and 6 (got ${opts.crossfadeFrames})`);
   }
   return opts;
 }
@@ -339,10 +344,19 @@ function escapeDrawtext(text) {
     .replace(/%/g, '\\%');
 }
 
+function buildEnableExpr(start, end, totalDurationSec) {
+  if (start <= 0 && end >= totalDurationSec) return '';
+  const endOp = end >= totalDurationSec ? 'lte' : 'lt';
+  return `:enable='gte(t,${start.toFixed(3)})*${endOp}(t,${end.toFixed(3)})'`;
+}
+
 async function composeVideo(videoKey, config, opts, useDrawtext) {
   const videoSpec = config.videos[videoKey];
   const fps = config.defaults.fps ?? 30;
-  const crossfadeFrames = Math.min(6, videoSpec.crossfadeFrames ?? config.defaults.crossfadeFrames ?? 6);
+  const crossfadeFrames = Math.max(
+    0,
+    Math.min(6, opts.crossfadeFrames ?? videoSpec.crossfadeFrames ?? config.defaults.crossfadeFrames ?? 0),
+  );
   const fadeSec = Number((crossfadeFrames / fps).toFixed(4));
 
   const segDir = path.join(opts.rawDir, 'segments', videoKey);
@@ -398,19 +412,24 @@ async function composeVideo(videoKey, config, opts, useDrawtext) {
     }
     const filterParts = [];
     for (let i = 0; i < timeline.length; i++) {
-      const dur = timeline[i].rec.exactDurationSec.toFixed(4);
+      const isLast = i === timeline.length - 1;
+      const segDur = fadeSec > 0 && !isLast ? timeline[i].spec.durationSec + fadeSec : timeline[i].spec.durationSec;
       filterParts.push(
-        `[${i}:a]atrim=start=0:duration=${dur},asetpts=PTS-STARTPTS,aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo[a${i}]`,
+        `[${i}:a]aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo,apad,atrim=start=0:duration=${segDur.toFixed(4)},asetpts=PTS-STARTPTS[a${i}]`,
       );
-    }
-    let lastLabel = 'a0';
-    for (let i = 1; i < timeline.length; i++) {
-      const outLabel = i === timeline.length - 1 ? 'aout' : `ax${i}`;
-      filterParts.push(`[${lastLabel}][a${i}]acrossfade=d=${fadeSec}:c1=tri:c2=tri[${outLabel}]`);
-      lastLabel = outLabel;
     }
     if (timeline.length === 1) {
       filterParts.push('[a0]anull[aout]');
+    } else if (fadeSec > 0) {
+      let lastLabel = 'a0';
+      for (let i = 1; i < timeline.length; i++) {
+        const outLabel = i === timeline.length - 1 ? 'aout' : `ax${i}`;
+        filterParts.push(`[${lastLabel}][a${i}]acrossfade=d=${fadeSec}:c1=tri:c2=tri[${outLabel}]`);
+        lastLabel = outLabel;
+      }
+    } else {
+      const concatInputs = timeline.map((_, i) => `[a${i}]`).join('');
+      filterParts.push(`${concatInputs}concat=n=${timeline.length}:v=0:a=1[aout]`);
     }
     args.push('-filter_complex', filterParts.join(';'), '-map', '[aout]', '-c:a', 'pcm_s16le', sfxConcatWav);
     await runCmd(FFMPEG_BIN, args, 'concat SFX audio');
@@ -534,9 +553,11 @@ async function composeVideo(videoKey, config, opts, useDrawtext) {
 
   let calloutIdx = 0;
   for (const seg of timeline) {
+    const segNominalEnd = seg.globalStartSec + seg.spec.durationSec;
     for (const c of seg.spec.callouts || []) {
-      const gStart = Number((seg.globalStartSec + c.start).toFixed(3));
-      const gEnd = Number(Math.min(totalDurationSec, seg.globalStartSec + c.end).toFixed(3));
+      const gStart = Number(Math.max(seg.globalStartSec, seg.globalStartSec + c.start).toFixed(3));
+      const gEnd = Number(Math.min(totalDurationSec, segNominalEnd, seg.globalStartSec + c.end).toFixed(3));
+      if (gEnd <= gStart) continue;
       const isCalm = /trusted adult/i.test(c.text);
       overlaySpecs.push({
         id: `callout-${String(++calloutIdx).padStart(2, '0')}`,
@@ -583,23 +604,31 @@ async function composeVideo(videoKey, config, opts, useDrawtext) {
 
   const vFilters = [];
   for (let i = 0; i < timeline.length; i++) {
+    const isLast = i === timeline.length - 1;
+    const segDur = fadeSec > 0 && !isLast ? timeline[i].spec.durationSec + fadeSec : timeline[i].spec.durationSec;
+    const exactFrames = Math.round(segDur * fps);
     const trimStart = timeline[i].rec.trimStartSec.toFixed(4);
-    const dur = timeline[i].rec.exactDurationSec.toFixed(4);
-    // Strict full-frame 1920x1080: trim + fps=30 + yuv420p + setsar=1, NO scale/crop/zoom
+    const rawTrimDur = (segDur + 0.15).toFixed(4);
+    // Strict full-frame 1920x1080: exact frame count + fps=30 + yuv420p + setsar=1, NO scale/crop/zoom
     vFilters.push(
-      `[${i}:v]trim=start=${trimStart}:duration=${dur},setpts=PTS-STARTPTS,fps=${fps},format=yuv420p,setsar=1[v${i}]`,
+      `[${i}:v]trim=start=${trimStart}:duration=${rawTrimDur},setpts=PTS-STARTPTS,tpad=stop_mode=clone:stop_duration=0.25,fps=${fps}:round=near,trim=start_frame=0:end_frame=${exactFrames},setpts=PTS-STARTPTS,format=yuv420p,setsar=1[v${i}]`,
     );
   }
 
   let curVideo = 'v0';
-  for (let i = 1; i < timeline.length; i++) {
-    const nextLabel = i === timeline.length - 1 ? 'vcat' : `vx${i}`;
-    const offset = timeline[i].globalStartSec.toFixed(4);
-    vFilters.push(`[${curVideo}][v${i}]xfade=transition=fade:duration=${fadeSec}:offset=${offset}[${nextLabel}]`);
-    curVideo = nextLabel;
-  }
   if (timeline.length === 1) {
     vFilters.push('[v0]null[vcat]');
+    curVideo = 'vcat';
+  } else if (fadeSec > 0) {
+    for (let i = 1; i < timeline.length; i++) {
+      const nextLabel = i === timeline.length - 1 ? 'vcat' : `vx${i}`;
+      const offset = timeline[i].globalStartSec.toFixed(4);
+      vFilters.push(`[${curVideo}][v${i}]xfade=transition=fade:duration=${fadeSec}:offset=${offset}[${nextLabel}]`);
+      curVideo = nextLabel;
+    }
+  } else {
+    const concatInputs = timeline.map((_, i) => `[v${i}]`).join('');
+    vFilters.push(`${concatInputs}concat=n=${timeline.length}:v=1:a=0[vcat]`);
     curVideo = 'vcat';
   }
 
@@ -610,10 +639,7 @@ async function composeVideo(videoKey, config, opts, useDrawtext) {
       const outLabel = pIdx === renderedPills.length - 1 ? 'vout' : `vo${pIdx}`;
       const xPos = p.kind === 'dramatised' ? `W-w-${p.insetRight}` : String(p.x);
       const yPos = p.kind === 'dramatised' ? String(p.insetTop) : String(p.y);
-      const enable =
-        p.start <= 0 && p.end >= totalDurationSec
-          ? ''
-          : `:enable='between(t,${p.start.toFixed(3)},${p.end.toFixed(3)})'`;
+      const enable = buildEnableExpr(p.start, p.end, totalDurationSec);
       vFilters.push(`[${curVideo}][${inp}:v]overlay=x=${xPos}:y=${yPos}${enable}:format=auto[${outLabel}]`);
       curVideo = outLabel;
     }
@@ -627,10 +653,7 @@ async function composeVideo(videoKey, config, opts, useDrawtext) {
       const yPos = isDrama ? String(o.insetTop) : String(o.y);
       const boxColor = isDrama ? '0x2b2350@0.94' : '0xfffdf8@0.95';
       const fontColor = isDrama ? '0xfff8ec' : '0x2b2350';
-      const enable =
-        o.start <= 0 && o.end >= totalDurationSec
-          ? ''
-          : `:enable='between(t,${o.start.toFixed(3)},${o.end.toFixed(3)})'`;
+      const enable = buildEnableExpr(o.start, o.end, totalDurationSec);
       vFilters.push(
         `[${curVideo}]drawtext=fontfile='${fontFile}':text='${escapeDrawtext(o.text)}':fontsize=${o.fontSize}:fontcolor=${fontColor}:box=1:boxcolor=${boxColor}:boxborderw=14:x=${xPos}:y=${yPos}${enable}[${outLabel}]`,
       );
@@ -706,6 +729,7 @@ async function composeVideo(videoKey, config, opts, useDrawtext) {
     truePeakDbtp: finalLn?.input_tp ? parseFloat(finalLn.input_tp) : null,
     sizeBytes: outStats.size,
     sizeMb: Number(sizeMb),
+    crossfadeFrames,
     renderer: useDrawtext ? 'drawtext' : 'pill-overlay',
     musicEnabled: useMusic,
   };

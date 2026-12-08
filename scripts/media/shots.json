@@ -7,11 +7,11 @@
       "deviceScaleFactor": 1
     },
     "fps": 30,
-    "crossfadeFrames": 6,
+    "crossfadeFrames": 0,
     "cursor": {
       "rest": { "x": 1860, "y": 540 },
-      "moveMs": 280,
-      "returnDelayMs": 220
+      "moveMs": 240,
+      "returnDelayMs": 90
     },
     "labels": {
       "dramatised": {
@@ -34,7 +34,7 @@
       "title": "Hi-Lite v2 — Product Demo (45 s)",
       "targetDurationSec": 45,
       "output": "media/raw/demo.mp4",
-      "crossfadeFrames": 6,
+      "crossfadeFrames": 0,
       "dramatisedPill": {
         "text": "Dramatised demo",
         "start": 0,
@@ -97,20 +97,26 @@
           "callouts": [
             {
               "start": 0.0,
-              "end": 11.2,
+              "end": 3.0,
               "text": "On-device rules",
               "position": "lower-left"
             },
             {
-              "start": 11.2,
-              "end": 13.85,
+              "start": 3.0,
+              "end": 11.0,
+              "text": "On-device rules · Nib marks one phrase",
+              "position": "lower-left"
+            },
+            {
+              "start": 11.0,
+              "end": 16.0,
               "text": "On-device rules · Scripted student typing",
               "position": "lower-left"
             },
             {
-              "start": 13.85,
-              "end": 20.2,
-              "text": "On-device rules",
+              "start": 16.0,
+              "end": 20.0,
+              "text": "Dramatised reply",
               "position": "lower-left"
             }
           ],
@@ -129,13 +135,13 @@
           "durationSec": 21.0,
           "actions": [
             {
-              "at": 0.35,
+              "at": 1.15,
               "type": "click",
               "selector": "[data-testid='chip-opened']",
               "label": "they opened up"
             },
             {
-              "at": 0.85,
+              "at": 1.65,
               "type": "click",
               "selector": "[data-testid='check-draft']",
               "label": "Check draft"
@@ -167,27 +173,27 @@
           ],
           "callouts": [
             {
-              "start": 0.35,
-              "end": 5.2,
-              "text": "On-device rules",
+              "start": 0.0,
+              "end": 5.0,
+              "text": "On-device rules · Let your teammate choose",
               "position": "lower-left"
             },
             {
-              "start": 5.2,
-              "end": 7.15,
+              "start": 5.0,
+              "end": 12.0,
               "text": "On-device rules · Scripted student typing",
               "position": "lower-left"
             },
             {
-              "start": 7.15,
+              "start": 12.0,
               "end": 21.0,
-              "text": "On-device rules",
+              "text": "Dramatised reply",
               "position": "lower-left"
             }
           ],
           "expectedAudio": [
-            { "name": "squeak", "approxSec": 1.75 },
-            { "name": "cardSnap", "approxSec": 3.02 },
+            { "name": "squeak", "approxSec": 2.55 },
+            { "name": "cardSnap", "approxSec": 3.82 },
             { "name": "clack", "approxSec": 8.08 }
           ]
         }
@@ -197,7 +203,7 @@
       "title": "Hi-Lite v2 — Full Walkthrough (82 s)",
       "targetDurationSec": 82,
       "output": "media/raw/walkthrough.mp4",
-      "crossfadeFrames": 6,
+      "crossfadeFrames": 0,
       "dramatisedPill": {
         "text": "Dramatised demo",
         "start": 0,
@@ -294,8 +300,8 @@
             },
             {
               "start": 32.0,
-              "end": 42.2,
-              "text": "On-device rules · Scripted student typing → Copied into the demo chat",
+              "end": 42.0,
+              "text": "Scripted student typing → Copied into the demo chat",
               "position": "lower-left"
             }
           ],
@@ -341,8 +347,8 @@
             },
             {
               "start": 8.0,
-              "end": 15.2,
-              "text": "On-device rules · Scripted student typing → Equal teammate",
+              "end": 15.0,
+              "text": "Scripted student typing → Equal teammate",
               "position": "lower-left"
             }
           ],

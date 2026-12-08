@@ -39,6 +39,7 @@ function parseArgs(argv) {
     baseUrl: DEFAULT_BASE_URL,
     shotsPath: DEFAULT_SHOTS,
     outDir: DEFAULT_OUT,
+    crossfadeFrames: null,
   };
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
@@ -46,12 +47,16 @@ function parseArgs(argv) {
     else if (arg === '--base-url' && argv[i + 1]) opts.baseUrl = argv[++i];
     else if (arg === '--shots' && argv[i + 1]) opts.shotsPath = path.resolve(argv[++i]);
     else if (arg === '--out-dir' && argv[i + 1]) opts.outDir = path.resolve(argv[++i]);
+    else if (arg === '--crossfade-frames' && argv[i + 1]) opts.crossfadeFrames = Number(argv[++i]);
     else if (arg === '--help' || arg === '-h') {
       console.log(
-        'Usage: node scripts/media/record.mjs [--video demo|walkthrough|all] [--base-url URL] [--shots PATH] [--out-dir DIR]',
+        'Usage: node scripts/media/record.mjs [--video demo|walkthrough|all] [--base-url URL] [--shots PATH] [--out-dir DIR] [--crossfade-frames 0..6]',
       );
       process.exit(0);
     }
+  }
+  if (opts.crossfadeFrames !== null && (!Number.isInteger(opts.crossfadeFrames) || opts.crossfadeFrames < 0 || opts.crossfadeFrames > 6)) {
+    throw new Error(`--crossfade-frames must be an integer between 0 and 6 (got ${opts.crossfadeFrames})`);
   }
   opts.baseUrl = opts.baseUrl.replace(/\/+$/, '');
   return opts;
@@ -182,7 +187,7 @@ async function detectSyncTrimSec(webmPath, fallbackSec) {
  *    into an exact sample-accurate Float32 PCM buffer without latency or codec drift.
  * 3. Adds a clean visible cursor dot overlay that rests in the margin during holds.
  */
-function buildInitScript(cursorRest) {
+function buildInitScript(cursorRest, showCursor = true) {
   return `(() => {
     // 1. Visual pre-roll sync marker
     const ensureSyncMarker = () => {
@@ -317,8 +322,9 @@ function buildInitScript(cursorRest) {
       }
     }
 
-    // 3. Visible cursor dot overlay
+    // 3. Visible cursor dot overlay (hidden on segments with zero pointer actions)
     const cursor = {
+      enabled: ${JSON.stringify(Boolean(showCursor))},
       x: ${JSON.stringify(cursorRest.x)},
       y: ${JSON.stringify(cursorRest.y)},
       restX: ${JSON.stringify(cursorRest.x)},
@@ -329,6 +335,7 @@ function buildInitScript(cursorRest) {
     };
 
     const ensureCursor = () => {
+      if (!cursor.enabled) return;
       if (cursor.el && cursor.el.isConnected) return;
       const root = document.body || document.documentElement;
       if (!root) return;
@@ -375,6 +382,7 @@ function buildInitScript(cursorRest) {
     };
 
     const renderCursor = (scale = 1) => {
+      if (!cursor.enabled) return;
       ensureCursor();
       if (!cursor.el) return;
       cursor.el.style.transform =
@@ -384,7 +392,8 @@ function buildInitScript(cursorRest) {
     const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
     window.__hiliteCursor = {
-      moveTo(tx, ty, durMs = 280) {
+      moveTo(tx, ty, durMs = 240) {
+        if (!cursor.enabled) return Promise.resolve();
         ensureCursor();
         const token = ++cursor.animToken;
         const sx = cursor.x;
@@ -411,6 +420,7 @@ function buildInitScript(cursorRest) {
         });
       },
       pulseClick() {
+        if (!cursor.enabled) return;
         ensureCursor();
         renderCursor(0.76);
         setTimeout(() => renderCursor(1), 95);
@@ -430,7 +440,8 @@ function buildInitScript(cursorRest) {
           );
         }
       },
-      rest(durMs = 280) {
+      rest(durMs = 240) {
+        if (!cursor.enabled) return Promise.resolve();
         return this.moveTo(cursor.restX, cursor.restY, durMs);
       },
     };
@@ -547,14 +558,19 @@ async function waitUntilElapsed(startMs, targetSec) {
   if (remaining > 0) await sleep(remaining);
 }
 
-async function recordSegment(browser, baseUrl, videoKey, segment, segIndex, totalSegments, config, outDir) {
+async function recordSegment(browser, baseUrl, videoKey, segment, segIndex, totalSegments, config, outDir, opts) {
   const { viewport, fps, cursor } = config.defaults;
-  const crossfadeFrames = config.videos[videoKey].crossfadeFrames ?? config.defaults.crossfadeFrames ?? 6;
+  const crossfadeFrames = Math.max(
+    0,
+    Math.min(6, opts.crossfadeFrames ?? config.videos[videoKey].crossfadeFrames ?? config.defaults.crossfadeFrames ?? 0),
+  );
   const crossfadeSec = crossfadeFrames / fps;
   const isLast = segIndex === totalSegments - 1;
   const tailPadSec = isLast ? 0 : crossfadeSec;
   const exactDurationSec = Number((segment.durationSec + tailPadSec).toFixed(4));
   const recordBufferSec = exactDurationSec + 0.6;
+  const actions = segment.actions || [];
+  const hasPointerActions = actions.some((a) => a.type === 'click' || a.type === 'type');
 
   const segDir = path.join(outDir, 'segments', videoKey);
   const tmpVideoDir = path.join(segDir, `_tmp_${segment.id}`);
@@ -576,7 +592,7 @@ async function recordSegment(browser, baseUrl, videoKey, segment, segIndex, tota
     },
   });
 
-  await context.addInitScript(buildInitScript(cursor.rest));
+  await context.addInitScript(buildInitScript(cursor.rest, hasPointerActions));
 
   const pageErrors = [];
   const contextStartMs = performance.now();
@@ -616,17 +632,45 @@ async function recordSegment(browser, baseUrl, videoKey, segment, segIndex, tota
   const rollInfo = await page.evaluate(() => window.__hiliteMedia.startRoll());
   const rollStartMs = performance.now();
 
-  const actions = segment.actions || [];
   const actionLog = [];
+  const moveMs = cursor.moveMs ?? 240;
+  const returnDelayMs = cursor.returnDelayMs ?? 90;
+  const directNextThresholdSec = 0.75;
+  let restTimer = null;
+  let moveStraightToNext = false;
+
+  const cancelPendingRest = () => {
+    if (restTimer) {
+      clearTimeout(restTimer);
+      restTimer = null;
+    }
+  };
+
+  const scheduleReturnToMargin = (delayMs = returnDelayMs) => {
+    if (!hasPointerActions) return;
+    cancelPendingRest();
+    restTimer = setTimeout(() => {
+      restTimer = null;
+      void page.mouse.move(cursor.rest.x, cursor.rest.y).catch(() => {});
+      void page.evaluate((dur) => window.__hiliteCursor.rest(dur), moveMs).catch(() => {});
+    }, delayMs);
+  };
 
   for (let i = 0; i < actions.length; i++) {
     const act = actions[i];
     const nextPointerAct = actions.slice(i + 1).find((a) => a.type === 'click' || a.type === 'type');
 
     if (act.type === 'click') {
-      // Begin gliding slightly before the scheduled click timestamp so click lands right on beat
-      const glideLeadSec = Math.min(cursor.moveMs / 1000, Math.max(0.05, act.at - (performance.now() - rollStartMs) / 1000));
-      await waitUntilElapsed(rollStartMs, Math.max(0, act.at - glideLeadSec));
+      if (moveStraightToNext) {
+        // Short back-to-back click: leave previous click right after pulse and glide straight to the next target
+        moveStraightToNext = false;
+        await sleep(returnDelayMs);
+      } else {
+        // Begin gliding slightly before the scheduled click timestamp so click lands right on beat
+        const glideLeadSec = Math.min(moveMs / 1000, Math.max(0.05, act.at - (performance.now() - rollStartMs) / 1000));
+        await waitUntilElapsed(rollStartMs, Math.max(0, act.at - glideLeadSec));
+      }
+      cancelPendingRest();
 
       const loc = page.locator(act.selector).first();
       await loc.waitFor({ state: 'visible', timeout: 10000 });
@@ -635,7 +679,7 @@ async function recordSegment(browser, baseUrl, videoKey, segment, segIndex, tota
       const tx = box.x + box.width / 2;
       const ty = box.y + box.height / 2;
 
-      const remainingForGlide = Math.max(60, Math.min(cursor.moveMs, act.at * 1000 - (performance.now() - rollStartMs)));
+      const remainingForGlide = Math.max(60, Math.min(moveMs, act.at * 1000 - (performance.now() - rollStartMs)));
       await page.evaluate(({ x, y, dur }) => window.__hiliteCursor.moveTo(x, y, dur), {
         x: tx,
         y: ty,
@@ -649,13 +693,12 @@ async function recordSegment(browser, baseUrl, videoKey, segment, segIndex, tota
       actionLog.push({ ...act, actualSec: Number(actualSec.toFixed(3)) });
       console.log(`  @${actualSec.toFixed(2)}s (plan ${act.at.toFixed(2)}s) click ${act.label || act.selector}`);
 
-      // Return cursor to margin if there's a hold before the next pointer action
+      // Return cursor straight to right margin between clicks, or move straight to next target on tight pairs
       const gapToNext = nextPointerAct ? nextPointerAct.at - actualSec : 99;
-      if (gapToNext > 0.9) {
-        const returnWait = cursor.returnDelayMs ?? 220;
-        setTimeout(() => {
-          void page.evaluate((dur) => window.__hiliteCursor.rest(dur), cursor.moveMs).catch(() => {});
-        }, returnWait);
+      if (gapToNext > directNextThresholdSec) {
+        scheduleReturnToMargin(returnDelayMs);
+      } else if (nextPointerAct) {
+        moveStraightToNext = true;
       }
     } else if (act.type === 'keypress') {
       await waitUntilElapsed(rollStartMs, act.at);
@@ -664,8 +707,14 @@ async function recordSegment(browser, baseUrl, videoKey, segment, segIndex, tota
       actionLog.push({ ...act, actualSec: Number(actualSec.toFixed(3)) });
       console.log(`  @${actualSec.toFixed(2)}s (plan ${act.at.toFixed(2)}s) keypress ${act.key} (${act.label || ''})`);
     } else if (act.type === 'type') {
-      const glideLeadSec = cursor.moveMs / 1000;
-      await waitUntilElapsed(rollStartMs, Math.max(0, act.at - glideLeadSec));
+      if (moveStraightToNext) {
+        moveStraightToNext = false;
+        await sleep(returnDelayMs);
+      } else {
+        const glideLeadSec = moveMs / 1000;
+        await waitUntilElapsed(rollStartMs, Math.max(0, act.at - glideLeadSec));
+      }
+      cancelPendingRest();
 
       const loc = page.locator(act.selector).first();
       await loc.waitFor({ state: 'visible', timeout: 10000 });
@@ -674,7 +723,7 @@ async function recordSegment(browser, baseUrl, videoKey, segment, segIndex, tota
       const tx = box.x + Math.min(box.width * 0.5, 220);
       const ty = box.y + box.height * 0.5;
 
-      const remainingForGlide = Math.max(60, Math.min(cursor.moveMs, act.at * 1000 - (performance.now() - rollStartMs)));
+      const remainingForGlide = Math.max(60, Math.min(moveMs, act.at * 1000 - (performance.now() - rollStartMs)));
       await page.evaluate(({ x, y, dur }) => window.__hiliteCursor.moveTo(x, y, dur), {
         x: tx,
         y: ty,
@@ -694,8 +743,9 @@ async function recordSegment(browser, baseUrl, videoKey, segment, segIndex, tota
         await page.keyboard.press('Backspace');
       }
 
-      // Park cursor in the margin while typing so it doesn't obscure the text
-      void page.evaluate((dur) => window.__hiliteCursor.rest(dur), cursor.moveMs).catch(() => {});
+      // Park cursor in the right margin immediately while typing so it never obscures text
+      void page.mouse.move(cursor.rest.x, cursor.rest.y).catch(() => {});
+      void page.evaluate((dur) => window.__hiliteCursor.rest(dur), moveMs).catch(() => {});
 
       const text = act.text || '';
       const totalTypeMs = Math.max(400, (act.durationSec ?? 4.0) * 1000);
@@ -722,7 +772,12 @@ async function recordSegment(browser, baseUrl, videoKey, segment, segIndex, tota
   }
 
   // Ensure cursor is parked cleanly in the margin for the final hold
-  await page.evaluate((dur) => window.__hiliteCursor.rest(dur), cursor.moveMs).catch(() => {});
+  if (hasPointerActions) {
+    cancelPendingRest();
+    await sleep(returnDelayMs);
+    await page.mouse.move(cursor.rest.x, cursor.rest.y).catch(() => {});
+    await page.evaluate((dur) => window.__hiliteCursor.rest(dur), moveMs).catch(() => {});
+  }
 
   // Hold through the exact segment duration + tail pad + safety buffer
   await waitUntilElapsed(rollStartMs, recordBufferSec);
@@ -854,6 +909,7 @@ async function main() {
           videoSpec.segments.length,
           config,
           opts.outDir,
+          opts,
         );
         results.push(meta);
       }
