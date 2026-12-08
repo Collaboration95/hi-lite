@@ -149,3 +149,4 @@ Each number appears on one slide only (94.1 and 35.1 on 2, 19.6 on 8, 2,200 and 
 - 23:51 heartbeat: app R6 trust fixes (e3612b6) touch logic, not the screens the deck shows; deck screens match shots/. No change to the PDF.
 - 00:12 heartbeat: app R6d shots (51eab08) synced; deck 02 (adds 'table game' link), 09, 19 (privacy now names the clipboard) swapped; appendix card 2 mentions the clipboard. media/deck.pdf refreshed.
 - 00:31 heartbeat: app R7a shots (389eafb) synced to shared/screens; deck screens (02/04/06/07/09/10/13/19) show no visible change, so the deck and media/deck.pdf stay as they are.
+- 00:52 heartbeat: R8 judge panel + loop note: appendix card 2 headline → 'Your real draft never leaves the phone' (practice drafts go to the server proxy). R8a shots synced (deck screens unchanged). media/deck.pdf refreshed. Judges' top remaining lift for Needs is real youth quotes from people who try the app; we won't make any up, so they have to come from the team.
