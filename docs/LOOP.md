@@ -82,3 +82,4 @@ One line per round or heartbeat. Newest last. Times SGT.
 - 02:57 · heartbeat: M3 (pipeline fixes) + A11 (app frame fixes) running; preview :5181 up (expires ~03:05, restart when it stops); not BLOCKED.
 - 03:01 · A11 merged (practice top bar in column 1 on wide stage + fictional pill on coach/retry, sent bubble no blank frame). 556 tests ✓ · shots ✓ · secrets ✓. M3 running.
 - 03:04 · local preview :5181 stopped at its 2 h background limit (already max). Not restarted now; start it on demand for the next audit/final recording (M3 uses its own port).
+- 03:10 · M3 merged (SHOTLIST callouts exact, half-open windows, hard cuts default, Situation hold, cursor rest). Re-rendered drafts from v2 (A11+M3): demo 45.0 s 2.8 MB, walkthrough 82.0 s 4.2 MB, presentation 4:24 11.6 MB, all -16 LUFS. Spot-check OK. Launching Sol + Astra draft-video review (media/raw/*.mp4).
