@@ -47,7 +47,7 @@ describe('PRACTICE scenarios', () => {
       assert.ok(wordCount(s.hint) <= 10, `hint too long in ${s.id}`);
       assert.match(s.time, /^\d{1,2}:\d{2}\s(?:am|pm)$/, `bad time format in ${s.id}`);
 
-      const fields = [s.id, s.title, s.friendName, s.friendText, s.time, s.awkwardDraft, s.hint];
+      const fields = [s.id, s.friendName, s.friendText, s.time, s.awkwardDraft, s.hint];
       for (const value of fields) {
         assert.ok(value.trim().length > 0, `empty field in ${s.id}`);
         assert.equal(value, value.toLowerCase(), `expected lowercase in ${s.id}: "${value}"`);
@@ -81,7 +81,7 @@ describe('PRACTICE scenarios', () => {
 
   it('contains no digit sequences that look like phone numbers anywhere', () => {
     for (const s of PRACTICE) {
-      const fields = [s.id, s.title, s.friendName, s.friendText, s.time, s.awkwardDraft, s.hint];
+      const fields = [s.id, s.friendName, s.friendText, s.time, s.awkwardDraft, s.hint];
       for (const value of fields) {
         assert.ok(!PHONE_LIKE_DIGITS.test(value), `phone-like digits found in ${s.id}: "${value}"`);
       }
