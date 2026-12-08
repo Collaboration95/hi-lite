@@ -1,16 +1,33 @@
-// Walks both v2 demo paths (heavy + opened), crisis bridge, practice, and desktop views.
+// Walks both v2 demo paths (heavy + opened), sent-without-nod, non-demo copy,
+// ctrl+. demo typing, dismiss-in-place, crisis bridge + focus return, practice, and desktop views.
 // Saves PNGs to shots/NN-name.png and fails on any console error or page error. Usage: npm run shots
 import { spawn } from 'node:child_process';
 import { mkdir, readdir, unlink } from 'node:fs/promises';
+import net from 'node:net';
 import { chromium } from 'playwright-core';
 
-const PORT = 5181;
-const BASE = `http://localhost:${PORT}/`;
 const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const OUT = new URL('../shots/', import.meta.url).pathname;
 
 const HEAVY_REWRITE = 'eh sounds damn heavy lah. still awake? want to vent or just sit on call?';
 const OPENED_REWRITE = 'thanks for telling us. still keen on Part B or want to split?';
+const WAIT_OPTS = { timeout: 10000 };
+
+function freePort() {
+  return new Promise((resolve, reject) => {
+    const s = net.createServer();
+    s.unref();
+    s.on('error', reject);
+    s.listen(0, '127.0.0.1', () => {
+      const addr = s.address();
+      const port = typeof addr === 'object' && addr ? addr.port : 5181;
+      s.close(() => resolve(port));
+    });
+  });
+}
+
+const PORT = await freePort();
+const BASE = `http://127.0.0.1:${PORT}/`;
 
 async function up() {
   try {
@@ -21,12 +38,12 @@ async function up() {
   }
 }
 
-let vite = null;
-if (!(await up())) {
-  vite = spawn('npx', ['vite', '--port', String(PORT), '--strictPort'], { stdio: 'ignore', detached: true });
-  for (let i = 0; i < 100 && !(await up()); i++) await new Promise((r) => setTimeout(r, 150));
-  if (!(await up())) throw new Error('vite did not start on ' + PORT);
-}
+const vite = spawn('npx', ['vite', '--host', '127.0.0.1', '--port', String(PORT), '--strictPort'], {
+  stdio: 'ignore',
+  detached: true,
+});
+for (let i = 0; i < 100 && !(await up()); i++) await new Promise((r) => setTimeout(r, 150));
+if (!(await up())) throw new Error('vite did not start on ' + PORT);
 
 await mkdir(OUT, { recursive: true });
 for (const f of await readdir(OUT)) {
@@ -42,10 +59,28 @@ function watch(page) {
 }
 
 const tid = (page, id) => page.getByTestId(id);
-const shot = (page, name) => page.screenshot({ path: `${OUT}${name}.png` });
+const settle = (page) =>
+  page.evaluate(async () => {
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const finite = document
+      .getAnimations()
+      .filter((a) => {
+        const t = a.effect?.getComputedTiming();
+        return t && t.iterations !== Infinity && a.playState === 'running';
+      });
+    await Promise.race([
+      Promise.allSettled(finite.map((a) => a.finished)),
+      new Promise((r) => setTimeout(r, 1200)),
+    ]);
+    await new Promise((r) => requestAnimationFrame(r));
+  });
+const shot = async (page, name) => {
+  await settle(page);
+  await page.screenshot({ path: `${OUT}${name}.png` });
+};
 
 async function assertBridge(page) {
-  await tid(page, 'bridge').waitFor();
+  await tid(page, 'bridge').waitFor(WAIT_OPTS);
   if ((await tid(page, 'mascot').getAttribute('data-pose')) !== 'capped') {
     throw new Error('bridge mascot not capped');
   }
@@ -67,121 +102,208 @@ try {
   // ---------- Path 1: Heavy text ----------
   await page.goto(`${BASE}?demo=1&clean=1`);
   await page.evaluate(() => document.fonts.ready);
-  await tid(page, 'screen-lock').waitFor();
+  await tid(page, 'screen-lock').waitFor(WAIT_OPTS);
   if (await tid(page, 'demo-tag').count()) throw new Error('demo tag visible with ?clean=1');
-  await page.waitForTimeout(350);
   await shot(page, '01-lock');
 
   await tid(page, 'open-hilite').click();
-  await tid(page, 'screen-situation').waitFor();
-  await tid(page, 'unsafe').waitFor();
-  await page.waitForTimeout(450);
+  await tid(page, 'screen-situation').waitFor(WAIT_OPTS);
+  await tid(page, 'unsafe').waitFor(WAIT_OPTS);
   await shot(page, '02-situation');
 
   await tid(page, 'chip-heavy').click();
-  await tid(page, 'screen-draft').waitFor();
+  await tid(page, 'screen-draft').waitFor(WAIT_OPTS);
   const heavyDraftVal = await tid(page, 'draft-input').inputValue();
   if (!heavyDraftVal.includes("don't stress bro")) throw new Error('heavy draft not prefilled in demo');
-  await page.waitForTimeout(450);
   await shot(page, '03-draft-heavy');
 
   await tid(page, 'check-draft').click();
-  await tid(page, 'screen-coach').waitFor();
-  await tid(page, 'move-card').waitFor();
-  await tid(page, 'hl-mark').waitFor();
-  await page.waitForTimeout(300);
+  await tid(page, 'screen-coach').waitFor(WAIT_OPTS);
+  await tid(page, 'move-card').waitFor(WAIT_OPTS);
+  await tid(page, 'hl-mark').waitFor(WAIT_OPTS);
   if (await page.getByRole('button', { name: /rewrite/i }).count()) throw new Error('found a rewrite button');
   await shot(page, '04-coach-heavy');
 
   await tid(page, 'write-reply').click();
-  await tid(page, 'screen-rewrite').waitFor();
-  await page.waitForTimeout(250);
+  await tid(page, 'screen-rewrite').waitFor(WAIT_OPTS);
+  const rwHeading = (await page.locator('[data-testid="screen-rewrite"] h1').textContent())?.trim();
+  if (rwHeading !== 'edit your reply') throw new Error(`unexpected rewrite heading: ${rwHeading}`);
+  const copyLabel = (await tid(page, 'copy').textContent())?.trim();
+  if (copyLabel !== 'copy reply') throw new Error(`unexpected copy CTA: ${copyLabel}`);
+  const activeOnRewrite = await page.evaluate(() => document.activeElement?.getAttribute('data-testid'));
+  if (activeOnRewrite !== 'rewrite-input') throw new Error(`rewrite-input not autofocused (got ${activeOnRewrite})`);
   await shot(page, '05-rewrite-heavy-start');
 
   await tid(page, 'rewrite-input').fill(HEAVY_REWRITE);
-  await tid(page, 'nod').waitFor();
-  await page.waitForTimeout(450);
-  if ((await tid(page, 'mascot').getAttribute('data-pose')) !== 'nod') throw new Error('mascot did not nod on heavy rewrite');
+  await tid(page, 'nod').waitFor(WAIT_OPTS);
+  const heavyNodText = (await tid(page, 'nod').textContent())?.trim();
+  if (heavyNodText !== "that's all you") throw new Error(`unexpected heavy nod line: ${heavyNodText}`);
+  await page.waitForFunction(
+    () => document.querySelector('[data-testid="mascot"]')?.getAttribute('data-pose') === 'nod',
+    undefined,
+    WAIT_OPTS,
+  );
   await shot(page, '06-rewrite-heavy-nod');
 
   await tid(page, 'copy').click();
-  await tid(page, 'screen-sent').waitFor();
-  await tid(page, 'dramatised').waitFor();
-  const heavyReply = await tid(page, 'friend-reply').textContent();
-  if (!heavyReply?.includes('actually yeah, can call for 10 mins?')) throw new Error('unexpected heavy friend reply');
-  await page.waitForTimeout(350);
+  await tid(page, 'screen-sent').waitFor(WAIT_OPTS);
+  const sentHeadHeavy = (await page.locator('[data-testid="screen-sent"] header').textContent()) ?? '';
+  if (!sentHeadHeavy.includes('dramatised chat')) throw new Error('missing dramatised chat header label');
+  await tid(page, 'dramatised').waitFor(WAIT_OPTS);
+  const heavySentBubble = (await tid(page, 'sent-bubble').textContent()) ?? '';
+  if (!heavySentBubble.includes(HEAVY_REWRITE)) throw new Error('heavy sent bubble does not match copied text');
+  const heavyReply = (await tid(page, 'friend-reply').textContent()) ?? '';
+  if (!heavyReply.includes('actually yeah, can call for 10 mins?')) {
+    throw new Error('unexpected heavy friend reply');
+  }
+  const heavyDramaInside = await page
+    .locator('[data-testid="friend-reply"] [data-testid="dramatised"]')
+    .count();
+  if (!heavyDramaInside) throw new Error('dramatised label not inside incoming reply bubble');
   await shot(page, '07-sent-heavy');
 
   // ---------- Path 2: They opened up ----------
   await tid(page, 'start-over').click();
-  await tid(page, 'screen-lock').waitFor();
+  await tid(page, 'screen-lock').waitFor(WAIT_OPTS);
   await tid(page, 'open-hilite').click();
-  await tid(page, 'screen-situation').waitFor();
+  await tid(page, 'screen-situation').waitFor(WAIT_OPTS);
 
   await tid(page, 'chip-opened').click();
-  await tid(page, 'screen-draft').waitFor();
+  await tid(page, 'screen-draft').waitFor(WAIT_OPTS);
   const openedDraftVal = await tid(page, 'draft-input').inputValue();
   if (!openedDraftVal.includes('poor thing')) throw new Error('opened draft not prefilled in demo');
-  await page.waitForTimeout(450);
   await shot(page, '08-draft-opened');
 
   await tid(page, 'check-draft').click();
-  await tid(page, 'screen-coach').waitFor();
-  await tid(page, 'move-card').waitFor();
-  await tid(page, 'beam').waitFor();
-  await page.waitForTimeout(350);
-  if ((await tid(page, 'beam').getAttribute('data-zone')) !== 'pity') {
-    throw new Error('opened coach beam did not tip to pity');
-  }
+  await tid(page, 'screen-coach').waitFor(WAIT_OPTS);
+  await tid(page, 'move-card').waitFor(WAIT_OPTS);
+  await tid(page, 'beam').waitFor(WAIT_OPTS);
+  await page.waitForFunction(
+    () => document.querySelector('[data-testid="beam"]')?.getAttribute('data-zone') === 'pity',
+    undefined,
+    WAIT_OPTS,
+  );
   await shot(page, '09-coach-opened');
 
   await tid(page, 'write-reply').click();
-  await tid(page, 'screen-rewrite').waitFor();
-  await tid(page, 'beam').waitFor();
+  await tid(page, 'screen-rewrite').waitFor(WAIT_OPTS);
+  await tid(page, 'beam').waitFor(WAIT_OPTS);
   await tid(page, 'rewrite-input').fill(OPENED_REWRITE);
-  await tid(page, 'nod').waitFor();
-  await page.waitForFunction(() => document.querySelector('[data-testid="beam"]')?.getAttribute('data-zone') === 'equal');
-  await page.waitForTimeout(450);
+  await tid(page, 'nod').waitFor(WAIT_OPTS);
+  const openedNodText = (await tid(page, 'nod').textContent())?.trim();
+  if (openedNodText !== 'you left the choice with them') {
+    throw new Error(`unexpected opened nod line: ${openedNodText}`);
+  }
+  await page.waitForFunction(
+    () => document.querySelector('[data-testid="beam"]')?.getAttribute('data-zone') === 'equal',
+    undefined,
+    WAIT_OPTS,
+  );
   await shot(page, '10-rewrite-opened-equal');
 
   await tid(page, 'copy').click();
-  await tid(page, 'screen-sent').waitFor();
-  await tid(page, 'dramatised').waitFor();
-  const openedReply = await tid(page, 'friend-reply').textContent();
-  if (!openedReply?.includes('ok can, I keep Part B')) throw new Error('unexpected opened friend reply');
-  await page.waitForTimeout(350);
+  await tid(page, 'screen-sent').waitFor(WAIT_OPTS);
+  await tid(page, 'dramatised').waitFor(WAIT_OPTS);
+  const openedSentBubble = (await tid(page, 'sent-bubble').textContent()) ?? '';
+  if (!openedSentBubble.includes(OPENED_REWRITE)) throw new Error('opened sent bubble does not match copied text');
+  const openedReply = (await tid(page, 'friend-reply').textContent()) ?? '';
+  if (!openedReply.includes('ok can, I keep Part B')) throw new Error('unexpected opened friend reply');
   await shot(page, '11-sent-opened');
 
-  // ---------- Bridge from talk-now ----------
+  // ---------- Bridge from talk-now + focus return ----------
   await tid(page, 'talk-now').click();
   await assertBridge(page);
   await shot(page, '12-bridge-talk-now');
   await tid(page, 'bridge-close').click();
-  await tid(page, 'screen-sent').waitFor();
+  await tid(page, 'screen-sent').waitFor(WAIT_OPTS);
+  await page.waitForFunction(
+    () => document.activeElement?.getAttribute('data-testid') === 'talk-now',
+    undefined,
+    WAIT_OPTS,
+  );
 
-  // ---------- Bridge from unsafe + Practice ----------
+  // ---------- Bridge from unsafe + focus return + Practice ----------
   await tid(page, 'start-over').click();
   await tid(page, 'open-hilite').click();
-  await tid(page, 'screen-situation').waitFor();
+  await tid(page, 'screen-situation').waitFor(WAIT_OPTS);
   await tid(page, 'unsafe').click();
   await assertBridge(page);
   await shot(page, '13-bridge-unsafe');
   await tid(page, 'bridge-close').click();
-  await tid(page, 'screen-situation').waitFor();
+  await tid(page, 'screen-situation').waitFor(WAIT_OPTS);
+  await page.waitForFunction(
+    () => document.activeElement?.getAttribute('data-testid') === 'unsafe',
+    undefined,
+    WAIT_OPTS,
+  );
 
   await tid(page, 'practice-entry').click();
-  await tid(page, 'screen-practice').waitFor();
-  await page.waitForTimeout(300);
+  await tid(page, 'screen-practice').waitFor(WAIT_OPTS);
   await shot(page, '14-practice');
 
+  // ---------- Sent without nod (unchanged pity draft) ----------
+  await page.goto(`${BASE}?demo=1&clean=1&screen=rewrite&chip=opened`);
+  await tid(page, 'screen-rewrite').waitFor(WAIT_OPTS);
+  await tid(page, 'copy').click();
+  await tid(page, 'screen-sent').waitFor(WAIT_OPTS);
+  await tid(page, 'reply-copied').waitFor(WAIT_OPTS);
+  const noNodBubble = (await tid(page, 'sent-bubble').textContent()) ?? '';
+  if (!noNodBubble.includes("poor thing, we'll take your slides")) {
+    throw new Error('no-nod sent bubble did not show exact copied draft');
+  }
+  if (await tid(page, 'friend-reply').count()) throw new Error('friend reply appeared without nod');
+  if (await tid(page, 'dramatised').count()) throw new Error('dramatised reply pill appeared without nod');
+  await tid(page, 'start-over').waitFor(WAIT_OPTS);
+  await shot(page, '15-sent-no-nod');
+
+  // ---------- Non-demo copy stays on rewrite with polite copied status ----------
+  await page.goto(`${BASE}?screen=rewrite`);
+  await tid(page, 'screen-rewrite').waitFor(WAIT_OPTS);
+  const consentBox = page.locator('[data-testid="screen-rewrite"] input[type="checkbox"]');
+  await consentBox.check();
+  if (!(await consentBox.isChecked())) throw new Error('consent checkbox did not toggle on');
+  await tid(page, 'copy').click();
+  await page.waitForFunction(
+    () => document.querySelector('[data-testid="copy-status"]')?.textContent?.includes('copied. paste it in WhatsApp.'),
+    undefined,
+    WAIT_OPTS,
+  );
+  await page.waitForTimeout(550);
+  if (await tid(page, 'screen-sent').count()) throw new Error('non-demo copy navigated to sent screen');
+  await tid(page, 'screen-rewrite').waitFor(WAIT_OPTS);
+
+  // ---------- Demo typing (ctrl+.) disables Copy while typing ----------
+  await page.goto(`${BASE}?demo=1&clean=1&screen=rewrite`);
+  await tid(page, 'screen-rewrite').waitFor(WAIT_OPTS);
+  await page.keyboard.press('Control+.');
+  await page.waitForFunction(
+    () => document.querySelector('[data-testid="copy"]')?.hasAttribute('disabled'),
+    undefined,
+    WAIT_OPTS,
+  );
+  await page.waitForFunction(
+    (expected) => {
+      const btn = document.querySelector('[data-testid="copy"]');
+      const input = document.querySelector('[data-testid="rewrite-input"]');
+      return btn && !btn.hasAttribute('disabled') && input?.value === expected;
+    },
+    HEAVY_REWRITE,
+    WAIT_OPTS,
+  );
+
   // ---------- Contract checks ----------
-  // Dismiss returns to draft unchanged.
+  // Dismiss closes card in place without navigating away from coach.
   await page.goto(`${BASE}?demo=1&clean=1&screen=coach`);
-  await tid(page, 'move-card').waitFor();
+  await tid(page, 'move-card').waitFor(WAIT_OPTS);
+  await tid(page, 'hl-mark').waitFor(WAIT_OPTS);
+  const coachCta = (await tid(page, 'write-reply').textContent())?.trim();
   await tid(page, 'move-dismiss').click();
-  await tid(page, 'screen-draft').waitFor();
-  if ((await tid(page, 'draft-input').inputValue()) !== "don't stress bro, sleep early can already") {
-    throw new Error('dismiss changed the draft');
+  await tid(page, 'screen-coach').waitFor(WAIT_OPTS);
+  if (await tid(page, 'screen-draft').count()) throw new Error('dismiss navigated away from coach');
+  await tid(page, 'hl-mark').waitFor(WAIT_OPTS);
+  await tid(page, 'write-reply').waitFor(WAIT_OPTS);
+  if (coachCta === 'edit my reply') {
+    await tid(page, 'move-card').waitFor({ state: 'hidden', timeout: 3000 });
   }
 
   // ?bridge=1 opens bridge directly.
@@ -191,7 +313,7 @@ try {
   // Every screen has talk-now.
   for (const s of ['lock', 'situation', 'draft', 'coach', 'rewrite', 'sent', 'practice']) {
     await page.goto(`${BASE}?demo=1&clean=1&screen=${s}`);
-    await tid(page, `screen-${s}`).waitFor();
+    await tid(page, `screen-${s}`).waitFor(WAIT_OPTS);
     if (!(await tid(page, 'talk-now').count())) throw new Error(`no talk-now on ${s}`);
   }
 
@@ -202,24 +324,27 @@ try {
 
   await desk.goto(`${BASE}?demo=1&clean=1&screen=coach`);
   await desk.evaluate(() => document.fonts.ready);
-  await tid(desk, 'move-card').waitFor();
-  await desk.waitForTimeout(350);
-  await shot(desk, '15-desktop-coach-heavy');
+  await tid(desk, 'move-card').waitFor(WAIT_OPTS);
+  await tid(desk, 'hl-mark').waitFor(WAIT_OPTS);
+  await shot(desk, '16-desktop-coach-heavy');
 
   await desk.goto(`${BASE}?demo=1&clean=1&screen=coach&chip=opened`);
-  await tid(desk, 'move-card').waitFor();
-  await tid(desk, 'beam').waitFor();
-  await desk.waitForTimeout(350);
-  await shot(desk, '16-desktop-coach-opened');
+  await tid(desk, 'move-card').waitFor(WAIT_OPTS);
+  await tid(desk, 'beam').waitFor(WAIT_OPTS);
+  await desk.waitForFunction(
+    () => document.querySelector('[data-testid="beam"]')?.getAttribute('data-zone') === 'pity',
+    undefined,
+    WAIT_OPTS,
+  );
+  await shot(desk, '17-desktop-coach-opened');
 
   await desk.goto(`${BASE}?demo=1&clean=1&bridge=1`);
   await assertBridge(desk);
-  await desk.waitForTimeout(250);
-  await shot(desk, '17-desktop-bridge');
+  await shot(desk, '18-desktop-bridge');
 
   // Demo tag visible without ?clean=1.
   await desk.goto(`${BASE}?demo=1&screen=lock`);
-  await tid(desk, 'demo-tag').waitFor();
+  await tid(desk, 'demo-tag').waitFor(WAIT_OPTS);
 } catch (e) {
   failed = true;
   console.error(e);
