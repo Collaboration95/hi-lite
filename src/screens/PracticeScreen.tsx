@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type ClipboardEvent } from 'react';
 import { checkRewrite, classify, coachDraft, getFlags, looksPasted, practiceCoach } from '../engine';
-import { resolvePracticeRetryFeedback } from '../feedbackState';
+import { resolvePracticeCheckin, resolvePracticeRetryFeedback } from '../feedbackState';
 import { PRACTICE, type PracticeScenario } from '../practice';
 import { MOVES } from '../moves';
 import type { BeamZone, CoachResult } from '../types';
@@ -711,7 +711,7 @@ export default function PracticeScreen({
   // 2 · Scenario (normal draft OR safety drill)
   if (step === 'scenario') {
     const safety = isSafetyDrill(scenario);
-    const isDraftAmbiguous = Boolean(draft.trim()) && classify(draft).level === 'ambiguous';
+    const draftCheckin = resolvePracticeCheckin(draft);
     return (
       <section
         className="screen practice"
@@ -783,12 +783,17 @@ export default function PracticeScreen({
           <>
             <div className="pr-draft-head">
               <h2 className="pr-draft-label">write a fictional reply</h2>
-              <Mascot pose={isDraftAmbiguous ? 'calm' : 'ready'} className="pr-draft-mascot" />
+              <Mascot pose={draftCheckin.show ? 'calm' : 'ready'} className="pr-draft-mascot" />
             </div>
 
-            {isDraftAmbiguous && (
-              <div className="draft-checkin pr-checkin" role="status" data-testid="practice-draft-checkin">
-                <p className="draft-checkin-text">worried about your safety or theirs?</p>
+            {draftCheckin.show && (
+              <div
+                className="draft-checkin pr-checkin"
+                role="status"
+                data-testid="practice-draft-checkin"
+                data-kind={draftCheckin.kind ?? undefined}
+              >
+                <p className="draft-checkin-text">{draftCheckin.line}</p>
                 <button
                   type="button"
                   className="draft-help-btn"
@@ -936,6 +941,7 @@ export default function PracticeScreen({
 
   // 4 · Retry ("in your words")
   const move = coach ? (MOVES[coach.move] ?? MOVES['name-weight']) : null;
+  const retryCheckin = resolvePracticeCheckin(retryText);
   const retryFeedback = resolvePracticeRetryFeedback({
     text: retryText,
     showBeam: showRetryBeam,
@@ -985,8 +991,8 @@ export default function PracticeScreen({
           </div>
           <div className="pr-rw-titles">
             <h1 className="display">in your words</h1>
-            {!coachDismissed && move && <p className="pr-rw-move">{move.title}</p>}
-            {!coachDismissed && move && <p className="pr-rw-move-line">{move.line}</p>}
+            {!coachDismissed && !isRetryAmbiguous && move && <p className="pr-rw-move">{move.title}</p>}
+            {!coachDismissed && !isRetryAmbiguous && move && <p className="pr-rw-move-line">{move.line}</p>}
           </div>
         </div>
       ) : (
@@ -997,16 +1003,21 @@ export default function PracticeScreen({
           />
           <div className="pr-rw-titles">
             <h1 className="display">in your words</h1>
-            {!coachDismissed && move && <p className="pr-rw-move">{move.title}</p>}
-            {!coachDismissed && move && <p className="pr-rw-move-line">{move.line}</p>}
+            {!coachDismissed && !isRetryAmbiguous && move && <p className="pr-rw-move">{move.title}</p>}
+            {!coachDismissed && !isRetryAmbiguous && move && <p className="pr-rw-move-line">{move.line}</p>}
           </div>
         </div>
       )}
 
       <div className="pr-rw-editor-wrap">
-        {isRetryAmbiguous && (
-          <div className="draft-checkin pr-checkin" role="status" data-testid="practice-retry-checkin">
-            <p className="draft-checkin-text">worried about your safety or theirs?</p>
+        {retryCheckin.show && (
+          <div
+            className="draft-checkin pr-checkin"
+            role="status"
+            data-testid="practice-retry-checkin"
+            data-kind={retryCheckin.kind ?? undefined}
+          >
+            <p className="draft-checkin-text">{retryCheckin.line}</p>
             <button
               type="button"
               className="draft-help-btn"

@@ -1,5 +1,5 @@
 import { DEMO, DEMO_OPENED } from './moves.ts';
-import { classify } from './safety.ts';
+import { classify, DIRECT_ASK_LINE, isDirectSafetyAsk } from './safety.ts';
 import type { BeamZone, SituationId } from './types.ts';
 
 const OPENED_STORYBOARD_REWRITE = DEMO_OPENED.rewrite.replace(/^thanks for telling us\.\s*/i, '');
@@ -78,6 +78,30 @@ export function resolveBeamDisplay(opts: {
   };
 }
 
+export const SAFETY_CHECKIN_LINE = 'worried about your safety or theirs?';
+
+export interface PracticeCheckinState {
+  show: boolean;
+  kind: 'direct-ask' | 'ambiguous' | null;
+  line: string | null;
+}
+
+/**
+ * Pure check-in banner state for Practice Draft and Practice Retry:
+ * - Direct helper safety questions ("are you thinking about suicide?", etc.) show DIRECT_ASK_LINE.
+ * - Other ambiguous safety wording shows the general safety check-in line.
+ * - Safe, clear-risk, or empty text shows no inline check-in banner.
+ */
+export function resolvePracticeCheckin(text: string): PracticeCheckinState {
+  if (!text.trim() || classify(text).level !== 'ambiguous') {
+    return { show: false, kind: null, line: null };
+  }
+  if (isDirectSafetyAsk(text)) {
+    return { show: true, kind: 'direct-ask', line: DIRECT_ASK_LINE };
+  }
+  return { show: true, kind: 'ambiguous', line: SAFETY_CHECKIN_LINE };
+}
+
 export interface PracticeRetryFeedbackState {
   isAmbiguous: boolean;
   beamZone: BeamZone | null;
@@ -87,7 +111,8 @@ export interface PracticeRetryFeedbackState {
 
 /**
  * Pure feedback state for Practice "in your words" (retry):
- * - Ambiguous safety check-in immediately forces beamZone to null and suppresses approval.
+ * - Ambiguous safety check-in (including direct helper safety asks) immediately forces beamZone to null
+ *   and suppresses approval.
  * - On beam/disclosure scenarios, approval ("you left the choice with them" + lime "next chat")
  *   appears only once the beam has settled on 'equal'.
  */
@@ -98,7 +123,7 @@ export function resolvePracticeRetryFeedback(opts: {
   retryZone: BeamZone | null;
   beamSettledZone: BeamZone | null;
 }): PracticeRetryFeedbackState {
-  const isAmbiguous = Boolean(opts.text.trim()) && classify(opts.text).level === 'ambiguous';
+  const isAmbiguous = resolvePracticeCheckin(opts.text).show;
   const beamZone: BeamZone | null = isAmbiguous ? null : opts.retryZone;
   const showApproval = !isAmbiguous && (opts.showBeam ? opts.nod && opts.beamSettledZone === 'equal' : opts.nod);
   return {

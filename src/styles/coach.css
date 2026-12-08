@@ -4,7 +4,7 @@
  */
 
 /* ---------- coach screen ---------- */
-.coach {
+.screen.coach {
   gap: 0;
   overflow-y: auto;
   overflow-x: hidden;
