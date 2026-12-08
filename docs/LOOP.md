@@ -49,3 +49,4 @@ One line per round or heartbeat. Newest last. Times SGT.
 - 00:30 · R7a merged (practice beam unscored during check-in, approval on equal landing, 'sent in this demo' badge). 394 tests ✓ · build ✓ · shots ✓ · secrets ✓. R7b running.
 - 00:34 · R7b merged (424 tests ✓, shots ✓, secrets ✓). MILESTONE DEPLOY main@33f29bc live ✓. Launching R8 audits (Sol, Astra, Neon judges) on local preview.
 - 00:37 · heartbeat: R8 audits (Sol, Astra, judges) running; not BLOCKED; nothing to start.
+- 00:39 · R8 Sol: projector 9.0/10, video 9.2/10 (docs/audits/r8-sol.md = FINAL filming plan: 45 s demo + 82 s walkthrough). R8a Neon launched (coach outer scroll on 390×690, practice direct-ask line). Media-only items (PACK copy flow, Dramatised/Scripted typing/On-device overlays, sweep beat) go into media/SHOTLIST.md.
