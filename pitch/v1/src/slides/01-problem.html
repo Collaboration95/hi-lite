@@ -1,0 +1,54 @@
+<!-- 1 · The felt two-sided problem. One shared grid (so both rows align): a friend's text → the draft we type → what
+     it costs. Arrival: bubbles pop, drafts land; kai's typing dots bob, then stop and go grey ("friend goes quiet");
+     the "Part B" chip gets struck ("teammate sidelined"). The stroke squeaks under "wrong thing." -->
+<section class="slide" id="s1">
+  <h2>We care. Then we type the <span class="hl" data-hl style="--t:.62">wrong thing.</span></h2>
+  <div class="grid">
+    <span class="nm">kai · 1:14 am</span><i></i><span class="nm">you</span><i></i><i></i>
+    <span class="bub pop" style="--t:0">honestly I'm so done lol</span>
+    <svg class="arrow" viewBox="0 0 70 28"><path d="M4 14 H62 M50 4 L64 14 L50 24"/></svg>
+    <span class="bub mine pop" style="--t:.1">don't stress bro, sleep early can already</span>
+    <svg class="arrow" viewBox="0 0 70 28"><path d="M4 14 H62 M50 4 L64 14 L50 24"/></svg>
+    <div class="cost"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><b>friend goes quiet</b></div>
+
+    <span class="nm gap">groupmate</span><i class="gap"></i><span class="nm gap">you</span><i class="gap"></i><i class="gap"></i>
+    <span class="bub pop" style="--t:.05">I've been seeing a psychiatrist</span>
+    <svg class="arrow" viewBox="0 0 70 28"><path d="M4 14 H62 M50 4 L64 14 L50 24"/></svg>
+    <span class="bub mine pop" style="--t:.12">poor thing, we'll take your slides</span>
+    <svg class="arrow" viewBox="0 0 70 28"><path d="M4 14 H62 M50 4 L64 14 L50 24"/></svg>
+    <div class="cost"><span class="partb"><s>Part B</s></span><b>teammate sidelined</b></div>
+  </div>
+  <p class="answer" data-enter style="--t:.05"><b>Hi-Lite</b> coaches your reply to a friend. It never writes it.</p>
+  <span class="dram">Dramatised demo</span>
+  <aside class="notes"><b>Say</b>It's 1:14 am. Your friend Kai texts, "honestly I'm so done lol". You care, so you type, "don't stress bro, sleep early can already". Or a groupmate tells you they've been seeing a psychiatrist, and you reply, "poor thing, we'll take your slides." Both come from kindness. One brushes the feeling off. The other quietly decides for them. Hi-Lite is a reply coach for the friend someone texts. It never writes the reply.<b>Do</b>Done by 0:25. Both scenes are fictional; the label says so.</aside>
+</section>
+
+<style>
+#s1{--field:var(--f1);padding-left:80px;padding-right:80px}
+#s1 h2{margin:0 auto;max-width:1500px}
+#s1 .grid{position:absolute;left:0;right:0;top:370px;display:grid;grid-template-columns:500px 64px 720px 64px 330px;column-gap:20px;row-gap:12px;justify-content:center;align-items:center}
+#s1 .grid .gap{margin-top:84px}
+#s1 .nm{font:600 28px/1 var(--f);opacity:.82;padding-left:12px}
+#s1 .bub{font-size:36px;line-height:1.2;padding:22px 28px;white-space:normal;justify-self:start}
+#s1 .bub.mine{border-style:dashed}
+#s1 .arrow{width:64px;color:rgba(255,255,255,.7)}
+#s1 .cost{display:flex;flex-direction:column;align-items:flex-start;gap:14px}
+#s1 .cost b{font:600 36px/1.1 var(--f)}
+#s1 .dots{display:inline-flex;gap:8px;padding:16px 20px;border-radius:24px;background:#6f668f}
+#s1 .dots i{width:13px;height:13px;border-radius:50%;background:#b9b3cf}
+#s1 .partb{font:600 30px/1 var(--f);color:var(--ink);background:#d9d3ee;border:4px solid var(--ink);border-radius:999px;padding:10px 20px;opacity:.72}
+#s1 .partb s{text-decoration-thickness:4px}
+#s1 .answer{position:absolute;left:0;right:0;bottom:120px;text-align:center;font:500 44px/1.2 var(--f)}
+#s1 .answer b{font-family:var(--d);font-weight:400;letter-spacing:.005em}
+/* story: the dots bob in white, then stop and go grey; Part B gets struck */
+#s1.play .dots{animation:s1-grey .25s linear 1.25s backwards}
+@keyframes s1-grey{from{background:#fff}}
+#s1.play .dots i{animation:s1-dot .3s ease-in-out .5s 4 alternate backwards,s1-dotc .25s linear 1.25s backwards}
+#s1.play .dots i:nth-child(2){animation-delay:.6s,1.25s}#s1.play .dots i:nth-child(3){animation-delay:.7s,1.25s}
+@keyframes s1-dot{from{transform:none;background:var(--ink)}to{transform:translateY(-8px);background:var(--ink)}}
+@keyframes s1-dotc{from{background:var(--ink)}}
+#s1.play .partb{animation:s1-pb .3s linear .9s backwards}
+@keyframes s1-pb{from{opacity:1;background:var(--paper)}}
+#s1.play .partb s{animation:s1-strike .3s ease-out .9s backwards}
+@keyframes s1-strike{from{text-decoration-color:transparent}}
+</style>

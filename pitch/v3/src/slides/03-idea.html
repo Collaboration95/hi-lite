@@ -1,0 +1,55 @@
+<!-- 3 · The idea in one picture: the draft on an index card, the lime highlight squeaks under ONE phrase, Nib holds up
+     one printed move card, the "rewrite" button is struck through with the red pen. Keywords on masking tape. -->
+<section class="slide mat" id="s3">
+  <h1 class="hl">
+    <span class="tape" style="--r:-1.2deg">Hi-Lite highlights one phrase.</span>
+    <span class="tape" style="--r:.6deg;--x:40px">You write the reply.</span>
+  </h1>
+
+  <div class="icard draft obj stamp" style="--r:-1deg;--t:0;--red:46px;--lh:68px">
+    <p><span class="hlt">don't stress bro<svg class="squeak" viewBox="0 0 60 60" aria-hidden="true"><path d="M10 12 Q26 30 10 48 M26 6 Q48 30 26 54" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></svg></span>, sleep early can already</p>
+    <div class="pbtn" style="--t:.95">rewrite<i class="x"></i></div>
+  </div>
+
+  <div class="holder">
+    <div class="gcard move pop" style="--t:.55;--o:50% 100%">
+      <span class="gk">one move</span>
+      <span class="gt">name the weight</span>
+      <span class="gs">say it sounds heavy before anything else</span>
+    </div>
+    <img class="nib" src="../assets/art/nib-hold.svg" alt="">
+  </div>
+
+  <div class="keys">
+    <span class="k" data-enter style="--t:1;--r:-2deg">on-device rules</span>
+    <span class="k" data-enter style="--t:1.08;--r:1.5deg">one cue</span>
+    <span class="k" data-enter style="--t:1.16;--r:-1deg">your words</span>
+  </div>
+  <div class="rl" data-tilt="-3"></div>
+  <aside class="notes"><b>Say</b> Hi-Lite highlights one phrase. You write the reply. You type your draft. On-device rules find the one phrase that brushes them off, "don't stress bro", and Nib holds up one move: name the weight. There is no rewrite button. Your words, one cue.<b>Note</b> Everyday coaching runs on-device; the draft never leaves the phone.</aside>
+</section>
+
+<style>
+#s3{--field:var(--f3);padding:66px 100px}
+#s3 .draft{left:100px;top:360px;width:1000px;height:400px;padding:70px 48px 30px}
+#s3 .draft p{font:500 60px/68px var(--f);color:var(--on-card)}
+#s3 .hlt{position:relative;z-index:0;white-space:nowrap}
+#s3 .hlt::before{content:"";position:absolute;left:-10px;right:-14px;top:16%;bottom:-4%;z-index:-1;background:url("../assets/tex/swipe.svg") center/100% 100% no-repeat}
+#s3.play .hlt::before{animation:s3-hl .42s cubic-bezier(.55,.05,.3,1) .25s backwards}
+@keyframes s3-hl{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 -2% 0 0)}}
+#s3 .squeak{position:absolute;right:-30px;top:-30px;width:46px;height:46px;color:var(--navy);opacity:.75}
+#s3.play .squeak{animation:s3-sq .5s var(--ease) .6s backwards}
+@keyframes s3-sq{from{opacity:0;transform:translateX(-12px) scale(.6)}}
+#s3 .pbtn{position:absolute;right:46px;bottom:38px}
+#s3 .holder{position:absolute;left:1190px;top:300px;width:640px;height:580px}
+#s3 .move{position:absolute;left:30px;top:20px;width:580px;transform:rotate(2.5deg)}
+#s3 .move .gt{font-size:52px}
+#s3 .move .gs{display:block;margin-top:10px;font:500 28px/1.25 var(--f);opacity:.85}
+#s3 .nib{position:absolute;left:150px;top:170px;width:400px;height:400px;z-index:2}
+#s3.play .nib{animation:s3-nib .45s var(--spring) .45s backwards}
+@keyframes s3-nib{from{transform:translateY(40px);opacity:0}}
+#s3 .keys{position:absolute;left:100px;top:800px;display:flex;gap:26px}
+#s3 .k{display:inline-block;padding:10px 30px 12px;font:600 32px/1 var(--f);color:var(--on-tape);transform:rotate(var(--r));
+  background:repeating-linear-gradient(90deg,rgba(255,255,255,.1) 0 2px,transparent 2px 8px),var(--tape);box-shadow:0 2px 3px rgba(0,0,0,.25);
+  clip-path:polygon(0 6%,6px 30%,0 55%,6px 80%,1px 100%,calc(100% - 2px) 100%,100% 75%,calc(100% - 6px) 50%,100% 24%,calc(100% - 5px) 0)}
+</style>

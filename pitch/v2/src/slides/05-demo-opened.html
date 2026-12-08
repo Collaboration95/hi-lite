@@ -1,0 +1,67 @@
+<!-- 5 · Demo beat 2: the Balance Beam, big. It arrives tipped to Pity under "poor thing"; the move "offer choice" drops
+     onto the middle and the beam clacks level on Equal teammate. The playground see-saw behind it levels in step. -->
+<section class="slide" id="s5">
+  <h2 data-enter>"Poor thing" tips to pity. A choice levels it.</h2>
+  <div class="beam">
+    <svg viewBox="0 0 1000 420" aria-hidden="true">
+      <g class="clack" opacity="0"><path d="M470 236l-26-16M530 236l26-16M500 226v-26" stroke="#FFE7A8" stroke-width="5" stroke-linecap="round"/></g>
+      <path d="M470 330L500 262L530 330Z" fill="#fff" stroke="#2B2350" stroke-width="6" stroke-linejoin="round"/>
+      <g class="bar">
+        <rect x="70" y="248" width="860" height="22" rx="11" fill="#fff" stroke="#2B2350" stroke-width="6"/>
+        <circle cx="80" cy="259" r="20" fill="#fff" stroke="#2B2350" stroke-width="6"/>
+        <circle cx="920" cy="259" r="20" fill="#E4FF3A" stroke="#2B2350" stroke-width="6"/>
+        <g class="w-pity"><rect x="760" y="170" width="200" height="66" rx="20" fill="#F6FFC8" stroke="#2B2350" stroke-width="5"/><text x="860" y="214" text-anchor="middle" font-family="Fredoka" font-weight="600" font-size="32" fill="#2B2350">poor thing</text></g>
+        <g class="w-choice"><rect x="390" y="166" width="220" height="70" rx="20" fill="#E4FF3A" stroke="#2B2350" stroke-width="5"/><text x="500" y="212" text-anchor="middle" font-family="Fredoka" font-weight="600" font-size="32" fill="#2B2350">offer choice</text></g>
+      </g>
+    </svg>
+    <div class="labels"><span>Avoid</span><span class="mid">Equal teammate</span><span>Pity</span></div>
+  </div>
+  <div class="phones">
+    <div class="phone rise" style="--w:292px;--t:.1;--r:-1.5deg"><img src="../assets/screens/09-coach-opened.png" alt="Beam tipped to Pity, move offer choice, not pity"></div>
+    <svg class="arrow" data-enter style="--t:.5" viewBox="0 0 64 24"><path d="M4 12h52M46 3l10 9-10 9"/></svg>
+    <div class="phone rise" style="--w:292px;--t:.5;--r:1deg"><img src="../assets/screens/10-rewrite-opened-equal.png" alt="Rewrite: still keen on Part B or want to split? Beam level on Equal teammate"></div>
+  </div>
+  <span class="dram">Dramatised demo</span>
+  <aside class="notes"><b>Say</b>Path two: "poor thing, we'll take your slides." The Balance Beam tips to Pity. One move: offer choice, not pity. You write: "thanks for telling us. still keen on Part B or want to split?" The beam clacks level on Equal teammate.<b>Do</b>Let the clack land before speaking the rewrite.</aside>
+</section>
+
+<style>
+#s5 .beam{position:absolute;left:60px;top:300px;width:1000px}
+#s5 .beam svg{width:1000px;height:420px;overflow:visible}
+#s5 .bar{transform-box:view-box;transform-origin:500px 259px}
+#s5 .labels{display:flex;justify-content:space-between;padding:0 30px;margin-top:-50px;font:600 40px/1 var(--f);color:var(--ink-auto,#fff)}
+#s5 .labels .mid{color:var(--lime)}
+#s5 .phones{position:absolute;right:90px;top:300px;display:flex;align-items:center;gap:12px;color:var(--ink-auto,#fff)}
+#s5 .dram{left:100px;bottom:70px}
+</style>
+
+<script>
+V2.stop('s5')
+const el = document.getElementById('s5'), bar = el.querySelector('.bar'), ch = el.querySelector('.w-choice'), clack = el.querySelector('.clack')
+const TIP = 11
+let t0 = null, raf = 0
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x))
+/* the beam: tipped to Pity, the choice card drops at .55 s, the beam swings level with a small overshoot, clack at ~.95 s */
+const angle = t => { if (t == null) return 0; const q = clamp((t - .7) / .5); const e = 1 - Math.pow(1 - q, 3); return TIP * (1 - e) + (q > .5 && q < 1 ? -1.6 * Math.sin((q - .5) * 2 * Math.PI) : 0) }
+const pose = t => {
+  const a = angle(t)
+  bar.setAttribute('transform', `rotate(${a.toFixed(2)} 500 259)`)
+  const d = t == null ? 1 : clamp((t - .4) / .3)
+  ch.setAttribute('transform', `translate(0 ${(-(1 - d) * 160).toFixed(1)})`); ch.setAttribute('opacity', t == null ? 1 : clamp(d * 3).toFixed(2))
+  const k = t == null ? 0 : clamp((t - .95) / .35)
+  clack.setAttribute('opacity', k > 0 && k < 1 ? (Math.sin(Math.PI * k)).toFixed(2) : 0)
+}
+window.V2.beamAngle = () => Deck.current() === el ? angle(t0 == null ? null : (performance.now() - t0) / 1000) : null
+Deck.on('s5', {
+  enter: (_, ctx) => {
+    cancelAnimationFrame(raf)
+    if (!ctx.play) { t0 = null; return pose(null) }
+    t0 = performance.now()
+    const tick = () => { const t = (performance.now() - t0) / 1000; pose(t); if (t < 1.5) raf = requestAnimationFrame(tick); else t0 = null }
+    pose(0); raf = requestAnimationFrame(tick)
+  },
+  leave: () => { cancelAnimationFrame(raf); t0 = null; pose(null) },
+  final: () => pose(null),
+})
+pose(null)
+</script>

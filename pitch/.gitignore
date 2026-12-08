@@ -1,0 +1,7 @@
+v*/out/
+!v1/out/
+v1/out/motion/
+v1/out/*.png
+!v1/out/sheet.png
+**/node_modules/
+compare/*.html

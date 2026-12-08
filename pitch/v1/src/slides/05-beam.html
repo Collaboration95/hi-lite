@@ -1,0 +1,66 @@
+<!-- 5 · Demo beat 2: the Balance Beam is the hero. First frame: the beam is tipped to pity under the two highlighted
+     phrases ("poor thing", "we'll take your slides"). They slide off onto the floor, "offer choice, not pity" drops on
+     the middle, the beam swings, overshoots and clacks level on equal teammate. Real R2 screens beside it. -->
+<section class="slide" id="s5">
+  <h2>"Poor thing" tips to pity. A choice levels it.</h2>
+  <div class="scale">
+    <div class="beam">
+      <div class="bar"></div>
+      <span class="end l"></span><span class="end r"></span>
+      <span class="w choice">offer choice, not pity</span>
+    </div>
+    <svg class="pivot" viewBox="0 0 140 120" aria-hidden="true"><path d="M70 8 L130 112 H10 Z"/></svg>
+    <svg class="clack" viewBox="0 0 160 60" aria-hidden="true"><path d="M24 44 L6 30 M50 22 L40 4 M110 22 L120 4 M136 44 L154 30"/></svg>
+    <div class="zones"><span>avoid</span><span class="eq">equal teammate</span><span>pity</span></div>
+    <span class="w fallen fa">poor thing</span>
+    <span class="w fallen fb">we'll take your slides</span>
+    <i class="floor"></i>
+  </div>
+  <div class="bleed">
+    <div class="phone q1" style="--w:440px"><img src="../assets/screens/09-coach-opened.png" alt="Coach screen: poor thing and we'll take your slides highlighted, the beam tips to pity"></div>
+    <div class="phone q2" style="--w:640px"><img src="../assets/screens/10-rewrite-opened-equal.png" alt="The rewrite: the beam level on equal teammate"></div>
+  </div>
+  <span class="dram">Dramatised demo</span>
+  <aside class="notes"><b>Do</b>Point at the beam. Done by 2:10.<b>Say</b>Now the groupmate. "Poor thing, we'll take your slides" tips the Balance Beam toward pity. The move: offer choice, not pity. The student types, "still keen on Part B or want to split?" The beam clacks level. Now the teammate decides.</aside>
+</section>
+
+<style>
+#s5{--sh:#3d0a33;--field:var(--f5)}
+#s5 h2{max-width:1600px;margin:0 auto}
+#s5 .scale{position:absolute;left:36px;top:214px;width:1060px;height:740px;transform:scale(.86);transform-origin:0 0}
+#s5 .beam{position:absolute;left:50px;top:250px;width:960px;height:140px;transform-origin:480px 110px}
+#s5 .bar{position:absolute;left:0;right:0;top:96px;height:30px;border-radius:16px;background:var(--paper);border:6px solid var(--ink);box-shadow:var(--stk-s)}
+#s5 .end{position:absolute;top:84px;width:54px;height:54px;border-radius:50%;background:var(--paper);border:6px solid var(--ink)}
+#s5 .end.l{left:-22px}#s5 .end.r{right:-22px}
+#s5 .w{position:absolute;font:600 38px/1 var(--f);padding:18px 28px;border-radius:999px;border:4px solid var(--ink);color:var(--ink);background:var(--paper);white-space:nowrap;box-shadow:var(--stk-s)}
+#s5 .choice{left:50%;top:14px;transform:translateX(-50%)}
+#s5 .pivot{position:absolute;left:460px;top:358px;width:140px;height:120px}
+#s5 .pivot path{fill:var(--paper);stroke:var(--ink);stroke-width:7;stroke-linejoin:round}
+#s5 .clack{position:absolute;left:450px;top:300px;width:160px;height:60px;opacity:0}
+#s5 .clack path{fill:none;stroke:#fff;stroke-width:7;stroke-linecap:round}
+#s5 .zones{position:absolute;left:0;right:0;top:500px;display:flex;justify-content:space-between;align-items:baseline;font:600 40px/1 var(--f);padding:0 6px}
+#s5 .zones span{opacity:.85}
+#s5 .zones .eq{opacity:1;font-family:var(--d);font-weight:400;font-size:58px}
+#s5 .fallen{opacity:.78;text-decoration:line-through;text-decoration-thickness:4px;font-size:32px}
+#s5 .fa{left:650px;top:612px;rotate:-5deg}
+#s5 .fb{left:560px;top:716px;rotate:3deg}
+#s5 .floor{position:absolute;left:520px;right:20px;top:806px;height:5px;border-radius:3px;background:rgba(255,255,255,.3)}
+#s5 .bleed{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+#s5 .phone{position:absolute}
+#s5 .q1{left:960px;top:346px;rotate:-3deg}
+#s5 .q2{left:1244px;top:290px;rotate:1.5deg}
+#s5 .dram{right:auto;left:640px;bottom:34px}
+/* story: tipped to pity → the two phrases slide off → choice drops → swing, overshoot, clack level */
+#s5.play .beam{animation:s5-beam 1.35s linear backwards}
+@keyframes s5-beam{
+  0%{transform:rotate(11deg)} 34%{transform:rotate(11deg);animation-timing-function:cubic-bezier(.4,0,.6,1)}
+  62%{transform:rotate(-4deg);animation-timing-function:ease-in-out} 80%{transform:rotate(1.4deg)} 92%{transform:rotate(-.4deg)} 100%{transform:none}}
+#s5.play .fa{animation:s5-fa .5s cubic-bezier(.5,0,.8,.6) .12s backwards}
+#s5.play .fb{animation:s5-fb .5s cubic-bezier(.5,0,.8,.6) .2s backwards}
+@keyframes s5-fa{from{translate:70px -352px;rotate:11deg;opacity:1;text-decoration-color:transparent}75%{text-decoration-color:transparent}}
+@keyframes s5-fb{from{translate:-20px -378px;rotate:11deg;opacity:1;text-decoration-color:transparent}75%{text-decoration-color:transparent}}
+#s5.play .choice{animation:s5-drop .32s cubic-bezier(.5,0,.6,1.5) .38s backwards}
+@keyframes s5-drop{from{transform:translate(-50%,-180px);opacity:0}}
+#s5.play .clack{animation:s5-clack .4s ease-out 1.05s backwards}
+@keyframes s5-clack{from{opacity:1;transform:scale(.7)}to{opacity:0;transform:scale(1.15)}}
+</style>

@@ -23,13 +23,13 @@ Path A, heavy text (outcome ①)
 - Lock screen 1:14, notification from **kai**: "honestly I'm so done lol"
 - Situation screen: first and largest "⚠ I'm worried they may be unsafe", then heavy text · they opened up · exhausted / numb · family / NS; subline "their text stays out"
 - Draft: "don't stress bro, sleep early can already"
-- Coach (caption "on-device rules"): Nib sighs, highlight squeaks under **"don't stress bro"**, one move card **"name the weight"** ("say it sounds heavy before anything else"), "no rewrite. your words."
+- Coach (caption "on-device rules"): Nib sighs, highlight squeaks under **"don't stress bro"**, one move card **"name the weight"** ("say what sounds hard, first" as of R3), "no rewrite. your words."
 - Rewrite: "eh sounds damn heavy lah. still awake? want to vent or just sit on call?" (1:16 am), Nib nods
 - Sent: kai replies "actually yeah, can call for 10 mins?" (1:17 am) with the **Dramatised** label beside the bubble
 
 Path B, they opened up (outcome ②)
 - Draft: "poor thing, we'll take your slides"; highlight on **"poor thing"**
-- Balance Beam (Avoid ← Equal teammate → Pity) tips to **Pity**; move **"offer choice, not pity"** ("let them decide what changes")
+- Balance Beam (Avoid ← Equal teammate → Pity) tips to **Pity**; move **"offer choice, not pity"** ("let them choose what help they want"; R2 also highlights "we'll take your slides" and adds "equal teammate, not porcelain")
 - Rewrite: "thanks for telling us. still keen on Part B or want to split?" Beam levels on **Equal teammate** with a wooden clack
 
 Path C, crisis bridge (outcome ③), from ⚠ or "talk to a person now" on every screen
@@ -70,16 +70,16 @@ Headlines are fixed copy. Lanes may restyle, not reword (flag better copy in the
 |---|---|---|---|---|
 | 0 | (empty → reveal "hi-lite" + Nib) | brand moment | the lane's reveal | greeting |
 | 1 | **We care. Then we type the wrong thing.** | felt two-sided problem + what it is (Needs) | two arrow rows. Row 1: kai "honestly I'm so done lol" → your draft "don't stress bro, sleep early can already" → friend goes quiet. Row 2: groupmate "I've been seeing a psychiatrist" → "poor thing, we'll take your slides" → teammate sidelined. Marker on "wrong thing". Bottom line: **"Hi-Lite coaches your reply to a friend. It never writes it."** Small "Dramatised demo" | yes |
-| 2 | **Awareness is high. Supportive action is not.** | Singapore needs (Needs 25%) | hero **94.1%** "aware of support and resources" with two falling arrows "positive attitudes ↓" "willingness to seek help ↓"; source line "Beyond the Label FY2025, as cited in the problem statement". Second, smaller: **35.1%** of SG students 14–18 expect friends to see them as weak (Pang 2017) | yes |
+| 2 | **Awareness is high. Support still lags behind.** | Singapore needs (Needs 25%) | hero **94.1%** "of Beyond the Label participants were aware of support and resources" with two falling arrows "positive attitudes ↓" "willingness to seek help ↓"; source line "Beyond the Label FY2025, as cited in the problem statement". Second, smaller: **35.1%** of 940 Singapore students aged 14–18 expected most friends to see them as weak if they had a mental illness (Pang 2017) | yes |
 | 3 | **Hi-Lite highlights one phrase. You write the reply.** | the idea in one picture (Innovation) | the signature: a draft "don't stress bro, sleep early can already" with the lime highlight squeaking under "don't stress bro", Nib holding one move card "name the weight", a struck-through "rewrite" button. Keyword row: on-device rules · one cue · your words | yes |
 | 4 | **"Don't stress bro" became "still awake?"** | demo beat 1: respectful action ① (Feasibility, Presentation) | 3 framed phones rising in sequence: coach-heavy (04) → rewrite-nod (06) → sent with Dramatised (07). Small "Dramatised demo" | yes, the wow |
 | 5 | **"Poor thing" tips to pity. A choice levels it.** | demo beat 2: inclusion ② | the Balance Beam big (Avoid · Equal teammate · Pity) tipping to Pity then levelling with a clack; phones coach-opened (09) → rewrite-equal (10) | yes |
 | 6 | **Worried they're unsafe? The first tap reaches a person.** | help-seeking ③, safety (Feasibility) | situation screen (02) with ⚠ first → bridge screen (13) with Nib capped grey. Big: **995 · SOS 1767 · mindline 1771**. This slide is still: no motion beyond arrival, greyer field | yes |
-| 7 | **Workshops come before. Hotlines come after. Hi-Lite is during.** | existing SG solutions (Existing solutions 20%) | a before → during → after timeline of the reply moment. Before: Beyond the Label · Peer Support Leaders · Kognito. After: mindline 1771 · SOS · counsellors. During: Hi-Lite. Under it one contrast row: chat assistants write the reply → Hi-Lite gives one cue, you write it | yes |
-| 8 | **Feedback on your own draft lifts empathy.** | evidence (Innovation, Needs) | hero **19.6%** "more empathy in replies" (300 TalkLife peer supporters, Sharma 2023) beside a faded card: "Teen MHFA: intentions up, helping unchanged at 12 months" (Hart 2022). Arrow: "so the cue sits at the reply" | yes |
-| 9 | **Each outcome becomes a reply we can count.** | PS mapping + impact metrics (Impact 20%) | three columns, word-labelled by outcome: **Respectful action** → reply offering a choice sent (7-day self-report) · **Inclusive spaces** → equal-choice offer after a disclosure · **Help-seeking as strength** → bridge completed, adult brought in. Footer row: vs a static tip card · blind-rated drafts · WHO-5 | yes |
-| 10 | **A four-week pilot with peer supporters, under S$620 a year.** | feasibility + sustainability (Feasibility 25%, Sustainability) | three zones as a flow: **Start** Marker & Beam table game → QR → Hi-Lite in your pocket · **Pilot** wk 1 review → wk 2–3 onboard vs tip card → day 7 check-in → wk 4 debrief, with peer supporters (HPB trained 2,200+ IHL peer supporters in 2023) · **Pay** S$380–620 / yr per 1,000 students; NYC Young ChangeMakers, PAYM; yr 2 IHL wellness office | yes |
-| 11 | **Your words. Their choice.** | close bookend | big QR (≥ 420 px) to the live app https://54-251-104-130.sslip.io, Nib happy, wordmark. "Try it" | yes |
+| 7 | **Workshops come before. Hotlines come after. Hi-Lite is during.** | existing SG solutions (Existing solutions 20%) | a before → during → after timeline of the reply moment. Before: Beyond the Label · Peer Support Leaders · Kognito. After: mindline · SOS · counsellors (no numbers on this slide; they live on slide 6). During: Hi-Lite. Under it one contrast row: chat assistants write the reply → Hi-Lite gives one cue, you write it | yes |
+| 8 | **Feedback while writing made replies more empathic.** | evidence (Innovation, Needs) | hero **19.6%** "more empathy in replies" (300 TalkLife peer supporters, Sharma 2023) (caption: "feedback + suggested rewrites") beside a faded card: "Teen MHFA: intended responses up; measured helping not significantly better at 12 months" (Hart 2022). Arrow: "so the cue sits at the reply" | yes |
+| 9 | **Each outcome becomes a behaviour we can count.** | PS mapping + impact metrics (Impact 20%) | three columns, word-labelled by outcome: **Respectful action** → reply offering a choice sent (7-day self-report) · **Inclusive spaces** → equal-choice offer after a disclosure · **Help-seeking as strength** → bridge completed in a fictional drill, adult brought in. Footer row: vs a static tip card · blind-rated drafts · WHO-5 | yes |
+| 10 | **We start at a table of peer supporters.** | feasibility + sustainability (Feasibility 25%, Sustainability) | three zones as a flow: **Start** Marker & Beam table game → QR → Hi-Lite in your pocket · **Pilot (proposed, 4 weeks)** wk 1 review → wk 2–3 onboard vs tip card → check-in → wk 4 debrief, with peer supporters (HPB trained 2,200+ IHL peer supporters in 2023) · **Pay** ≈ S$380–620 / yr per 1,000 students (estimate); funding to seek: NYC Young ChangeMakers, PAYM; yr 2 option: IHL wellness office | yes |
+| 11 | **Your words. Their choice.** | close bookend | big QR (≥ 420 px) to the live app https://hi-lite.54-251-104-130.sslip.io/, Nib happy, wordmark. "Try it" | yes |
 | A | Appendix | Q&A backup | numbered tiles: 1 Sources · 2 Data flow (on-device vs fictional cloud practice) · 3 Safety gate + bridge copy · 4 Cost assumptions · 5 Full comparison · 6 Pilot measures · 7 "Isn't this just ChatGPT?" · 8 Minors' consent + PDPA · 9 Singlish misreads · 0 Links | no |
 
 Each number appears on one slide only (94.1 and 35.1 on 2, 19.6 on 8, 2,200 and S$ on 10, crisis numbers on 6).
@@ -112,7 +112,7 @@ Each number appears on one slide only (94.1 and 35.1 on 2, 19.6 on 8, 2,200 and 
 
 ## Links
 
-- Live app: https://54-251-104-130.sslip.io (serves v2 once the build thread merges v2 to main)
+- Live app: https://hi-lite.54-251-104-130.sslip.io/ (v2 live)
 - Repo: https://github.com/Collaboration95/hi-lite
 - Deck: `pitch/<pick>/index.html` · PDF: `media/deck.pdf` (final)
 
@@ -123,8 +123,19 @@ Each number appears on one slide only (94.1 and 35.1 on 2, 19.6 on 8, 2,200 and 
 | F1 | brief | "Dramatised demo" label on every staged scene | open |
 | F2 | brief | never 6389 2222 | open |
 | F3 | panel (FINAL_EVAL) | "1 am friction / solo app": show the group-first Marker & Beam table game | open, slide 10 |
+| F5 | Neon R0 fact check | headlines 2/8/9/10 reworded; 35.1% full wording; BtL population on slide; 'proposed'/'estimate' on slide 10; no 1771 on slide 7 | done in BRIEF, apply at merge |
 | F4 | panel | "teen in charge of a crisis checklist": show "You're not their counsellor. Bring in an adult with them." | open, slide 6 |
 
 ## Rounds
 
 - R0 21:31 SGT: brief read, heartbeat set, shared assets captured, spine written. Launching 4 Opus lanes.
+- 22:0x SGT: live app moved to https://hi-lite.54-251-104-130.sslip.io/ (bare host is now a 3-app landing page). All lanes steered. Demo flags: `?demo=1&clean=1`, `&chip=opened&screen=coach` (beam beat), `?bridge=1`. Build thread R2 restyles land within the hour: recapture screens into pitch/shared/screens before the final merge.
+- 21:52 heartbeat: app R2 shots pulled (build d9bcbb7). shared/screens = R2 (now 18 files: 15 sent-no-nod, 16–18 desktop); R1 kept in shared/screens-r1. R2 07 puts "dramatised" inside the reply bubble and adds "dramatised chat" in the header; bridge 13 lists contacts before the steps. Swap R2 screens into the picked lane at merge.
+- 22:00 build ping: R2 restyles live at main@d9c6d43; shared/screens synced (01, 02, 04, 09, 10, 11, 16, 17 changed). R2 beam labels are lowercase (avoid · equal teammate · pity); move subline now "let them choose what help they want". R3 "stage mode" (wide projector view) in ~1 h: consider it for the demo slides.
+- 21:55 R1: all four lanes back, lint clean. PDFs v1 1.2 MB (vector) · v2 2.5 MB (raster) · v3 3.3 MB (raster) · v4 2.8 MB (vector). Filmstrip pitch/compare/compare.png. v2 missed the fact-check headline update (2, 8, 9, 10). Fable critic running → audits/R1-critic.md.
+- 22:20 R1 critic (Fable, audits/R1-critic.md): v1 7.5 > v2 6.5 > v3 6.0 > v4 4.5. v2 fails the re-skin check on grammar (tftf slide 1). **Pick: v1**, borrowing v2 05 (big beam), v4 01 (dots go grey, struck Part B), v3 03 idea (struck rewrite). R2 converge sent to the v1 lane (13 items: R2 screens, no stroke stubs, ≥ 28 px card text, fill lower thirds, slide 9 icons not tallies, slide 10 honesty at reading size, notes = script.txt). v2/v3/v4 kept as alternates.
+- 22:13 heartbeat: app R3 (stage mode, 0fcce20) shots synced to shared/screens (+19-privacy). Move copy now "say what sounds hard, first". v1 lane steered.
+- 22:40 R2 copy audit (Neon, audits/R2-copy.md): headlines, notes, spelling, crisis numbers clean. Fixed in v1 src: appendix card 1 source wordings (BtL population, Pang, MOH 70%, NUS intentions, HAILEY rewrites, Dazzi), card 3 now carries 995/SOS/CareText/mindline + full secrecy line, card 4 '(estimate)' + year-2 'option (proposed)', card 8 '(proposed)', 'Hi-Lite' capitalised in prose on 1 and 7; removed '6389' from v3 notes. Open: [team name] placeholder (user).
+- 22:45 R2 legibility audit (Neon, audits/R2-legibility.md): phone text on 04/05/06 too small, invisible ring on 06, pill overlap on 05, Marker/Beam collision on 10, count-up overflow on 02. Sent as round 3 to the v1 lane (phones enlarged, bleeding off the bottom edge).
+- 23:00 R3 back: phones on 04/05/06 enlarged and bleeding off the bottom (claim text ~22–26 px), ring visible, overlaps fixed. PDF 1.4 MB vector. Round 4 sent (slide 3 polish, 0.3 s timing on 07/08/11, URL under QR, consistency pass). Interim PDF heads-up sent to build loop.
+- 22:31 SGT heartbeat (log times above 22:31 were estimates; clock now authoritative): app R4 (a1d3ee1) shots synced; bridge puts 995 first. v1 lane steered to re-copy before round-4 export. No media/ yet.

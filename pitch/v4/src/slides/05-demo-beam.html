@@ -1,0 +1,79 @@
+<!-- 5 · Demo beat 2. The swarm lines up as the Balance Beam, lands tipped to Pity, then clacks level on Equal teammate.
+     A faint ghost of the tipped beam stays behind (so the still frame tells the story too). -->
+<section class="slide" id="s5">
+  <h2>“Poor thing” tips to pity. A choice levels it.</h2>
+
+  <div class="drafts">
+    <div class="tf dim"><span data-gs><span class="sq">poor thing</span>, we'll take your slides</span></div>
+    <svg class="arr down" viewBox="0 0 24 54"><path d="M12 2v48M3 40l9 10 9-10"/></svg>
+    <div class="tf now"><span data-gs>still keen on Part B or want to split?</span><span class="caret"></span></div>
+  </div>
+
+  <div class="lbls">
+    <span class="l avoid">Avoid</span>
+    <span class="l eq">Equal teammate</span>
+    <span class="l pity">Pity</span>
+  </div>
+
+  <div class="ph q1"><div class="phone"><img src="../assets/screens/09-coach-opened.png" alt="Coach: poor thing highlighted, beam tips to Pity, move: offer choice, not pity"></div></div>
+  <div class="ph q2"><div class="phone"><img src="../assets/screens/10-rewrite-opened-equal.png" alt="Rewrite: still keen on Part B or want to split? Beam on Equal teammate"></div></div>
+
+  <span class="drama">Dramatised demo</span>
+
+  <aside class="notes">
+    <b>Say</b> Second moment. A groupmate opens up. My draft, "poor thing, we'll take your slides", tips the beam to pity.
+    <b>Say</b> One move: offer choice, not pity. I write "thanks for telling us. still keen on Part B or want to split?" and the beam clacks level on equal teammate.
+  </aside>
+</section>
+
+<style>
+#s5{--field:var(--f5);--gs-ink:#F0EAFF;--gs-dust:#DCCFFF;--glow:rgba(205,185,255,.45)}
+#s5 .drafts{position:absolute;left:100px;top:282px;width:1000px;display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+#s5 .drafts .tf{font:500 34px/1.3 var(--m);padding:20px 28px}
+#s5 .drafts .tf.dim{opacity:.62}
+#s5 .arr.down{width:24px;height:54px;margin-left:40px}
+#s5 .lbls{position:absolute;left:120px;top:842px;width:960px;height:50px;font:600 32px/1 var(--f)}
+#s5 .l{position:absolute;top:0;color:rgba(255,255,255,.78)}
+#s5 .avoid{left:0}
+#s5 .eq{left:50%;transform:translateX(-50%);padding:10px 20px;margin-top:-10px;border-radius:999px;background:var(--lime);color:var(--navy);box-shadow:0 0 40px -6px rgba(228,255,58,.7)}
+#s5 .pity{right:0}
+#s5.play .eq{animation:s5-lit .2s ease 1.18s backwards}
+@keyframes s5-lit{from{background:transparent;color:rgba(255,255,255,.78);box-shadow:none}}
+#s5.play .lbls{animation:s5-clack .18s linear 1.14s backwards}
+@keyframes s5-clack{30%{transform:translateY(3px)}65%{transform:translateY(-1px)}}
+#s5 .ph{position:absolute;top:282px}
+#s5 .phone{--w:300px}
+#s5 .q1{left:1180px}
+#s5 .q2{left:1520px}
+</style>
+
+<script>
+const PIV = [600, 742], HALF = 440, TILT = 11 * Math.PI / 180, LEVEL = 1.0
+const angle = ta => {
+  if (!(ta < 9)) return 0
+  if (ta < LEVEL) return TILT
+  const q = GS.clamp((ta - LEVEL) / .2), back = 1.6
+  return TILT * (1 - (1 + (back + 1) * Math.pow(q - 1, 3) + back * Math.pow(q - 1, 2)))
+}
+GS.slide('s5', {
+  figure: s => {
+    const ink = '#F6F1FF', beam = []
+    for (const dy of [-13, 13]) beam.push(...GS.poly([[PIV[0] - HALF, PIV[1] + dy], [PIV[0] + HALF, PIV[1] + dy]], { pitch: 17, s: 25, c: ink }))
+    for (const side of [-1, 1]) for (let k = 0; k < 10; k++) { const a = k / 10 * Math.PI * 2; beam.push({ x: PIV[0] + side * (HALF + 26) + Math.cos(a) * 24, y: PIV[1] + Math.sin(a) * 24, s: 22, wt: 700, c: GS.rgb(side > 0 ? '#E4FF3A' : ink), a: 1 }) }
+    beam.forEach(t => t.grp = 'beam')
+    const ful = GS.poly([[PIV[0], PIV[1] + 22], [PIV[0] - 44, PIV[1] + 86], [PIV[0] + 44, PIV[1] + 86], [PIV[0], PIV[1] + 22]], { pitch: 17, s: 26, c: ink })
+    return [...GS.text(s.el), ...beam, ...ful]
+  },
+  warp: (t, ta) => {
+    const a = angle(ta), dx = t.x - PIV[0], dy = t.y - PIV[1]
+    return { x: PIV[0] + dx * Math.cos(a) - dy * Math.sin(a), y: PIV[1] + dx * Math.sin(a) + dy * Math.cos(a) }
+  },
+  under(g, s, ta) {
+    if (!(ta > LEVEL)) return
+    g.save(); g.globalAlpha = .2; g.strokeStyle = '#fff'; g.lineWidth = 3; g.setLineDash([4, 14]); g.lineCap = 'round'
+    g.beginPath(); g.moveTo(PIV[0] - HALF * Math.cos(TILT), PIV[1] - HALF * Math.sin(TILT)); g.lineTo(PIV[0] + HALF * Math.cos(TILT), PIV[1] + HALF * Math.sin(TILT)); g.stroke(); g.restore()
+  },
+  band: { at: .7, dur: .3 },
+  order: 'random', dur: .66, maxDelay: .22,
+})
+</script>

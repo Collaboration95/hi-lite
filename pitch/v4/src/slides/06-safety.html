@@ -1,0 +1,46 @@
+<!-- 6 · Safety. Still. The letters fall straight down, grey, no curl, and settle into one quiet line from the bridge
+     screen. No breathing, no dust, no playful motion after that. -->
+<section class="slide" id="s6">
+  <h2>Worried they're unsafe? The first tap reaches a person.</h2>
+
+  <div class="ph r1"><div class="phone"><img src="../assets/screens/02-situation.png" alt="Situation screen: I'm worried they may be unsafe, first and largest"></div></div>
+  <svg class="arr st" viewBox="0 0 54 24"><path d="M2 12h48M40 3l10 9-10 9"/></svg>
+  <div class="ph r2"><div class="phone"><img src="../assets/screens/13-bridge-unsafe.png" alt="Crisis bridge: Nib capped grey; Danger now? Call 995 first"></div></div>
+
+  <div class="side">
+    <div class="who"><img src="../assets/art/nib-capped.png" alt="Nib, capped and grey"><p>You're not their counsellor. Bring in an adult <i>with</i> them.</p></div>
+    <div class="n995"><b>995</b><span>danger now</span></div>
+    <div class="lines"><b>SOS 1767</b><b>mindline 1771</b></div>
+  </div>
+
+  <p class="quiet" data-gs>You don't have to carry this alone either.</p>
+
+  <aside class="notes">
+    <b>Say</b> If you're worried a friend is unsafe, that's the first and largest button, before any typing. It opens the bridge.
+    <b>Say</b> Nib caps itself and goes grey. You're not their counsellor: bring in an adult with them. Danger now, call 995. SOS 1767, mindline 1771.
+    <b>Do</b> Asking directly doesn't raise risk (Dazzi 2014, appendix 3).
+  </aside>
+</section>
+
+<style>
+#s6{--field:var(--f6);--gs-ink:#C9CCDA;--gs-dust:#C9CCDA}
+#s6 .ph{position:absolute;top:290px}
+#s6 .phone{--w:300px;--glow:rgba(255,255,255,0)}
+#s6 .r1{left:100px}
+#s6 .arr.st{position:absolute;left:424px;top:600px;color:rgba(255,255,255,.55)}
+#s6 .r2{left:500px}
+#s6 .side{position:absolute;left:900px;top:300px;width:920px}
+#s6 .who{display:flex;align-items:center;gap:26px}
+#s6 .who img{width:132px;height:132px;flex:none;filter:saturate(.9)}
+#s6 .who p{font:600 36px/1.22 var(--f);color:#EEF0F7}
+#s6 .n995{display:flex;align-items:baseline;gap:30px;margin-top:40px}
+#s6 .n995 b{font:700 210px/.9 var(--f);letter-spacing:-.02em;color:#fff}
+#s6 .n995 span{font:600 40px/1 var(--f);color:#E2E4EE}
+#s6 .lines{display:flex;gap:70px;margin-top:34px}
+#s6 .lines b{font:700 84px/1 var(--f);letter-spacing:-.01em;color:#fff}
+#s6 .quiet{position:absolute;left:900px;top:960px;font:500 28px/1 var(--m);--gs-a:.72}
+</style>
+
+<script>
+GS.slide('s6', { figure: s => GS.text(s.el), order: 'fall', still: true, dur: .9 })
+</script>

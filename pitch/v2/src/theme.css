@@ -1,9 +1,68 @@
-/* This deck's look. Loaded after base.css. Set the colour journey (one field per slide, each continuing from the
-   last), the accent, the fonts and any grain. Everything here comes from the product's own world: its brand colours,
-   art, characters, mascot, wordmark. Never the app's neutral UI background. See references/look.md. */
+/* Hi-Lite v2 · "1:14 am, Sengkang". One painted HDB estate (lib/20-sengkang.js) behind every slide; the camera walks
+   along it while the hour moves from 1:14 am blue-teal night to a 6:45 am apricot-pink morning. Headlines sit in the
+   sky (Fredoka 700), numbers in Titan One, content floats at street level as lock-screen notifications and chat
+   bubbles with soft depth. The fields below are only fallbacks: the panorama paints its own sky on each slide. */
+@font-face{font-family:Fredoka;src:url("assets/fonts/fredoka-latin-400-normal.woff2") format("woff2");font-weight:400;font-display:block}
+@font-face{font-family:Fredoka;src:url("assets/fonts/fredoka-latin-500-normal.woff2") format("woff2");font-weight:500;font-display:block}
+@font-face{font-family:Fredoka;src:url("assets/fonts/fredoka-latin-600-normal.woff2") format("woff2");font-weight:600;font-display:block}
+@font-face{font-family:Fredoka;src:url("assets/fonts/fredoka-latin-700-normal.woff2") format("woff2");font-weight:700;font-display:block}
+@font-face{font-family:"Titan One";src:url("assets/fonts/titan-one-latin-400-normal.woff2") format("woff2");font-weight:400;font-display:block}
+
 :root{
-  /* --f0 … --f9: the journey. Example: a dusk that deepens one step per slide. */
-  /* --accent: the one warm accent (the problem, the marker). */
-  /* --f: the display/body font stack; add @font-face with a local woff2 in src/assets/fonts/. */
-  /* --grain: url("assets/grain.svg"); */
+  --f0:linear-gradient(180deg,#081F2E,#0E3B50 46%,#2A6C78); --f1:var(--f0); --f2:var(--f0); --f3:var(--f0);
+  --f4:linear-gradient(180deg,#0D2535,#17475B 46%,#4C7A7A); --f5:var(--f4);
+  --f6:linear-gradient(180deg,#1B252C,#2D3A41 46%,#4E5C61);
+  --f7:linear-gradient(180deg,#2D2763,#4B3A7E 46%,#80598F); --f8:var(--f7); --f9:linear-gradient(180deg,#41348A,#7A5498 46%,#C57F98);
+  --page:#04111A;
+
+  --deck-brand:#E4FF3A;          /* Nib's highlighter lime */
+  --deck-brand-2:#FFB547;        /* the estate's sodium-warm lamp light */
+  --accent:#FFB547; --marker:#FFB547;
+  --navy:#2B2350;                /* Nib's ink: text on light cards only, never a field */
+  --lime:#E4FF3A; --lime-soft:#F1FFB0;
+  --ink:#2B2350; --ink-2:#5D5680; --ink-3:#8C86A8; --line:rgba(43,35,80,.12);
+
+  --f:Fredoka,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --num:"Titan One",Fredoka,system-ui,sans-serif;
+  --t-display:112px; --t-h2:88px; --t-body:36px; --t-small:28px; --t-label:22px;
+  --r-card:30px;
+  --sh-card:0 1px 0 rgba(255,255,255,.9) inset,0 2px 4px rgba(4,16,28,.08),0 34px 60px -26px rgba(4,14,24,.62);
+  --sh-float:0 1px 0 rgba(255,255,255,.85) inset,0 0 0 1px rgba(255,255,255,.35) inset,0 40px 70px -30px rgba(3,10,20,.7),0 12px 24px -14px rgba(3,10,20,.45);
+  --grain:url("assets/grain.svg");
 }
+
+.slide{font-family:var(--f)}
+.slide h2{font:700 var(--t-h2)/1.02 var(--f);letter-spacing:-.012em;color:var(--ink-auto,#fff);text-wrap:balance;max-width:1720px;text-shadow:0 2px 30px rgba(2,10,18,.22)}
+.slide::after{opacity:.34}
+
+/* lock-screen notification: frosted glass, soft depth, floats in the sky */
+.nt{position:relative;display:grid;grid-template-columns:auto 1fr auto;column-gap:18px;align-items:center;padding:20px 26px 22px;border-radius:30px;
+  background:linear-gradient(180deg,rgba(255,255,255,.86),rgba(240,248,250,.78));-webkit-backdrop-filter:blur(22px) saturate(1.3);backdrop-filter:blur(22px) saturate(1.3);
+  box-shadow:var(--sh-float);color:var(--ink)}
+.nt .ic{grid-row:span 2;width:56px;height:56px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(180deg,#3FD7A6,#18A87D);box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
+.nt .ic svg{width:32px;height:32px;fill:#fff}
+.nt .who{font:700 30px/1.1 var(--f)}
+.nt .when{font:500 24px/1 var(--f);color:var(--ink-2);align-self:start;margin-top:4px}
+.nt .msg{grid-column:2/4;font:500 32px/1.2 var(--f);margin-top:2px}
+
+/* chat bubbles: theirs frosted white, yours a soft highlighter lime */
+.bb{position:relative;display:inline-block;padding:18px 28px 20px;border-radius:30px;font:500 34px/1.2 var(--f);color:var(--ink);box-shadow:var(--sh-float)}
+.bb.in{background:linear-gradient(180deg,#fff,#F2F7F8);border-bottom-left-radius:10px}
+.bb.out{background:linear-gradient(180deg,#F6FFC8,#E9FA9A);border-bottom-right-radius:10px}
+.bb .t{display:block;margin-top:6px;font:500 22px/1 var(--f);color:var(--ink-2);text-align:right}
+.hl{position:relative;z-index:0;white-space:nowrap}
+.hl::before{content:"";position:absolute;z-index:-1;left:-.12em;right:-.1em;top:.18em;bottom:.04em;border-radius:.3em .5em .4em .6em;background:var(--lime);transform:skewX(-6deg) rotate(-1deg);transform-origin:0 50%}
+.slide.play .hl.sq::before{animation:hl-sweep .42s cubic-bezier(.5,0,.2,1) calc(var(--t,0)*1s) backwards}
+@keyframes hl-sweep{from{transform:skewX(-6deg) rotate(-1deg) scaleX(0)}}
+
+/* a frosted panel for content at street level */
+.pane{border-radius:var(--r-card);background:linear-gradient(180deg,rgba(255,255,255,.9),rgba(244,248,250,.84));-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);box-shadow:var(--sh-float);color:var(--ink)}
+.glass{border-radius:var(--r-card);background:rgba(255,255,255,.1);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 0 0 1.5px rgba(255,255,255,.22) inset,0 30px 60px -30px rgba(0,0,0,.5);color:#fff}
+
+.num{font-family:var(--num);font-weight:400;letter-spacing:0;line-height:.9}
+.arrow{flex:none;width:64px;height:24px}
+.arrow path{fill:none;stroke:currentColor;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.dram{position:absolute;font:500 22px/1 var(--f);color:var(--ink-auto,#fff);opacity:.72;letter-spacing:.01em}
+
+/* phones float with a cool shadow, like screens lit at night */
+.phone{box-shadow:0 0 0 2px #2A2A31 inset,0 50px 90px -34px rgba(0,6,14,.75),0 12px 28px -14px rgba(0,6,14,.5)}

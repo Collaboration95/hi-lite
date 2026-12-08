@@ -1,0 +1,44 @@
+<!-- 9 · PS outcomes → countable replies. Three outcome names in the sky, each dropping a notification-style card of the
+     reply we count, ticked as it lands. Footer: the comparison and the checks. -->
+<section class="slide" id="s9">
+  <h2 data-enter>Each outcome becomes a reply we can count.</h2>
+  <div class="cols">
+    <div class="col">
+      <b class="o" data-enter style="--t:.05">Respectful action</b>
+      <svg class="down" data-enter style="--t:.2" viewBox="0 0 24 60"><path d="M12 4v48M4 42l8 10 8-10"/></svg>
+      <div class="ct pane pop" style="--t:.3"><i class="tick"></i><p>reply offering a choice sent</p><span>7-day self-report</span></div>
+    </div>
+    <div class="col">
+      <b class="o" data-enter style="--t:.15">Inclusive spaces</b>
+      <svg class="down" data-enter style="--t:.3" viewBox="0 0 24 60"><path d="M12 4v48M4 42l8 10 8-10"/></svg>
+      <div class="ct pane pop" style="--t:.45"><i class="tick"></i><p>equal-choice offer after a disclosure</p></div>
+    </div>
+    <div class="col">
+      <b class="o" data-enter style="--t:.25">Help-seeking as strength</b>
+      <svg class="down" data-enter style="--t:.4" viewBox="0 0 24 60"><path d="M12 4v48M4 42l8 10 8-10"/></svg>
+      <div class="ct pane pop" style="--t:.6"><i class="tick"></i><p>bridge completed, adult brought in</p></div>
+    </div>
+  </div>
+  <p class="foot" data-enter style="--t:.9">vs a static tip card <i></i> blind-rated drafts <i></i> WHO-5</p>
+  <aside class="notes"><b>Say</b>Each problem-statement outcome becomes a reply we count. Respectful action: did you send a reply offering a choice, by 7-day self-report. Inclusive spaces: an equal-choice offer after a disclosure. Help-seeking as strength: the bridge completed in a fictional drill, adult brought in. Against a static tip card, with blind-rated drafts and WHO-5.<b>Do</b>"Reply copied" is a content-free local timestamp, opt-in (appendix 6).</aside>
+</section>
+
+<style>
+#s9 .cols{position:absolute;left:100px;right:100px;top:330px;display:grid;grid-template-columns:repeat(3,1fr);gap:44px}
+#s9 .col{display:flex;flex-direction:column;align-items:flex-start;color:var(--ink-auto,#fff)}
+#s9 .o{font:700 46px/1.05 var(--f)}
+#s9 .down{width:24px;height:60px;margin:18px 0 14px 18px}
+#s9 .down path{fill:none;stroke:var(--accent);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+#s9 .ct{position:relative;width:100%;padding:30px 34px 30px 100px;min-height:180px}
+#s9 .ct p{font:600 38px/1.15 var(--f);color:var(--ink)}
+#s9 .ct span{display:block;margin-top:10px;font:500 26px/1 var(--f);color:var(--ink-2)}
+#s9 .tick{position:absolute;left:30px;top:32px;width:48px;height:48px;border-radius:14px;background:var(--lime);box-shadow:inset 0 0 0 3px #2B2350}
+#s9 .tick::after{content:"";position:absolute;left:15px;top:8px;width:12px;height:22px;border:solid #2B2350;border-width:0 5px 5px 0;transform:rotate(42deg)}
+#s9.play .tick::after{animation:s9-t .25s ease-out calc(var(--t,0)*1s + .2s) backwards}
+#s9 .ct:nth-child(3){--t:0}
+@keyframes s9-t{from{clip-path:inset(0 0 100% 0)}}
+#s9 .foot{position:absolute;left:100px;bottom:110px;display:flex;align-items:center;gap:26px;font:600 40px/1 var(--f);color:var(--ink-auto,#fff)}
+#s9 .foot i{width:12px;height:12px;border-radius:50%;background:var(--accent)}
+</style>
+
+<script>V2.stop('s9')</script>

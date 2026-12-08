@@ -1,0 +1,35 @@
+<!-- 9 · Outcome → behaviour we can count. Three sticker columns, one per problem-statement outcome, each with one
+     small ink icon of the behaviour (no tallies: nothing that looks like a result). Footer: how we compare. -->
+<section class="slide" id="s9">
+  <h2>Each outcome becomes a behaviour we can count.</h2>
+  <div class="cols">
+    <div class="stk col pop" style="--t:.05">
+      <svg class="ic" viewBox="0 0 160 110" aria-hidden="true"><path class="ink" d="M20 14 H140 Q150 14 150 24 V70 Q150 80 140 80 H70 L44 100 V80 H20 Q10 80 10 70 V24 Q10 14 20 14 Z" fill="#e4ff3a"/><text x="80" y="66" class="q">?</text></svg>
+      <p class="o">Respectful action</p><p class="m">reply offering a choice sent</p><p class="h">7-day self-report</p></div>
+    <div class="stk col pop" style="--t:.15">
+      <svg class="ic" viewBox="0 0 160 110" aria-hidden="true"><rect class="ink" x="30" y="12" width="100" height="72" rx="10" fill="#fdfcff"/><text x="80" y="58" class="pb">Part B</text><circle class="ink" cx="22" cy="94" r="12" fill="#e4ff3a"/><circle class="ink" cx="138" cy="94" r="12" fill="#e4ff3a"/><path class="ink" d="M32 88 L48 78 M128 88 L112 78"/></svg>
+      <p class="o">Inclusive spaces</p><p class="m">equal-choice offer after a disclosure</p></div>
+    <div class="stk col pop" style="--t:.25">
+      <svg class="ic" viewBox="0 0 160 110" aria-hidden="true"><path class="ink" d="M6 78 H154 M22 78 V104 M138 78 V104 M50 78 V92 M80 78 V92 M110 78 V92"/><circle class="ink" cx="26" cy="54" r="14" fill="#e4ff3a"/><circle class="ink" cx="134" cy="54" r="14" fill="#fdfcff"/><path class="ink" d="M50 26 H108 M94 14 L110 26 L94 38"/></svg>
+      <p class="o">Help-seeking as strength</p><p class="m">bridge completed in a fictional drill, adult brought in</p></div>
+  </div>
+  <div class="foot" data-enter style="--t:.6"><span class="chip">vs a static tip card</span><span class="chip">blind-rated drafts</span><span class="chip">WHO-5</span></div>
+  <aside class="notes"><b>Say</b>Each outcome in the brief becomes something we can count. Respectful action: did you send a reply offering a choice? Inclusion: after a disclosure, did you offer an equal choice? Help-seeking: did you complete the bridge and bring in an adult? We compare against a static tip card, with blind ratings and a seven-day check-in.<b>Do</b>Done by 3:55. All measures are proposed.</aside>
+</section>
+
+<style>
+#s9{--sh:#07463f;--field:var(--f9)}
+#s9 h2{max-width:1500px;margin:0 auto}
+#s9 .cols{position:absolute;left:0;right:0;top:300px;display:flex;justify-content:center;gap:40px}
+#s9 .col{width:580px;min-height:520px;padding:34px 42px;display:flex;flex-direction:column}
+#s9 .col:nth-child(2){rotate:-1deg}#s9 .col:nth-child(3){rotate:1deg}
+#s9 .ic{width:200px;height:138px;overflow:visible;margin-bottom:22px}
+#s9 .ic .ink{stroke:var(--ink);stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
+#s9 .ic path.ink:not([fill]){fill:none}
+#s9 .ic .q{font:700 52px var(--f);fill:var(--ink);text-anchor:middle}
+#s9 .ic .pb{font:700 28px var(--f);fill:var(--ink);text-anchor:middle}
+#s9 .o{font-family:var(--d);font-size:54px;line-height:1.05;min-height:116px}
+#s9 .m{font:600 35px/1.18 var(--f);margin-top:14px}
+#s9 .h{font:500 30px/1 var(--f);color:var(--ink-2);margin-top:auto}
+#s9 .foot{position:absolute;left:0;right:0;bottom:96px;display:flex;justify-content:center;gap:24px}
+</style>

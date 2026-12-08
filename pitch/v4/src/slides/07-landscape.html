@@ -1,0 +1,63 @@
+<!-- 7 · Existing options. The swarm lines up as the timeline of the reply moment; it swells and turns lime at "during". -->
+<section class="slide" id="s7">
+  <h2>Workshops come before. Hotlines come after. Hi-Lite is <span class="hl ink" style="--t:1.05">during.</span></h2>
+
+  <div class="col before">
+    <span class="when">before</span>
+    <span class="chip">Beyond the Label</span><span class="chip">Peer Support Leaders</span><span class="chip">Kognito</span>
+  </div>
+  <div class="col during">
+    <span class="when">during the reply</span>
+    <div class="tf"><span class="wm">hi-lite</span><span class="caret"></span></div>
+  </div>
+  <div class="col after">
+    <span class="when">after</span>
+    <span class="chip">mindline</span><span class="chip">SOS</span><span class="chip">counsellors</span>
+  </div>
+
+  <div class="vs">
+    <span class="them">chat assistants write the reply</span>
+    <svg class="arr" viewBox="0 0 54 24"><path d="M2 12h48M40 3l10 9-10 9"/></svg>
+    <span class="us"><b>Hi-Lite</b> gives one cue, you write it</span>
+  </div>
+
+  <aside class="notes">
+    <b>Say</b> Singapore has good help before the moment: Beyond the Label, Peer Support Leaders, Kognito role-play. And good help after: mindline, SOS, counsellors.
+    <b>Say</b> Nothing sits during the reply itself, the minute you're typing to a friend. Chat assistants write the whole reply for you. Hi-Lite gives one cue and you write it.
+    <b>Do</b> Full comparison incl. HAILEY and Empact: appendix 5.
+  </aside>
+</section>
+
+<style>
+#s7{--field:var(--f7);--gs-ink:#E6F4F4;--gs-dust:#BFE3E2;--glow:rgba(170,240,235,.45)}
+#s7 .hl::before{top:.24em;bottom:.02em}
+#s7 .col{position:absolute;top:340px;width:520px;display:flex;flex-direction:column;align-items:flex-start;gap:14px}
+#s7 .before{left:100px}
+#s7 .after{left:1400px;width:420px}
+#s7 .during{left:700px;align-items:center}
+#s7 .when{font:600 30px/1 var(--f);color:rgba(255,255,255,.72);margin-bottom:6px}
+#s7 .during .tf{padding:22px 44px;--glow:rgba(228,255,58,.7);box-shadow:inset 0 0 0 2.5px rgba(228,255,58,.85),0 0 70px -10px rgba(228,255,58,.65),0 30px 60px -30px rgba(10,6,30,.6)}
+#s7 .wm{font:400 92px/1 var(--wm);color:#fff;letter-spacing:.01em}
+#s7 .vs{position:absolute;left:100px;top:818px;display:flex;align-items:center;gap:28px;font:500 40px/1.1 var(--f)}
+#s7 .them{opacity:.55;background:linear-gradient(#fff,#fff) 0 55%/100% 3px no-repeat}
+#s7.play .them{animation:s7-strike .32s var(--ease) .9s backwards}
+@keyframes s7-strike{from{background-size:0 3px;opacity:1}}
+#s7 .us{color:#fff}
+#s7 .us b{font-weight:700}
+</style>
+
+<script>
+GS.slide('s7', {
+  figure: () => {
+    const y = 700, out = []
+    for (let x = 110; x <= 1790; x += 21) {
+      const near = Math.exp(-Math.pow((x - 960) / 170, 2))
+      out.push({ x, y, s: 24 + near * 22, wt: 700, c: GS.rgb(near > .35 ? '#E4FF3A' : '#E6F4F4'), a: .55 + near * .45, k: out.length })
+    }
+    out.push(...GS.poly([[1782, 676], [1806, 700], [1782, 724]], { pitch: 12, s: 24, c: '#E6F4F4' }))
+    for (const x of [360, 1610]) out.push(...GS.poly([[x, 672], [x, 728]], { pitch: 14, s: 22, c: '#E6F4F4', a: .8 }))
+    return out
+  },
+  order: 'type',
+})
+</script>

@@ -1,3 +1,9 @@
 {
-  "title": "Hi-Lite"
+  "title": "Hi-Lite",
+  "lintAllow": [
+    "24/7",
+    "Sources",
+    "as cited in the problem statement",
+    "honestly I'm so done lol"
+  ]
 }

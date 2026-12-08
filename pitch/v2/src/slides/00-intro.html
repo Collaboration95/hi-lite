@@ -1,83 +1,73 @@
-<!-- 0 · Intro: an empty field. The first → / Space / Enter / click plays the brand reveal on this slide; the next press
-     goes to slide 1. ← from slide 1 keeps the logo up; 0 or #0 shows the empty field again, ready to replay.
-     Reveal (ported from the tftf launch-clip engine): the white tile springs in with a slight turn, the mark draws
-     itself, then the wordmark slides out from behind the tile. ~1.4 s. Reduced motion and print: the final lockup.
-     Brand: --field (slide field), --brand (tile), set on #s0. Ink is automatic: the wordmark uses --ink-auto (readable
-     on --field) and the mark uses --on-brand (readable on the tile), both set by the engine. <path pathLength="1" d="M4 12V4h5"/><path pathLength="1" d="M4 12v8h5"/><path pathLength="1" d="M20 12V4h-5"/><path pathLength="1" d="M20 12v8h-5"/><path pathLength="1" d="M9 15l6-6"/> = stroke paths
-     with pathLength="1" in a 24 × 24 box (use-pack --mark). Long names shrink to fit 1500 px. -->
-<section class="slide" id="s0" aria-label="Product">
-  <div class="row" role="img" aria-label="Product">
-    <div class="brand">
-      <div class="bt"><svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="M4 12V4h5"/><path pathLength="1" d="M4 12v8h5"/><path pathLength="1" d="M20 12V4h-5"/><path pathLength="1" d="M20 12v8h-5"/><path pathLength="1" d="M9 15l6-6"/></svg></div>
-      <span class="nameclip"><span>Product</span></span>
+<!-- 0 · Intro: 1:14 am in Sengkang, the estate asleep. First press: windows light one by one up kai's block, the last one
+     is kai's (phone-blue); a lock-screen notification "honestly I'm so done lol" lifts out of that window into the
+     sky, then folds into the wordmark "hi-lite" with Nib. ~2.3 s. Print / reduced motion / back from 1: the lockup. -->
+<section class="slide" id="s0" aria-label="hi-lite">
+  <div class="rv-note">
+    <div class="nt">
+      <span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3C6.9 3 3 6.5 3 10.8c0 2.4 1.2 4.5 3.2 5.9L5.6 21l4.1-2.4c.7.1 1.5.2 2.3.2 5.1 0 9-3.5 9-7.9S17.1 3 12 3z"/></svg></span>
+      <span class="who">kai</span><span class="when">1:14</span>
+      <span class="msg">honestly I'm so done lol</span>
     </div>
   </div>
+  <div class="rv-word" role="img" aria-label="hi-lite">
+    <img class="rv-nib" src="../assets/art/nib-happy.svg" alt="">
+    <span class="wm">hi-lite</span>
+  </div>
+  <aside class="notes"><b>Say</b>Hi, we're Hi-Lite. It's 1:14 am in Sengkang. Most of the estate is asleep, but one window is still lit, and someone in it just got a text.<b>Do</b>Press once: the windows light, kai's message rises, the wordmark lands. Press again for slide 1.</aside>
 </section>
 
 <style>
-#s0{--field:var(--f0);--brand:#FFFFFF;--fs:170px;padding:0}
-#s0 .row{position:absolute;left:0;right:0;top:50%;height:calc(var(--fs) * 1.3);margin-top:calc(var(--fs) * -.65);display:flex;justify-content:center;align-items:center;
-  white-space:nowrap;font-size:var(--fs);font-weight:640;letter-spacing:-.035em;line-height:normal;color:var(--ink-auto,#fff)}
-#s0 .brand{display:flex;align-items:center}
-#s0 .bt{flex:none;position:relative;width:1.12em;height:1.12em;border-radius:.24em;background:var(--brand);
-  box-shadow:0 .14em .34em -.12em rgba(13,19,48,.3),0 .02em .05em rgba(13,19,48,.08),inset 0 0 0 .012em rgba(255,255,255,.18);display:grid;place-items:center;font-size:1em;font-weight:800;color:var(--on-brand,#14161E)}
-#s0 .bt svg{width:78%;height:78%;overflow:visible}
-#s0 .bt path{fill:none;stroke:var(--on-brand,#14161E);stroke-width:1.9;stroke-linecap:square;stroke-linejoin:miter;stroke-dasharray:1 1}
-#s0 .nameclip{overflow:hidden;display:inline-block;padding:.08em 0 .14em;margin:-.08em 0 -.14em}
-#s0 .nameclip span{display:inline-block;padding-left:.26em}
-#s0 .bt{opacity:0}
-#s0 .nameclip{width:0}
+#s0{padding:0}
+#s0 .rv-note{position:absolute;left:0;top:0;width:640px;transform-origin:50% 50%;opacity:0;pointer-events:none}
+#s0 .rv-note .nt{width:640px}
+#s0 .rv-word{position:absolute;left:0;right:0;top:250px;display:flex;justify-content:center;align-items:center;gap:30px;opacity:0}
+#s0 .rv-nib{width:210px;height:210px;margin-bottom:-6px;transform-origin:50% 90%}
+#s0 .wm{font:400 220px/1 var(--num);color:var(--lime);letter-spacing:-.01em;text-shadow:0 10px 0 #2B2350,0 30px 60px rgba(4,12,20,.55);padding-bottom:14px}
 </style>
 
 <script>
+V2.stop('s0')
 const el = document.getElementById('s0')
-const brand = el.querySelector('.brand'), tile = el.querySelector('.bt'), clip = el.querySelector('.nameclip'), name = clip.firstElementChild
-const paths = [...el.querySelectorAll('.bt path')]
+const note = el.querySelector('.rv-note'), word = el.querySelector('.rv-word'), nib = el.querySelector('.rv-nib'), wm = el.querySelector('.wm')
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x))
 const P = (t, t0, d) => clamp((t - t0) / d)
-const E = {
-  expoOut: p => p >= 1 ? 1 : 1 - Math.pow(2, -10 * p),
-  expoInOut: p => p <= 0 ? 0 : p >= 1 ? 1 : p < .5 ? Math.pow(2, 20 * p - 10) / 2 : (2 - Math.pow(2, -20 * p + 10)) / 2,
-  cubicInOut: p => p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2,
-}
-const spring = (s, k = 210, c = 21) => {
-  if (s <= 0) return 0
-  const w0 = Math.sqrt(k), z = c / (2 * w0), wd = w0 * Math.sqrt(1 - z * z)
-  return 1 - Math.exp(-z * w0 * s) * (Math.cos(wd * s) + (z * w0 / wd) * Math.sin(wd * s))
-}
-const draw = (p, v) => { p.style.strokeDashoffset = 1 - v; p.style.opacity = v > 0.015 ? 1 : 0 }
-const AT = -0.28, TI = 0, NM = 0.46, PUSH = 2, END = 2.2
-let nameW = 0
+const easeOut = p => 1 - Math.pow(1 - p, 3), easeIO = p => p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2
+const back = p => { const c = 1.5; return 1 + (c + 1) * Math.pow(p - 1, 3) + c * Math.pow(p - 1, 2) }
+const spring = s => s <= 0 ? 0 : 1 - Math.exp(-6 * s) * Math.cos(13 * s)
+/* kai's window in screen space: the .27 plane at camera x = 0 maps plane x → screen x */
+const kw = V2.kaiWin(V2.KAI_WIN.f, V2.KAI_WIN.c), KX = kw.x + kw.w / 2, KY = kw.y + kw.h / 2
+const NX = 960, NY = 360, END = 2.4
 const pose = t => {
-  const s = spring(t - TI)
-  tile.style.opacity = P(t, TI, 0.16)
-  tile.style.transform = `scale(${0.55 + 0.45 * s}) rotate(${(1 - s) * -8}deg)`
-  const last = paths.length - 1
-  paths.forEach((p, i) => draw(p, i < last || paths.length === 1 ? E.cubicInOut(P(t, TI + 0.06, 0.42)) : E.expoOut(P(t, TI + 0.42, 0.32))))
-  const pn = E.expoInOut(P(t, NM, 0.7))
-  clip.style.width = pn >= 1 ? 'auto' : (pn * nameW) + 'px'
-  name.style.transform = pn >= 1 ? 'none' : `translateX(${-(1 - pn) * 0.45 * nameW}px)`
-  name.style.opacity = Math.pow(pn, 0.6)
-  brand.style.transform = `scale(${1 + 0.018 * E.cubicInOut(P(t, AT, PUSH))})`
+  const rw = el.querySelectorAll('.cy-pan .v2-rw'), kai = el.querySelector('.cy-pan .v2-kai')
+  rw.forEach(r => { const i = +r.dataset.i, q = P(t, .06 + i * .062, .12); r.style.opacity = q >= 1 ? '' : (q * (1 + .4 * Math.sin(Math.PI * q))).toFixed(3) })
+  if (kai) { const q = P(t, .92, .14); kai.style.opacity = q >= 1 ? '' : q.toFixed(3) }
+  /* the notification lifts out of kai's window and opens in the sky */
+  const a = P(t, 1.06, .5), ea = back(a), fold = easeIO(P(t, 1.72, .4))
+  const x = KX + (NX - KX) * easeOut(a), y = KY + (NY - KY) * easeOut(a)
+  const s = (.05 + .95 * ea) * (1 - .55 * fold)
+  note.style.transform = `translate(${(x - 320).toFixed(1)}px,${(y - 70).toFixed(1)}px) scale(${s.toFixed(4)})`
+  note.style.opacity = t < 1.06 ? 0 : (Math.min(1, a * 4) * (1 - fold)).toFixed(3)
+  note.style.filter = fold > 0 ? `blur(${(fold * 8).toFixed(1)}px)` : ''
+  /* …and folds into the wordmark; Nib pops in beside it */
+  const w = easeOut(P(t, 1.78, .5))
+  word.style.opacity = w.toFixed(3)
+  wm.style.transform = `scale(${(.86 + .14 * w).toFixed(4)})`
+  const n = spring(t - 1.95)
+  nib.style.transform = t < 1.95 ? 'scale(0)' : `scale(${n.toFixed(4)}) rotate(${((1 - n) * -14).toFixed(2)}deg)`
 }
 let raf = 0, played = false
-const fitName = () => { const max = 1500, w = brand.scrollWidth; if (w > max) el.style.setProperty('--fs', (170 * max / w).toFixed(1) + 'px') }
 const show = mode => {
   cancelAnimationFrame(raf)
   played = mode !== 'empty'
   if (mode !== 'play') return pose(mode === 'done' ? END : -1)
-  nameW = name.offsetWidth
   const t0 = performance.now()
   const tick = () => { const t = (performance.now() - t0) / 1000; pose(t); if (t < END) raf = requestAnimationFrame(tick) }
   pose(0); raf = requestAnimationFrame(tick)
 }
-pose(-1)
-clip.style.width = 'auto'; fitName(); clip.style.width = ''
-document.fonts?.ready.then(() => { clip.style.width = 'auto'; el.style.removeProperty('--fs'); fitName(); clip.style.width = ''; if (played) pose(END) })
 Deck.on('s0', {
   steps: 1,
   set: (n, ctx) => show(n ? (ctx.animate ? 'play' : 'done') : 'empty'),
-  enter: (_, ctx) => { if (ctx.from === 1) show('done') },
+  enter: (_, ctx) => { if (ctx.from === 1) show('done'); else if (!played) show('empty') },
   next: () => { if (!played) { Deck.step('s0', 1); return true } },
   final: () => show('done'),
 })

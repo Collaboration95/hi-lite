@@ -9,7 +9,7 @@ It's 1:14 am. Your friend Kai texts, "honestly I'm so done lol". You care, so yo
 Hi-Lite is a reply coach for the friend someone texts. It never writes the reply.
 
 (slide 2, done by 0:55)
-The problem statement says awareness isn't the gap. In the Beyond the Label FY2025 evaluation, 94.1% of participants were aware of support and resources, yet positive attitudes and willingness to seek help both fell. Stigma sits among friends: in a survey of 940 Singapore students aged 14 to 18, 35.1% expected most friends to see them as weak. And MOH reported this year that 70% of young people with symptoms did not seek professional support. So the moment that matters is the reply a friend writes.
+The problem statement says awareness isn't the gap. In the Beyond the Label FY2025 evaluation, 94.1% of participants were aware of support and resources, yet positive attitudes and willingness to seek help both fell. Stigma sits among friends: in a survey of 940 Singapore students aged 14 to 18, 35.1% expected most friends would see them as weak if they had a mental illness. And MOH reported this year that 70% of young people with symptoms did not seek professional support. So the moment that matters is the reply a friend writes.
 
 (slide 3, done by 1:15)
 Hi-Lite highlights one phrase in your own draft and holds up one move. There is no rewrite button. Everyday coaching runs on rules on the phone, so your friend's text never enters the app.
@@ -27,7 +27,7 @@ If you're worried a friend may be unsafe, that's the first and biggest button, b
 Singapore already has good help before and after this moment. Beyond the Label, peer support leaders and Kognito train people beforehand. Mindline, SOS and counsellors help afterwards. Hi-Lite sits during the reply. And unlike a chat assistant, it never writes the message for you.
 
 (slide 8, done by 3:30)
-Why the moment? In Hart's teen Mental Health First Aid trial, students' intended responses improved, but measured helping didn't change at twelve months. In the HAILEY trial with 300 peer supporters, feedback on their own drafts was linked to 19.6% more empathy in replies. Our single cue for young people is untested, and that's what the pilot checks.
+Why the moment? In Hart's teen Mental Health First Aid trial, students' intended responses improved, but measured peer helping didn't significantly improve at twelve months. In the HAILEY trial with 300 peer supporters, feedback on their own drafts was linked to 19.6% more empathy in replies. Our single cue for young people is untested, and that's what the pilot checks.
 
 (slide 9, done by 3:55)
 Each outcome in the brief becomes something we can count. Respectful action: did you send a reply offering a choice? Inclusion: after a disclosure, did you offer an equal choice? Help-seeking: did you complete the bridge and bring in an adult? We compare against a static tip card, with blind ratings and a seven-day check-in.

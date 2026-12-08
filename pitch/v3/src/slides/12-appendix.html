@@ -1,0 +1,142 @@
+<!-- Appendix (Q&A backup): index cards pinned to the cork board. Keys 1–9, 0 open a card; Esc or → closes; #12.3 deep-links.
+     Each card: one small table or diagram, at most three short lines, the source. Never in the spoken path. -->
+<section class="slide cork appendix" id="s12">
+  <h2 class="hl"><span class="tape" style="--r:-1deg">Appendix</span></h2>
+  <div class="tiles">
+    <button class="tile-q" data-card="1" style="--r:-1.5deg"><span class="k">1</span><div><b>Sources</b><span>every number, cited</span></div></button>
+    <button class="tile-q" data-card="2" style="--r:1deg"><span class="k">2</span><div><b>Data flow</b><span>on-device vs practice</span></div></button>
+    <button class="tile-q" data-card="3" style="--r:-.6deg"><span class="k">3</span><div><b>Safety gate</b><span>and bridge copy</span></div></button>
+    <button class="tile-q" data-card="4" style="--r:1.4deg"><span class="k">4</span><div><b>Cost</b><span>how S$380–620 adds up</span></div></button>
+    <button class="tile-q" data-card="5" style="--r:.8deg"><span class="k">5</span><div><b>Comparison</b><span>Singapore options</span></div></button>
+    <button class="tile-q" data-card="6" style="--r:-1.2deg"><span class="k">6</span><div><b>Pilot measures</b><span>what we count</span></div></button>
+    <button class="tile-q" data-card="7" style="--r:1deg"><span class="k">7</span><div><b>Isn't this just ChatGPT?</b></div></button>
+    <button class="tile-q" data-card="8" style="--r:-.8deg"><span class="k">8</span><div><b>Minors' consent</b><span>and PDPA</span></div></button>
+    <button class="tile-q" data-card="9" style="--r:1.2deg"><span class="k">9</span><div><b>Singlish misreads</b></div></button>
+    <button class="tile-q" data-card="10" style="--r:-1deg"><span class="k">0</span><div><b>Links</b><span>app · repo</span></div></button>
+  </div>
+
+  <div class="acard" data-card="1"><h3>Every number, cited</h3>
+    <table class="tb">
+      <tr><td>94.1% aware</td><td>Beyond the Label FY2025, as cited in the problem statement</td></tr>
+      <tr><td>35.1% expect "weak"</td><td>Pang et al. 2017, BMJ Open, doi 10.1136/bmjopen-2017-016432</td></tr>
+      <tr><td>70% no professional support</td><td>MOH 2026, National Youth Mental Health Study 2024</td></tr>
+      <tr><td>Early, stigma-free support</td><td>National Mental Health and Well-Being Strategy 2023, pp. 5, 22</td></tr>
+      <tr><td>Stigma and self-reliance</td><td>Chua &amp; Lee 2024, NUS, doi 10.1080/29949769.2024.2442577</td></tr>
+      <tr><td>19.6% more empathy</td><td>Sharma et al. 2023, Nat Mach Intell, doi 10.1038/s42256-022-00593-2</td></tr>
+      <tr><td>Teen MHFA at 12 months</td><td>Hart et al. 2022, BMC Public Health, doi 10.1186/s12889-022-13554-6</td></tr>
+      <tr><td>Asking about suicide</td><td>Dazzi et al. 2014, review of 13 studies</td></tr>
+      <tr><td>2,200+ IHL peer supporters</td><td>MOH speech, 7 Feb 2024 (trained in 2023)</td></tr>
+    </table></div>
+
+  <div class="acard" data-card="2"><h3>Their text stays out</h3>
+    <svg class="dg" viewBox="0 0 1600 300">
+      <g class="bx"><rect x="20" y="40" width="300" height="90" rx="16"/><text x="170" y="96">your draft</text>
+      <rect x="440" y="40" width="420" height="90" rx="16"/><text x="650" y="96">safety gate + paste blocker</text>
+      <rect x="980" y="40" width="300" height="90" rx="16"/><text x="1130" y="96">on-device rules</text>
+      <rect x="1360" y="40" width="220" height="90" rx="16" class="lime"/><text x="1470" y="96">one cue</text>
+      <rect x="20" y="190" width="420" height="90" rx="16"/><text x="230" y="246">fictional practice draft</text>
+      <rect x="560" y="190" width="300" height="90" rx="16"/><text x="710" y="246">server proxy</text>
+      <rect x="980" y="190" width="600" height="90" rx="16" class="lime"/><text x="1280" y="246">{span, zone, moveId} only</text></g>
+      <g class="ln"><path class="draw" d="M320 85H440M860 85H980M1280 85H1360"/><path class="draw" style="--t:.3" d="M440 235H560M860 235H980"/></g>
+    </svg>
+    <p>Everyday drafts never leave the phone.</p><p>The cloud only sees fictional practice and never returns reply text.</p><p class="srcl">repo README · src/safety.ts</p></div>
+
+  <div class="acard" data-card="3"><h3>The gate runs first; the bridge comes first</h3>
+    <table class="tb">
+      <tr><td>Clear danger</td><td>opens the bridge directly, before any model call</td></tr>
+      <tr><td>Ambiguous ("sian until want to die")</td><td>calm check-in with help already visible</td></tr>
+      <tr><td>Bridge</td><td>Danger now? Call 995 first · SOS 1767 · SOS CareText WhatsApp 9151 1767 · mindline 1771 · WhatsApp +65 6669 1771</td></tr>
+      <tr><td>Asking directly</td><td>no rise in suicidal thoughts across 13 studies (Dazzi 2014)</td></tr>
+    </table>
+    <p>"I care too much to keep this secret, so let's tell someone together."</p><p>Cached for offline reading after first load.</p><p class="srcl">SOS helper guidance · MOH · copy for practitioner review</p></div>
+
+  <div class="acard" data-card="4"><h3>About S$380–620 a year per 1,000 active students</h3>
+    <table class="tb">
+      <tr><td>Hosting</td><td>S$30–50 a month</td></tr>
+      <tr><td>Model traffic</td><td>about S$18 a year for 120,000 fictional practice checks</td></tr>
+      <tr><td>Real pilot drafts</td><td>on-device rules, no cloud cost</td></tr>
+    </table>
+    <p>A planning estimate, pending quotes and usage checks.</p><p>Practitioner review, printing and partner time are budgeted separately.</p><p class="srcl">project pack §8</p></div>
+
+  <div class="acard" data-card="5"><h3>Where Hi-Lite sits</h3>
+    <table class="tb">
+      <tr><td>Beyond the Label half steps</td><td>campaign · before</td></tr>
+      <tr><td>MOE Peer Support Leaders, HPB IHL peer supporters</td><td>training · before</td></tr>
+      <tr><td>Kognito Friend2Friend</td><td>role-play simulation · before</td></tr>
+      <tr><td>Empact Chat Circles</td><td>scheduled listeners</td></tr>
+      <tr><td>mindline 1771, SOS</td><td>professional help · after</td></tr>
+      <tr><td>HAILEY</td><td>suggests rewrites to adult TalkLife supporters</td></tr>
+      <tr><td>General chat assistants</td><td>write the whole reply</td></tr>
+      <tr class="me"><td>Hi-Lite</td><td>one cue while you write your own reply · during</td></tr>
+    </table></div>
+
+  <div class="acard" data-card="6"><h3>Proposed pilot measures</h3>
+    <table class="tb">
+      <tr><td>Respectful action</td><td>7-day self-report: did an opportunity come up? did you send a reply offering a choice?</td></tr>
+      <tr><td>Inclusive spaces</td><td>equal-choice offer after a disclosure</td></tr>
+      <tr><td>Help-seeking</td><td>bridge completed in a facilitated fictional drill + adult handoff</td></tr>
+      <tr><td>Quality</td><td>blind-rated fictional vignettes vs a static tip card</td></tr>
+      <tr><td>Wellbeing and attitudes</td><td>WHO-5 · attitude and help-seeking willingness items on BtL themes</td></tr>
+    </table>
+    <p>"Reply copied" is an opt-in, content-free local timestamp.</p></div>
+
+  <div class="acard" data-card="7"><h3>Isn't this just ChatGPT?</h3>
+    <table class="tb two">
+      <tr><th>Chat assistant</th><th>Hi-Lite</th></tr>
+      <tr><td>writes the whole reply</td><td>highlights one phrase; you write it</td></tr>
+      <tr><td>open-ended text back</td><td>one fixed move from a human-authored library</td></tr>
+      <tr><td>your friend's words go to the cloud</td><td>everyday drafts stay on the phone</td></tr>
+    </table>
+    <p>Practice proxy returns only {span, zone, moveId}, never reply text.</p></div>
+
+  <div class="acard" data-card="8"><h3>Minors' consent and PDPA</h3>
+    <table class="tb">
+      <tr><td>First</td><td>IHL peer supporters aged 18+</td></tr>
+      <tr><td>Later</td><td>a JC Peer Support Leader cohort, after school consent arrangements</td></tr>
+      <tr><td>Before enrolment</td><td>minors' process (guardian involvement, access, deletion) agreed with the host's DPO</td></tr>
+      <tr><td>Choices</td><td>separate consent for cloud use and research; withdraw any time</td></tr>
+    </table>
+    <p>No account, no friend account, no chat import.</p></div>
+
+  <div class="acard" data-card="9"><h3>What if it misreads Singlish?</h3>
+    <svg class="dg" viewBox="0 0 1600 140">
+      <g class="bx"><rect x="20" y="25" width="420" height="90" rx="16"/><text x="230" y="81">phrase library on-device</text>
+      <rect x="590" y="25" width="420" height="90" rx="16"/><text x="800" y="81">one cue, dismissable</text>
+      <rect x="1160" y="25" width="420" height="90" rx="16" class="lime"/><text x="1370" y="81">wk 4 reviews misreads</text></g>
+      <g class="ln"><path class="draw" d="M440 70H590M1010 70H1160"/></g>
+    </svg>
+    <p>Test ambiguous Singlish and examples of pity with youths and practitioners before a live pilot.</p><p>A small on-device model is a later option after language testing.</p><p class="srcl">project pack §9, Q8</p></div>
+
+  <div class="acard" data-card="10"><h3>Links</h3>
+    <table class="tb">
+      <tr><td>Live app</td><td>https://hi-lite.54-251-104-130.sslip.io/</td></tr>
+      <tr><td>Repo</td><td>https://github.com/Collaboration95/hi-lite</td></tr>
+      <tr><td>Paper card</td><td>printable Marker &amp; Beam game, no phone needed</td></tr>
+    </table></div>
+  <div class="rl" data-tilt="0"></div>
+</section>
+
+<style>
+#s12{--field:var(--f12);padding:56px 100px}
+#s12 .tiles{grid-template-columns:repeat(5,1fr);gap:26px;margin-top:40px}
+#s12 .tile-q{min-height:220px;border-radius:6px;transform:rotate(var(--r));color:var(--navy);
+  background:linear-gradient(var(--accent),var(--accent)) 0 54px/100% 2px no-repeat,linear-gradient(180deg,#FFFDF6,var(--card));box-shadow:var(--sh-obj)}
+#s12 .tile-q .k{background:var(--lime);box-shadow:0 0 0 2px var(--navy) inset;font-family:var(--f);color:var(--navy)}
+#s12 .tile-q b{font:600 38px/1.05 var(--f);letter-spacing:-.01em}
+#s12 .tile-q span:not(.k){font:500 24px/1.2 var(--f);color:var(--navy);opacity:.75}
+#s12 .acard{background:linear-gradient(180deg,#FFFDF6,var(--card));border-radius:8px;color:var(--navy);padding:46px 60px}
+#s12 .acard h3{font:400 56px/1.05 var(--hand);letter-spacing:0;margin-bottom:26px}
+#s12 .acard p{font:500 30px/1.3 var(--f);margin-top:14px}
+#s12 .acard p.srcl{font-size:22px;opacity:.65;margin-top:18px}
+#s12 .tb{border-collapse:collapse;width:100%;font:500 26px/1.25 var(--f)}
+#s12 .tb td,#s12 .tb th{padding:9px 14px;border-bottom:2px solid rgba(43,35,80,.12);vertical-align:top;text-align:left}
+#s12 .tb td:first-child{font-weight:700;width:34%}
+#s12 .tb.two td:first-child{font-weight:500;opacity:.7;width:50%}
+#s12 .tb th{font:700 28px/1.2 var(--f)}
+#s12 .tb tr.me td{background:rgba(228,255,58,.55)}
+#s12 .dg{width:100%;height:auto;margin:10px 0 16px}
+#s12 .dg .bx rect{fill:#fff;stroke:var(--navy);stroke-width:4}
+#s12 .dg .bx rect.lime{fill:var(--lime)}
+#s12 .dg text{font:600 30px var(--f);fill:var(--navy);text-anchor:middle}
+#s12 .dg .ln path{fill:none;stroke:var(--navy);stroke-width:5;stroke-linecap:round}
+</style>

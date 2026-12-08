@@ -1,0 +1,64 @@
+<!-- 1 · The two-sided problem at street level: what the friend sent → what we typed → what happened. Arrival: the
+     incoming cards land, our drafts slide in, then the consequence: typing dots stop (kai goes quiet), the groupmate
+     greys out (sidelined). The marker loops "wrong thing". -->
+<section class="slide" id="s1">
+  <h2 data-enter>We care. Then we type the <span class="mk">wrong thing.</span></h2>
+  <div class="rows">
+    <div class="row">
+      <div class="nt pop" style="--t:.1;--o:0 50%">
+        <span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3C6.9 3 3 6.5 3 10.8c0 2.4 1.2 4.5 3.2 5.9L5.6 21l4.1-2.4c.7.1 1.5.2 2.3.2 5.1 0 9-3.5 9-7.9S17.1 3 12 3z"/></svg></span>
+        <span class="who">kai</span><span class="when">1:14</span><span class="msg">honestly I'm so done lol</span>
+      </div>
+      <svg class="arrow draw-in" style="--t:.3" viewBox="0 0 64 24"><path d="M4 12h52M46 3l10 9-10 9"/></svg>
+      <div class="bb out slide-in" style="--t:.35">don't stress bro, sleep early can already</div>
+      <svg class="arrow draw-in" style="--t:.6" viewBox="0 0 64 24"><path d="M4 12h52M46 3l10 9-10 9"/></svg>
+      <div class="end e1"><span class="dots"><i></i><i></i><i></i></span><b>friend goes quiet</b></div>
+    </div>
+    <div class="row">
+      <div class="nt pop" style="--t:.25;--o:0 50%">
+        <span class="ic grp"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8.5" cy="8.5" r="3.4"/><circle cx="16" cy="9.5" r="2.8"/><path d="M2.5 19c.6-3.6 3-5.6 6-5.6s5.4 2 6 5.6zM14.6 19c-.2-1.7-.8-3.1-1.7-4.2.9-.6 2-.9 3.1-.9 2.5 0 4.4 1.7 4.9 5.1z"/></svg></span>
+        <span class="who">groupmate</span><span class="when">Part B</span><span class="msg">I've been seeing a psychiatrist</span>
+      </div>
+      <svg class="arrow draw-in" style="--t:.45" viewBox="0 0 64 24"><path d="M4 12h52M46 3l10 9-10 9"/></svg>
+      <div class="bb out slide-in" style="--t:.5">poor thing, we'll take your slides</div>
+      <svg class="arrow draw-in" style="--t:.75" viewBox="0 0 64 24"><path d="M4 12h52M46 3l10 9-10 9"/></svg>
+      <div class="end e2"><span class="seat"><i></i><i></i><i class="off"></i></span><b>teammate sidelined</b></div>
+    </div>
+  </div>
+  <p class="answer" data-enter style="--t:1"><b>Hi-Lite</b> coaches your reply to a friend. It never writes it.</p>
+  <span class="dram">Dramatised demo</span>
+  <aside class="notes"><b>Say</b>kai texts: "honestly I'm so done lol". We care, so we reply fast: "don't stress bro, sleep early can already". They go quiet. A groupmate says they're seeing a psychiatrist, and we say "poor thing, we'll take your slides". Kind intent, and they're sidelined. Hi-Lite coaches your reply to a friend. It never writes it.<b>Do</b>Point at the two rows, left to right.</aside>
+</section>
+
+<style>
+#s1 h2{font-size:86px;white-space:nowrap}
+#s1 .rows{position:absolute;left:100px;right:80px;top:330px;display:flex;flex-direction:column;gap:60px}
+#s1 .row{display:flex;align-items:center;gap:16px;color:var(--ink-auto,#fff)}
+#s1 .row .nt{width:500px;flex:none}
+#s1 .row .bb{flex:none;max-width:520px}
+#s1 .ic.grp{background:linear-gradient(180deg,#8FA3FF,#5E6FE0)}
+#s1 .end{display:flex;flex-direction:column;align-items:flex-start;gap:12px;width:360px;flex:none}
+#s1 .end b{font:600 34px/1.1 var(--f);color:var(--ink-auto,#fff)}
+#s1 .dots{display:inline-flex;gap:9px;padding:16px 22px;border-radius:26px;background:rgba(255,255,255,.16);box-shadow:0 0 0 1.5px rgba(255,255,255,.22) inset}
+#s1 .dots i{width:14px;height:14px;border-radius:50%;background:#fff;opacity:.25}
+#s1 .seat{display:inline-flex;gap:10px}
+#s1 .seat i{width:42px;height:42px;border-radius:50%;background:#fff;box-shadow:0 8px 18px -8px rgba(0,0,0,.5)}
+#s1 .seat i.off{background:transparent;box-shadow:0 0 0 3px rgba(255,255,255,.4) inset;transform:translate(26px,10px)}
+#s1 .answer{position:absolute;left:100px;bottom:96px;font:500 40px/1.2 var(--f);color:var(--ink-auto,#fff)}
+#s1 .answer b{font-weight:700;color:var(--lime)}
+#s1 .dram{right:100px;bottom:104px}
+#s1.play .slide-in{animation:s1-in .42s cubic-bezier(.2,.8,.2,1) calc(var(--t)*1s) backwards}
+#s1.play .draw-in{animation:s1-dr .3s ease-out calc(var(--t)*1s) backwards}
+@keyframes s1-in{from{opacity:0;transform:translateX(60px)}}
+@keyframes s1-dr{from{opacity:0;clip-path:inset(0 100% 0 0)}}
+/* the consequence lands last: the typing dots pulse twice then die, the third seat slides off */
+#s1.play .e1,#s1.play .e2{animation:enter .35s var(--ease) .8s backwards}
+#s1.play .dots i{animation:s1-dot .5s ease-in-out .9s 2 backwards}
+#s1.play .dots i:nth-child(2){animation-delay:1s}
+#s1.play .dots i:nth-child(3){animation-delay:1.1s}
+@keyframes s1-dot{0%,100%{opacity:.25}50%{opacity:1}}
+#s1.play .seat i.off{animation:s1-off .5s cubic-bezier(.5,0,.2,1) 1s backwards}
+@keyframes s1-off{from{transform:none;background:#fff;box-shadow:none}}
+</style>
+
+<script>V2.stop('s1')</script>

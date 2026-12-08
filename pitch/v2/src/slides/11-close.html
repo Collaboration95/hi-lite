@@ -1,0 +1,25 @@
+<!-- 11 · Close at 6:45 am: the sun is up over Sengkang, the corridor lights are off, kai's window still warm. The bookend
+     line, Nib happy beside the wordmark, a big QR to the live app. Arrival: the QR card rises, Nib nods. -->
+<section class="slide" id="s11">
+  <h2 data-enter>Your words. <span class="mk">Their choice.</span></h2>
+  <div class="brand" data-enter style="--t:.2"><img class="nib" src="../assets/art/nib-happy.svg" alt=""><span class="wm">hi-lite</span></div>
+  <div class="qrcard pane rise" style="--t:.15">
+    <img src="../assets/qr.svg" alt="QR code to the live Hi-Lite app">
+    <p>Try it</p>
+  </div>
+  <aside class="notes"><b>Say</b>Hi-Lite doesn't write the reply. It helps you answer a friend in your own words, and leaves the choice with them. Your words. Their choice. Scan to try it now.<b>Do</b>Hold on this slide for questions; the appendix is behind it.</aside>
+</section>
+
+<style>
+#s11 h2{position:absolute;left:100px;top:150px;font-size:132px;line-height:1.05;max-width:1000px}
+#s11 .brand{position:absolute;left:100px;top:560px;display:flex;align-items:center;gap:24px}
+#s11 .nib{width:170px;height:170px;margin-bottom:-6px}
+#s11 .wm{font:400 140px/1 var(--num);color:var(--lime);text-shadow:0 8px 0 #2B2350,0 26px 50px rgba(60,20,40,.35)}
+#s11 .qrcard{position:absolute;right:130px;top:150px;width:560px;padding:50px 50px 34px;display:flex;flex-direction:column;align-items:center;background:linear-gradient(180deg,#fff,#FFF3EC)}
+#s11 .qrcard img{width:460px;height:460px;display:block}
+#s11 .qrcard p{font:700 44px/1 var(--f);color:var(--navy);margin-top:26px}
+#s11.play .nib{animation:s11-nod .6s ease-in-out .6s 1 backwards}
+@keyframes s11-nod{30%{transform:rotate(-8deg) translateY(4px)}70%{transform:rotate(5deg)}}
+</style>
+
+<script>V2.stop('s11')</script>

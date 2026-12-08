@@ -1,0 +1,44 @@
+<!-- 8 · Evidence. The letters pile into 19.6%; the training card beside it stays faded; the arrow lands on the reply. -->
+<section class="slide" id="s8">
+  <h2>Feedback while writing made replies more empathic.</h2>
+
+  <div class="hero">
+    <div class="big" aria-label="19.6%">19.6%</div>
+    <p class="cap">more empathy in replies</p>
+    <p class="sub">300 TalkLife peer supporters · feedback + suggested rewrites · Sharma 2023</p>
+  </div>
+
+  <div class="tf faded">
+    <b>Teen MHFA</b>
+    <div class="rw"><span>intended responses</span><em class="up">up</em></div>
+    <div class="rw"><span>measured helping, 12 months</span><em>not significantly better</em></div>
+    <span class="cite">Hart 2022</span>
+  </div>
+  <svg class="arr dn" viewBox="0 0 24 60"><path d="M12 2v54M3 46l9 10 9-10"/></svg>
+  <span class="chip lit so" data-enter style="--t:1.1">so the cue sits at the reply</span>
+
+  <aside class="notes">
+    <b>Say</b> Why at the reply? In a 300-person TalkLife trial, feedback on peer supporters' own drafts was linked to 19.6% more empathy. That system also suggested rewrites; our single cue is untested, and the pilot tests it.
+    <b>Say</b> Training alone shifts intentions: Teen Mental Health First Aid improved intended responses, but measured helping wasn't significantly better at 12 months. So the cue sits at the reply.
+  </aside>
+</section>
+
+<style>
+#s8{--field:var(--f8);--gs-ink:#EFFFFB;--gs-dust:#B5F0E6;--glow:rgba(160,255,235,.45)}
+#s8 .hero{position:absolute;left:100px;top:262px;width:1060px}
+#s8 .big{font:700 340px/360px var(--f);letter-spacing:-.02em;color:transparent;white-space:nowrap}
+#s8 .cap{margin-top:14px;font:600 44px/1.1 var(--f);color:#fff}
+#s8 .sub{margin-top:14px;font:500 24px/1.2 var(--f);color:rgba(255,255,255,.72);white-space:nowrap}
+#s8 .faded{position:absolute;left:1250px;top:300px;width:570px;padding:30px 34px;opacity:.6}
+#s8 .faded b{display:block;font:700 40px/1 var(--f);margin-bottom:18px}
+#s8 .rw{display:flex;justify-content:space-between;align-items:baseline;gap:18px;padding:12px 0;border-top:1.5px solid rgba(255,255,255,.22);font:500 26px/1.2 var(--f)}
+#s8 .rw em{font-style:normal;font-weight:600;text-align:right}
+#s8 .rw em.up{color:#C9FFEF}
+#s8 .cite{display:block;margin-top:10px;font:500 22px/1 var(--f);color:rgba(255,255,255,.75)}
+#s8 .arr.dn{position:absolute;left:1520px;top:660px;width:24px;height:60px}
+#s8 .so{position:absolute;left:1250px;top:752px;font-size:32px;padding:18px 26px}
+</style>
+
+<script>
+GS.slide('s8', { figure: s => GS.shape(s.el, s.el.querySelector('.big'), {}), order: 'pile', dur: .7 })
+</script>

@@ -1,0 +1,36 @@
+<!-- 11 · Close. The whole field is highlighter lime now (the slide itself has been highlighted). The letters retype
+     themselves into the bookend line in navy, with the caret blinking after it. -->
+<section class="slide" id="s11">
+  <h2 class="sr">Your words. Their choice.</h2>
+  <div class="line" aria-hidden="true"><span data-gs>your words.</span><br><span data-gs>their choice.</span><span class="caret"></span></div>
+
+  <div class="brand"><img src="../assets/art/nib-happy.png" alt="Nib, happy"><span class="wm">hi-lite</span></div>
+  <p class="try"><b>Try it</b><span>hi-lite.54-251-104-130.sslip.io</span></p>
+
+  <div class="qr"><img src="../assets/qr.svg" alt="QR code to the live Hi-Lite app"></div>
+
+  <aside class="notes">
+    <b>Say</b> Hi-Lite helps you help a friend in your own words, and leaves them the choice. It's live: scan and try it. Your words. Their choice.
+  </aside>
+</section>
+
+<style>
+#s11{--field:var(--f11);--gs-ink:#2B2350;--gs-dust:#2B2350;--gs-dust-a:.1;--gs-on-hi:#2B2350;color:var(--navy)}
+#s11 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#s11 .line{position:absolute;left:100px;top:150px;font:700 124px/1.16 var(--m);letter-spacing:-.02em}
+#s11 .caret{background:var(--navy);width:.09em}
+#s11 .brand{position:absolute;left:96px;top:640px;display:flex;align-items:center;gap:20px}
+#s11 .brand img{width:200px;height:200px}
+#s11 .wm{font:400 140px/1 var(--wm);color:var(--navy);letter-spacing:.01em}
+#s11 .try{position:absolute;left:100px;top:880px;display:flex;align-items:baseline;gap:22px}
+#s11 .try b{font:700 44px/1 var(--f)}
+#s11 .try span{font:500 30px/1 var(--m);color:#3b3266}
+#s11 .qr{position:absolute;right:120px;top:270px;padding:34px;border-radius:34px;background:#fff;box-shadow:0 0 0 4px var(--navy),0 12px 0 var(--navy),0 40px 70px -30px rgba(43,35,80,.55)}
+#s11 .qr img{display:block;width:500px;height:500px}
+#s11.play .brand img{animation:s11-nod .5s var(--spring) .9s backwards}
+@keyframes s11-nod{from{transform:translateY(24px) rotate(-6deg);opacity:0}}
+</style>
+
+<script>
+GS.slide('s11', { figure: s => GS.text(s.el), order: 'type' })
+</script>

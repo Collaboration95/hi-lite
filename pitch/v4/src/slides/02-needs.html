@@ -1,0 +1,50 @@
+<!-- 2 · Needs. The letters pile into 94.1% from the bottom up, like sand; then two arrows fall. -->
+<section class="slide" id="s2">
+  <h2>Awareness is high. Support still lags behind.</h2>
+
+  <div class="hero">
+    <div class="big" aria-label="94.1%">94.1%</div>
+    <p class="cap">of Beyond the Label participants were aware of support and resources</p>
+    <p class="src">Beyond the Label FY2025, as cited in the problem statement</p>
+  </div>
+
+  <div class="falls">
+    <div class="fall" style="--t:.95"><span class="chip">positive attitudes</span><svg viewBox="0 0 40 96"><path class="draw" style="--t:.95;--d:.35s" d="M20 4v84M6 72l14 16 14-16"/></svg></div>
+    <div class="fall" style="--t:1.1"><span class="chip">willingness to seek help</span><svg viewBox="0 0 40 96"><path class="draw" style="--t:1.1;--d:.35s" d="M20 4v84M6 72l14 16 14-16"/></svg></div>
+  </div>
+
+  <div class="tf second" data-enter style="--t:.5">
+    <b class="n">35.1%</b>
+    <p>of 940 Singapore students aged 14–18 expected most friends to see them as weak if they had a mental illness</p>
+    <span class="cite">Pang 2017</span>
+  </div>
+
+  <aside class="notes">
+    <b>Say</b> Singapore is already aware. In Beyond the Label's FY2025 programme, 94.1% of participants knew where support was, yet positive attitudes and willingness to seek help both went down.
+    <b>Say</b> And a third of students aged 14 to 18 expected friends to see them as weak. MOH says 70% of young people with symptoms didn't seek professional help. The gap is what happens between friends.
+    <b>Do</b> BtL figure as cited in the problem statement; not "of Singapore youth".
+  </aside>
+</section>
+
+<style>
+#s2{--field:var(--f2);--gs-ink:#F2F6FF;--gs-dust:#B9CCFF;--glow:rgba(150,180,255,.5)}
+#s2 .hero{position:absolute;left:100px;top:262px;width:1120px}
+#s2 .big{font:700 340px/360px var(--f);letter-spacing:-.02em;color:transparent;white-space:nowrap}
+#s2 .cap{margin-top:14px;font:500 36px/1.2 var(--f);color:#fff;white-space:nowrap}
+#s2 .src{margin-top:12px;font:500 22px/1.2 var(--f);color:rgba(255,255,255,.62)}
+#s2 .falls{position:absolute;left:1290px;top:300px;display:grid;gap:30px}
+#s2 .fall{display:flex;align-items:center;gap:22px}
+#s2 .fall .chip{font-size:30px;padding:16px 24px}
+#s2 .fall svg{width:40px;height:96px;overflow:visible}
+#s2 .fall path{fill:none;stroke:#FFB3A8;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+#s2.play .fall{animation:s2-drop .5s cubic-bezier(.5,0,.75,0) calc(var(--t)*1s) backwards}
+@keyframes s2-drop{from{transform:translateY(-26px);opacity:.4}}
+#s2 .second{position:absolute;left:100px;right:100px;top:822px;display:flex;align-items:center;gap:34px;padding:26px 36px}
+#s2 .second .n{flex:none;font:700 84px/1 var(--f);color:var(--lime);letter-spacing:-.02em}
+#s2 .second p{font:500 30px/1.25 var(--f);color:#fff;max-width:1180px}
+#s2 .second .cite{position:absolute;right:36px;bottom:22px;font:500 22px/1 var(--f);color:rgba(255,255,255,.6)}
+</style>
+
+<script>
+GS.slide('s2', { figure: s => GS.shape(s.el, s.el.querySelector('.big'), {}), order: 'pile', dur: .7 })
+</script>

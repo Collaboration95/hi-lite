@@ -1,0 +1,56 @@
+<!-- 7 · Existing options as a timeline of the reply moment, read in headline order: before (top left), after (right),
+     during (the middle, where the reply is typed). A marker line runs left → right through the three zones. -->
+<section class="slide kraft" id="s7">
+  <h1 class="hl">
+    <span class="tape t1" style="--r:-1.2deg">Workshops come before.</span>
+    <span class="tape t2" style="--r:1deg">Hotlines come after.</span>
+    <span class="tape t3" style="--r:-.6deg">Hi-Lite is during.</span>
+  </h1>
+
+  <svg class="time" viewBox="0 0 1720 40" aria-hidden="true"><path class="draw" style="--t:.1;--d:.6s" d="M6 22 C 400 14 800 28 1200 18 S 1600 24 1700 20 M1676 6 L1704 20 L1676 34"/></svg>
+
+  <div class="col before">
+    <div class="kcard" data-enter style="--t:.15;transform:rotate(-1.5deg)">Beyond the Label</div>
+    <div class="kcard" data-enter style="--t:.22;transform:rotate(1deg)">Peer Support Leaders</div>
+    <div class="kcard" data-enter style="--t:.29;transform:rotate(-.5deg)">Kognito</div>
+  </div>
+  <div class="col during">
+    <div class="sticky now pop" style="--t:.5;transform:rotate(-2deg)"><span class="wm">hi-lite</span><img src="../assets/art/nib-sweep.svg" alt=""></div>
+  </div>
+  <div class="col after">
+    <div class="kcard" data-enter style="--t:.3;transform:rotate(1.2deg)">mindline</div>
+    <div class="kcard" data-enter style="--t:.37;transform:rotate(-1deg)">SOS</div>
+    <div class="kcard" data-enter style="--t:.44;transform:rotate(.6deg)">counsellors</div>
+  </div>
+
+  <div class="contrast" data-enter style="--t:.8">
+    <span class="old"><span class="redstrike" style="--t:1">chat assistants write the reply</span></span>
+    <svg class="arr" viewBox="0 0 110 40"><path d="M4 20 C 34 24 64 14 98 20 M80 8 L100 20 L80 32"/></svg>
+    <span class="new">Hi-Lite gives one cue, you write it</span>
+  </div>
+  <div class="rl" data-tilt="-3"></div>
+  <aside class="notes"><b>Say</b> Singapore already has good help. Workshops like Beyond the Label, Peer Support Leaders and Kognito come before the moment. Hotlines and counsellors come after. Hi-Lite is during: the minute you're typing the reply. And unlike chat assistants that write the reply for you, Hi-Lite gives one cue and you write it.<b>Note</b> Full comparison incl. Empact Chat Circles and HAILEY in appendix 5.</aside>
+</section>
+
+<style>
+#s7{--field:var(--f7);padding:50px 100px}
+#s7 .hl{display:block}
+#s7 .t1{position:absolute;left:100px;top:40px}
+#s7 .t2{position:absolute;right:100px;top:170px}
+#s7 .t3{position:absolute;left:640px;top:300px}
+#s7 .time{position:absolute;left:100px;top:446px;width:1720px;height:40px;overflow:visible}
+#s7 .time path{fill:none;stroke:var(--ink-auto);stroke-width:6;stroke-linecap:round;stroke-linejoin:round;opacity:.75}
+#s7 .col{position:absolute;top:510px;display:flex;flex-direction:column;gap:18px}
+#s7 .before{left:100px;width:470px}
+#s7 .after{right:100px;width:470px;align-items:flex-end}
+#s7 .kcard{font:600 36px/1.1 var(--f);padding:18px 28px;opacity:.88}
+#s7 .after .kcard{min-width:300px}
+#s7 .during{left:650px;width:620px;top:500px}
+#s7 .now{display:flex;align-items:center;justify-content:center;gap:10px;height:270px;padding:20px 30px;white-space:nowrap}
+#s7 .now .wm{font:400 96px/1 var(--wm);color:var(--navy)}
+#s7 .now img{width:170px;height:170px}
+#s7 .contrast{position:absolute;left:100px;top:812px;display:flex;align-items:center;gap:20px;font:600 32px/1.1 var(--f)}
+#s7 .old{padding:10px 24px 12px;background:linear-gradient(180deg,#D9B987,#CBA772);color:var(--on-kraft);opacity:.8;transform:rotate(1deg);box-shadow:0 2px 3px rgba(0,0,0,.2)}
+#s7 .contrast .arr{width:90px;height:40px}
+#s7 .new{padding:10px 26px 12px;color:var(--on-tape);background:var(--tape);transform:rotate(-1deg);box-shadow:0 2px 3px rgba(0,0,0,.25)}
+</style>

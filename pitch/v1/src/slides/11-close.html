@@ -1,0 +1,33 @@
+<!-- 11 · Close. The travelling stroke reaches the left edge and floods the whole page: one giant lime swipe turns the
+     teal-green field into highlighter daylight. Nib, happy, beside a big QR to the live app. -->
+<section class="slide" id="s11">
+  <i class="flood" data-hl data-hl-in="-20,560" aria-hidden="true"></i>
+  <div class="lhs">
+    <h2>Your words.<br>Their choice.</h2>
+    <div class="sig"><img class="nibh" src="../assets/art/nib-happy.svg" alt=""><span class="wm">hi-lite</span></div>
+  </div>
+  <div class="rhs pop" style="--t:0">
+    <div class="qr stk"><img src="../assets/qr.svg" alt="QR code to the live Hi-Lite app"></div>
+    <p class="try">Try it</p>
+    <p class="url">hi-lite.54-251-104-130.sslip.io</p>
+  </div>
+  <aside class="notes"><b>Do</b>Done by 4:45. Leave the QR up for Q&amp;A.<b>Say</b>Our student shared the work and left their teammate a place in the presentation. Your words. Their choice. Scan to try Hi-Lite.</aside>
+</section>
+
+<style>
+#s11{--sh:var(--ink);--field:var(--f11);background:linear-gradient(180deg,#3fa96f,#58bb6a);color:var(--ink)}
+#s11 .flood{position:absolute;inset:0;z-index:-1;background:var(--f11)}
+#s11.play .flood{animation:s11-flood .26s cubic-bezier(.6,0,.25,1) 0s backwards}
+@keyframes s11-flood{from{clip-path:polygon(0 38%,0 38%,0 62%,0 62%)}50%{clip-path:polygon(0 20%,70% 26%,64% 80%,0 74%)}to{clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}}
+#s11 .lhs{position:absolute;left:140px;top:230px;width:1100px}
+#s11 h2{text-align:left;font-size:146px;line-height:1.02;color:var(--ink)}
+#s11 .sig{display:flex;align-items:center;gap:24px;margin-top:64px}
+#s11 .nibh{width:190px;height:190px;animation:amb-nod 7s ease-in-out infinite;transform-origin:50% 90%}
+@keyframes amb-nod{0%,86%,100%{transform:none}90%{transform:rotate(-6deg) translateY(-4px)}94%{transform:rotate(4deg)}}
+#s11 .wm{font-family:var(--d);font-size:96px;line-height:1}
+#s11 .rhs{position:absolute;right:170px;top:150px;display:flex;flex-direction:column;align-items:center;gap:22px}
+#s11 .qr{padding:34px;background:#fff}
+#s11 .qr img{display:block;width:470px;height:470px}
+#s11 .try{font-family:var(--d);font-size:64px;line-height:1}
+#s11 .url{font:600 32px/1 var(--f);margin-top:-6px;letter-spacing:.01em}
+</style>

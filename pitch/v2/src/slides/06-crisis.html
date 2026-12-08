@@ -1,0 +1,33 @@
+<!-- 6 · Crisis bridge. The estate goes still and grey: no train, no moth, no plane, the cat asleep. Two real screens (⚠
+     first on the situation screen → the bridge, Nib capped grey), and the three numbers big and calm. Arrival: a plain fade. -->
+<section class="slide" id="s6">
+  <h2 data-enter>Worried they're unsafe? The first tap reaches a person.</h2>
+  <div class="phones" data-enter style="--t:.1">
+    <div class="phone" style="--w:300px"><img src="../assets/screens/02-situation.png" alt="Situation screen; the first and largest option is I'm worried they may be unsafe"></div>
+    <svg class="arrow" viewBox="0 0 64 24"><path d="M4 12h52M46 3l10 9-10 9"/></svg>
+    <div class="phone" style="--w:300px"><img src="../assets/screens/13-bridge-unsafe.png" alt="The crisis bridge: Danger now? Call 995 first, then SOS and mindline"></div>
+  </div>
+  <div class="calm pane" data-enter style="--t:.25">
+    <div class="who"><img src="../assets/art/nib-capped.svg" alt=""><p>You're not their counsellor. Bring in an adult <i>with</i> them.</p></div>
+    <div class="line l1"><span class="num">995</span><em>danger now</em></div>
+    <div class="line"><span class="num">SOS 1767</span><em>24h call</em></div>
+    <div class="line"><span class="num">mindline 1771</span><em>24/7 call</em></div>
+  </div>
+  <aside class="notes"><b>Say</b>Safety comes first. The first, largest option on the situation screen is "I'm worried they may be unsafe", and "talk to a person now" is on every screen. One tap opens the bridge: danger now, call 995. Then SOS 1767 and mindline 1771. You're not their counsellor. Bring in an adult with them. It works offline after first load.<b>Do</b>Slow down. No jokes on this slide.</aside>
+</section>
+
+<style>
+#s6 h2{font-size:84px}
+#s6 .phones{position:absolute;left:100px;top:368px;display:flex;align-items:center;gap:14px;color:var(--ink-auto,#fff)}
+#s6 .calm{position:absolute;left:880px;top:380px;width:940px;padding:34px 48px 26px;background:linear-gradient(180deg,rgba(242,244,246,.93),rgba(226,231,234,.9))}
+#s6 .who{display:flex;align-items:center;gap:22px;padding-bottom:22px;border-bottom:2px solid var(--line)}
+#s6 .who img{width:96px;height:96px;flex:none;filter:saturate(.85)}
+#s6 .who p{font:600 32px/1.2 var(--f);color:var(--ink)}
+#s6 .line{display:flex;align-items:baseline;justify-content:space-between;padding:18px 0 14px;border-bottom:2px solid var(--line)}
+#s6 .line:last-child{border-bottom:0}
+#s6 .line .num{font-size:76px;color:var(--navy)}
+#s6 .line.l1 .num{font-size:96px}
+#s6 .line em{font:500 32px/1 var(--f);font-style:normal;color:var(--ink-2)}
+</style>
+
+<script>V2.stop('s6')</script>

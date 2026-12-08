@@ -1,9 +1,86 @@
-/* This deck's look. Loaded after base.css. Set the colour journey (one field per slide, each continuing from the
-   last), the accent, the fonts and any grain. Everything here comes from the product's own world: its brand colours,
-   art, characters, mascot, wordmark. Never the app's neutral UI background. See references/look.md. */
+/* Hi-Lite v4 · Draft swarm. The drafts' own letters are the material. One continuous hue rotation across the deck:
+   hot coral (the problem) → deep blue (needs) → electric violet (idea, demo) → slate, still (safety) → teal (evidence)
+   → green (pilot) → highlighter lime (close). Each field's top continues the previous field's bottom. */
+@font-face{font-family:Fredoka;src:url("assets/fonts/fredoka-latin-500-normal.woff2") format("woff2");font-weight:500;font-display:block}
+@font-face{font-family:Fredoka;src:url("assets/fonts/fredoka-latin-600-normal.woff2") format("woff2");font-weight:600;font-display:block}
+@font-face{font-family:Fredoka;src:url("assets/fonts/fredoka-latin-700-normal.woff2") format("woff2");font-weight:700;font-display:block}
+@font-face{font-family:"Titan One";src:url("assets/fonts/titan-one-latin-400-normal.woff2") format("woff2");font-weight:400;font-display:block}
+@font-face{font-family:"JetBrains Mono";src:url("assets/fonts/jetbrains-mono-latin-500-normal.woff2") format("woff2");font-weight:500;font-display:block}
+@font-face{font-family:"JetBrains Mono";src:url("assets/fonts/jetbrains-mono-latin-700-normal.woff2") format("woff2");font-weight:700;font-display:block}
+
 :root{
-  /* --f0 … --f9: the journey. Example: a dusk that deepens one step per slide. */
-  /* --accent: the one warm accent (the problem, the marker). */
-  /* --f: the display/body font stack; add @font-face with a local woff2 in src/assets/fonts/. */
-  /* --grain: url("assets/grain.svg"); */
+  --f:Fredoka,system-ui,sans-serif;
+  --m:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  --wm:"Titan One",Fredoka,sans-serif;
+  --lime:#E4FF3A; --navy:#2B2350;
+  --accent:#E4FF3A; --marker:#E4FF3A;
+  --deck-brand:#E4FF3A;
+  --page:#120F1E;
+
+  /* the journey (top → bottom). coral → berry → deep blue → violet → slate → teal → green → lime */
+  --f0:radial-gradient(1200px 700px at 50% 55%,#F06A4C 0%,transparent 70%),linear-gradient(180deg,#E9503F,#C93A55);
+  --f1:linear-gradient(180deg,#E54E42 0%,#C93A55 55%,#A9305F 100%);
+  --f2:linear-gradient(180deg,#A9305F 0%,#5B2E8F 38%,#1F3BA8 100%);
+  --f3:linear-gradient(180deg,#1F3BA8 0%,#3433C4 55%,#4F2DD8 100%);
+  --f4:linear-gradient(180deg,#4F2DD8 0%,#5E2BDC 60%,#6A2ACF 100%);
+  --f5:linear-gradient(180deg,#6A2ACF 0%,#5D30B3 60%,#57408F 100%);
+  --f6:linear-gradient(180deg,#56517A 0%,#4D5068 60%,#454B5E 100%);
+  --f7:linear-gradient(180deg,#454B5E 0%,#3B5866 55%,#226F78 100%);
+  --f8:linear-gradient(180deg,#226F78 0%,#167A7C 55%,#0E8676 100%);
+  --f9:linear-gradient(180deg,#0E8676 0%,#118A66 60%,#1A8E55 100%);
+  --f10:linear-gradient(180deg,#1A8E55 0%,#2F9A43 60%,#55AA32 100%);
+  --f11:linear-gradient(180deg,#9CD430 0%,#C8F034 50%,#E4FF3A 100%);
+  --f12:linear-gradient(180deg,#123C35,#0E2E2A);
 }
+
+/* ---------- the deck's grammar ---------- */
+.slide{color:#fff}
+.slide>canvas.gs{position:absolute;inset:0;width:1920px;height:1080px;z-index:0;pointer-events:none}
+:where(.slide>*:not(canvas):not(aside)){position:relative;z-index:1}
+.slide h1,.slide h2{font-family:var(--f);font-weight:700;font-size:96px;letter-spacing:-.02em;line-height:1.02;max-width:1720px;text-wrap:balance}
+.slide p{font-family:var(--f)}
+
+/* draft text: the letters the swarm owns. Laid out by CSS, painted by the canvas. */
+[data-gs]{color:transparent;font-family:var(--m);font-weight:500}
+[data-gs] .sq{color:transparent}
+
+/* luminous text field: the composer, lit from inside */
+.tf{position:relative;border-radius:26px;padding:24px 30px;
+  background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.05));
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.30),inset 0 1px 0 rgba(255,255,255,.45),0 0 60px -14px var(--glow,rgba(255,255,255,.45)),0 30px 60px -30px rgba(10,6,30,.6)}
+.tf.dim{opacity:.55}
+.tf .who{display:block;font:600 24px/1 var(--f);color:rgba(255,255,255,.72);margin-bottom:12px}
+
+/* incoming bubble: their words, quieter than yours */
+.bub{position:relative;border-radius:26px 26px 26px 8px;padding:20px 26px;background:rgba(10,8,30,.28);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.18);font:500 30px/1.25 var(--f);color:rgba(255,255,255,.94)}
+.bub .who{display:block;font:600 22px/1 var(--f);color:rgba(255,255,255,.62);margin-bottom:10px}
+
+/* caret: blinks on the one clock */
+.caret{display:inline-block;width:.12em;height:1.05em;margin-left:.08em;vertical-align:-.16em;border-radius:2px;background:var(--lime);animation:amb-blink 1.06s steps(1,end) infinite}
+@keyframes amb-blink{50%{opacity:0}}
+
+/* typing dots */
+.dots{display:inline-flex;gap:9px;padding:16px 20px;border-radius:999px;background:rgba(10,8,30,.28);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.18)}
+.dots i{width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,.85)}
+
+/* chips */
+.chip{display:inline-flex;align-items:center;gap:10px;white-space:nowrap;font:500 26px/1 var(--m);letter-spacing:-.01em;padding:14px 20px;border-radius:999px;color:#fff;
+  background:rgba(255,255,255,.12);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.28),inset 0 1px 0 rgba(255,255,255,.35)}
+.chip.lit{background:var(--lime);color:var(--navy);box-shadow:inset 0 -3px 0 rgba(43,35,80,.18),0 0 40px -8px rgba(228,255,58,.7)}
+
+/* the world's marker: a felt-tip highlighter pass under the felt words (deck-wide: 2 uses) */
+.hl{position:relative;white-space:nowrap;isolation:isolate}
+.hl::before{content:"";position:absolute;z-index:-1;left:-.12em;right:-.12em;top:.52em;bottom:.02em;border-radius:.22em .3em .26em .2em;background:var(--lime);opacity:.95;transform-origin:0 50%}
+.hl.ink{color:var(--navy)}
+.slide.play .hl::before{animation:hl-squeak .34s cubic-bezier(.6,.05,.3,1) calc(var(--t,.3)*1s) backwards}
+@keyframes hl-squeak{from{transform:scaleX(0)}}
+
+/* the "Dramatised demo" qualifier: small, quiet, never a label */
+.drama{position:absolute;right:100px;bottom:52px;font:500 22px/1 var(--f);color:rgba(255,255,255,.66)}
+
+/* arrows between keyword rows */
+.arr{flex:none;width:54px;height:24px;color:rgba(255,255,255,.7)}
+.arr path{fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+
+/* phones restyled to the night: a faint coloured rim from the field */
+.phone{box-shadow:0 0 0 2px #2A2A31 inset,0 0 0 1px rgba(255,255,255,.12),0 40px 80px -30px rgba(8,4,28,.7),0 0 80px -30px var(--glow,rgba(255,255,255,.3))}

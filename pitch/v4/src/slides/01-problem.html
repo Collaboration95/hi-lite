@@ -1,0 +1,59 @@
+<!-- 1 · Problem. Two rows, one per moment. The swarm retypes itself into the two drafts (your words, left to right as if
+     typed); the friend's typing dots pulse and go quiet; "Part B" gets struck off the teammate. -->
+<section class="slide" id="s1">
+  <h2>We care. Then we type the <span class="hl ink" style="--t:1.05">wrong thing.</span></h2>
+
+  <div class="rows">
+    <div class="r">
+      <div class="bub"><span class="who">kai</span>honestly I'm so done lol</div>
+      <svg class="arr" viewBox="0 0 54 24"><path d="M2 12h48M40 3l10 9-10 9"/></svg>
+      <div class="tf"><span class="who">your draft</span><span data-gs>don't stress bro, sleep early can already</span><span class="caret"></span></div>
+      <svg class="arr" viewBox="0 0 54 24"><path d="M2 12h48M40 3l10 9-10 9"/></svg>
+      <div class="out"><span class="dots"><i></i><i></i><i></i></span><b>friend goes quiet</b></div>
+    </div>
+    <div class="r">
+      <div class="bub"><span class="who">groupmate</span>I've been seeing a psychiatrist</div>
+      <svg class="arr" viewBox="0 0 54 24"><path d="M2 12h48M40 3l10 9-10 9"/></svg>
+      <div class="tf"><span class="who">your draft</span><span data-gs>poor thing, we'll take your slides</span></div>
+      <svg class="arr" viewBox="0 0 54 24"><path d="M2 12h48M40 3l10 9-10 9"/></svg>
+      <div class="out"><span class="chip strike-chip">Part B</span><b>teammate sidelined</b></div>
+    </div>
+  </div>
+
+  <p class="line"><b>Hi-Lite</b> coaches your reply to a friend. It never writes it.</p>
+  <span class="drama">Dramatised demo</span>
+
+  <aside class="notes">
+    <b>Say</b> Two moments every one of us has had. Kai texts at one in the morning: "honestly I'm so done lol." We care, so we reply fast: "don't stress bro, sleep early can already." Kai goes quiet.
+    <b>Say</b> A groupmate says they've been seeing a psychiatrist. We mean well: "poor thing, we'll take your slides." Now they're sidelined.
+    <b>Say</b> Hi-Lite coaches your reply to a friend. It never writes it.
+    <b>Do</b> Scenes are fictional; the label says so.
+  </aside>
+</section>
+
+<style>
+#s1{--field:var(--f1);--gs-ink:#FFF6F1;--gs-dust:#FFD9CC;--glow:rgba(255,190,170,.55)}
+#s1 h2{margin-top:-6px}
+#s1 .hl::before{top:.24em;bottom:.02em}
+#s1 .rows{position:absolute;left:100px;right:100px;top:300px;display:grid;gap:44px}
+#s1 .r{display:flex;align-items:center;gap:24px}
+#s1 .bub{width:430px;flex:none}
+#s1 .tf{width:700px;flex:none;font:500 34px/1.32 var(--m)}
+#s1 .out{display:flex;flex-direction:column;align-items:flex-start;gap:14px;font:600 34px/1.1 var(--f)}
+#s1 .out b{font-weight:600;color:rgba(255,255,255,.9)}
+#s1 .dots{opacity:.38}
+#s1 .strike-chip{opacity:.6;background-image:linear-gradient(#fff,#fff);background-repeat:no-repeat;background-position:12px 52%;background-size:calc(100% - 24px) 3px}
+#s1 .line{position:absolute;left:100px;bottom:120px;font:500 46px/1.15 var(--f);color:#fff}
+#s1 .line b{font-weight:700}
+#s1.play .dots{animation:s1-quiet .3s ease 1.25s backwards}
+#s1.play .dots i{animation:s1-dot .42s ease-in-out calc(var(--k)*.12s) 3 backwards}
+#s1 .dots i:nth-child(1){--k:0}#s1 .dots i:nth-child(2){--k:1}#s1 .dots i:nth-child(3){--k:2}
+@keyframes s1-quiet{from{opacity:1}}
+@keyframes s1-dot{50%{transform:translateY(-7px)}}
+#s1.play .strike-chip{animation:s1-strike .32s var(--ease) 1.05s backwards}
+@keyframes s1-strike{from{background-size:0 3px;opacity:1}}
+</style>
+
+<script>
+GS.slide('s1', { figure: s => GS.text(s.el), order: 'type' })
+</script>

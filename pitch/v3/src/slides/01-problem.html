@@ -1,0 +1,59 @@
+<!-- 1 · The problem, two-sided: a brush-off and a takeover, laid out on the mat as two rows of cut-outs.
+     Arrival: row 1 deals left → right and the ruler dips toward "avoid"; row 2 deals and the ruler swings over to "pity".
+     Ambient: kai's typing dots start, then stop (the friend going quiet), on the deck clock. -->
+<section class="slide mat" id="s1">
+  <h1 class="hl">
+    <span class="tape" style="--r:-1.6deg">We care.</span>
+    <span class="tape" style="--r:.5deg;--x:34px">Then we type the <span class="swipe">wrong thing.</span></span>
+  </h1>
+
+  <div class="row r1">
+    <div class="slip pop" style="--t:0;--o:0 100%"><span class="who">kai</span>honestly I'm so done lol<span class="dots"><i></i><i></i><i></i></span></div>
+    <svg class="arr" viewBox="0 0 110 40"><path class="draw" style="--t:.12" d="M4 22 C 30 16 60 26 98 18 M80 6 L100 18 L82 32"/></svg>
+    <div class="icard draft" style="transform:rotate(-1.2deg);--red:38px;--lh:44px"><div class="slap" style="--t:.2">don't stress bro, sleep early can already</div></div>
+    <svg class="arr" viewBox="0 0 110 40"><path class="draw" style="--t:.32" d="M4 20 C 34 24 64 14 98 20 M80 8 L100 20 L80 32"/></svg>
+    <div class="sticky pink out pop" style="--t:.42;transform:rotate(2deg)">friend goes quiet</div>
+  </div>
+
+  <div class="row r2">
+    <div class="slip pop" style="--t:.36;--o:0 100%"><span class="who">groupmate</span>I've been seeing a psychiatrist</div>
+    <svg class="arr" viewBox="0 0 110 40"><path class="draw" style="--t:.48" d="M4 18 C 34 26 62 14 98 20 M80 8 L100 20 L82 33"/></svg>
+    <div class="icard draft" style="transform:rotate(.8deg);--red:38px;--lh:44px"><div class="slap" style="--t:.56">poor thing, we'll take your slides</div></div>
+    <svg class="arr" viewBox="0 0 110 40"><path class="draw" style="--t:.68" d="M4 22 C 30 14 64 26 98 19 M80 6 L100 19 L81 31"/></svg>
+    <div class="sticky pink out pop" style="--t:.78;transform:rotate(-2.5deg)">teammate sidelined</div>
+  </div>
+
+  <p class="line" data-enter style="--t:.9">Hi-Lite coaches your reply to a friend. It never writes it.</p>
+  <div class="dd">Dramatised demo</div>
+  <div class="rl" data-tilt="5" data-path="-5@0,5@.5"></div>
+  <aside class="notes"><b>Say</b> We care about our friends. Then we type the wrong thing. Kai texts "honestly I'm so done lol" and we send "don't stress bro". A groupmate shares something heavy and we take their slides away. One pushes them off, one takes over. Hi-Lite coaches your reply to a friend. It never writes it.<b>Note</b> Both chats are fictional, dramatised scenes.</aside>
+</section>
+
+<style>
+#s1{--field:var(--f1);padding:66px 100px}
+#s1 .row{position:absolute;left:100px;right:100px;display:flex;align-items:center;gap:22px}
+#s1 .r1{top:366px}
+#s1 .r2{top:588px}
+#s1 .slip{width:430px;flex:none}
+#s1 .r1 .slip{transform:rotate(-1.5deg)}
+#s1 .r2 .slip{transform:rotate(1deg)}
+#s1 .arr{width:96px;height:40px;flex:none}
+#s1 .draft{position:relative;width:560px;flex:none;font:500 34px/44px var(--f);padding:44px 30px 18px}
+#s1 .out{flex:none;width:340px;font:400 40px/1.1 var(--hand);text-align:center;padding:26px 20px}
+#s1 .line{position:absolute;left:100px;top:806px;font:600 36px/1.2 var(--f);color:var(--ink-auto)}
+#s1 .dots{display:inline-flex;gap:6px;margin-left:12px;vertical-align:middle;opacity:0}
+#s1 .dots i{width:10px;height:10px;border-radius:50%;background:var(--navy);opacity:.45}
+#s1.play .slap{animation:s1-slap .26s cubic-bezier(.5,0,.8,.6) calc(var(--t)*1s) backwards}
+@keyframes s1-slap{from{opacity:0;transform:translateY(-18px) scale(1.08)}}
+</style>
+
+<script>
+const el = document.getElementById('s1'), dots = el.querySelector('.dots'), ds = [...dots.children]
+// kai starts typing for ~2.6 s every 13 s, then stops: the friend going quiet
+Deck.clock(el, (t, _, still) => {
+  if (still) { dots.style.opacity = 0; return }
+  const c = (t + 4) % 13, on = c > 6 && c < 8.6
+  dots.style.opacity = on ? 1 : 0
+  if (on) ds.forEach((d, i) => d.style.transform = `translateY(${-Math.max(0, Math.sin((c * 6) - i * .9)) * 5}px)`)
+}, { printT: 0 })
+</script>

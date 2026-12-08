@@ -1,0 +1,36 @@
+<!-- 4 · Demo beat 1. Three phones rise in order; the swarm lines up into the two arrows between them. -->
+<section class="slide" id="s4">
+  <h2>“Don't stress bro” became “still awake?”</h2>
+
+  <div class="ph p1 rise" style="--t:.1;--r:-2deg"><div class="phone"><img src="../assets/screens/04-coach-heavy.png" alt="Coach: highlight under don't stress bro, one move: name the weight"></div></div>
+  <div class="ph p2 rise" style="--t:.35"><div class="phone"><img src="../assets/screens/06-rewrite-heavy-nod.png" alt="Rewrite in your words: eh sounds damn heavy lah. still awake?"></div></div>
+  <div class="ph p3 rise" style="--t:.6;--r:2deg"><div class="phone"><img src="../assets/screens/07-sent-heavy.png" alt="Sent; kai replies: actually yeah, can call for 10 mins? (Dramatised)"></div></div>
+
+  <span class="drama">Dramatised demo</span>
+
+  <aside class="notes">
+    <b>Say</b> Here's the real app. Nib sighs, the highlighter squeaks under "don't stress bro", and one move appears: name the weight.
+    <b>Say</b> No rewrite button. I type my own: "eh sounds damn heavy lah. still awake? want to vent or just sit on call?" Nib nods.
+    <b>Say</b> Kai replies: "actually yeah, can call for 10 mins?" That reply is scripted for the demo; the label says so.
+  </aside>
+</section>
+
+<style>
+#s4{--field:var(--f4);--gs-ink:#E9E2FF;--gs-dust:#D7CCFF;--glow:rgba(200,180,255,.45)}
+#s4 .ph{position:absolute;top:268px}
+#s4 .phone{--w:340px}
+#s4 .p1{left:232px}
+#s4 .p2{left:790px}
+#s4 .p3{left:1348px}
+#s4 .phone>img{background:#fff7ec}
+</style>
+
+<script>
+GS.slide('s4', {
+  figure: s => {
+    const y = 642, arrow = (x0, x1) => [...GS.poly([[x0, y], [x1, y]], { pitch: 12, s: 28, c: '#F3EEFF' }), ...GS.poly([[x1 - 30, y - 30], [x1, y], [x1 - 30, y + 30]], { pitch: 11, s: 28, c: '#F3EEFF' })]
+    return [...arrow(604, 760), ...arrow(1162, 1318)]
+  },
+  order: 'type',
+})
+</script>

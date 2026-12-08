@@ -1,0 +1,141 @@
+<!-- Appendix (Q&A backup): morning over the estate. Keys 1–9, 0 open cards; Esc closes. Each card: one small diagram
+     or table, at most three short lines, where it comes from. Never in the spoken path. -->
+<section class="slide appendix" id="s12">
+  <h2>Appendix</h2>
+  <div class="tiles">
+    <button class="tile-q" data-card="1"><span class="k">1</span><div><b>Sources</b></div></button>
+    <button class="tile-q" data-card="2"><span class="k">2</span><div><b>Data flow</b><span>on-device vs practice</span></div></button>
+    <button class="tile-q" data-card="3"><span class="k">3</span><div><b>Safety gate</b><span>and the bridge</span></div></button>
+    <button class="tile-q" data-card="4"><span class="k">4</span><div><b>Cost</b><span>per 1,000 students</span></div></button>
+    <button class="tile-q" data-card="5"><span class="k">5</span><div><b>Full comparison</b></div></button>
+    <button class="tile-q" data-card="6"><span class="k">6</span><div><b>Pilot measures</b></div></button>
+    <button class="tile-q" data-card="7"><span class="k">7</span><div><b>Isn't this just ChatGPT?</b></div></button>
+    <button class="tile-q" data-card="8"><span class="k">8</span><div><b>Minors' consent, PDPA</b></div></button>
+    <button class="tile-q" data-card="9"><span class="k">9</span><div><b>Singlish misreads</b></div></button>
+    <button class="tile-q" data-card="10"><span class="k">0</span><div><b>Links</b></div></button>
+  </div>
+
+  <div class="acard" data-card="1"><h3>Every number, and where it comes from</h3>
+    <table>
+      <tr><td>94.1% aware (BtL participants)</td><td>Beyond the Label FY2025, as cited in the problem statement</td></tr>
+      <tr><td>35.1% expect to be seen as weak</td><td>Pang et al. 2017, BMJ Open, n = 940, ages 14–18</td></tr>
+      <tr><td>70% didn't seek professional support</td><td>MOH 2026, National Youth Mental Health Study 2024</td></tr>
+      <tr><td>early, stigma-free support; peer support</td><td>National Mental Health and Well-Being Strategy 2023, pp. 5, 22</td></tr>
+      <tr><td>stigma, self-reliance and help-seeking</td><td>Chua &amp; Lee 2024, NUS FASS</td></tr>
+      <tr><td>+19.6% empathy, 300 peer supporters</td><td>Sharma et al. 2023, Nature Machine Intelligence</td></tr>
+      <tr><td>Teen MHFA: helping unchanged at 12 months</td><td>Hart et al. 2022, BMC Public Health</td></tr>
+      <tr><td>asking about suicide: no rise in suicidal thoughts</td><td>Dazzi et al. 2014, review of 13 studies</td></tr>
+      <tr><td>2,200+ IHL peer supporters trained in 2023</td><td>MOH speech, 2024</td></tr>
+    </table></div>
+
+  <div class="acard" data-card="2"><h3>Your draft never leaves the phone</h3>
+    <svg class="dg" viewBox="0 0 1600 330" aria-hidden="true">
+      <rect x="10" y="20" width="1000" height="290" rx="28" class="zoneA"/><text x="40" y="66" class="zl">on the phone</text>
+      <rect x="1080" y="20" width="510" height="290" rx="28" class="zoneB"/><text x="1110" y="66" class="zl">server proxy (fictional practice only)</text>
+      <g class="bx"><rect x="40" y="110" width="200" height="90" rx="18"/><text x="140" y="164">your draft</text>
+      <rect x="290" y="110" width="280" height="90" rx="18"/><text x="430" y="164">safety gate</text>
+      <rect x="620" y="110" width="350" height="90" rx="18"/><text x="795" y="164">on-device rules</text>
+      <rect x="620" y="225" width="350" height="70" rx="18"/><text x="795" y="270">highlight + one move</text>
+      <rect x="1110" y="110" width="450" height="90" rx="18"/><text x="1335" y="164">{span, zone, moveId}</text></g>
+      <path class="ln" d="M240 155h50M570 155h50M795 200v25M970 155h140"/>
+    </svg>
+    <p>Fictional practice returns only <b>{span, zone, moveId}</b>, never reply text. Safety gate and paste blocker run first. The crisis bridge is cached offline after first load.</p></div>
+
+  <div class="acard" data-card="3"><h3>The safety gate runs before any coaching</h3>
+    <svg class="dg" viewBox="0 0 1600 260" aria-hidden="true">
+      <g class="bx"><rect x="20" y="90" width="260" height="90" rx="18"/><text x="150" y="144">draft or ⚠ tap</text>
+      <rect x="380" y="90" width="300" height="90" rx="18"/><text x="530" y="144">deterministic gate</text>
+      <rect x="800" y="20" width="780" height="90" rx="18" class="hot"/><text x="1190" y="74">Danger now? Call 995 first.</text>
+      <rect x="800" y="150" width="780" height="90" rx="18"/><text x="1190" y="204">SOS 1767 · CareText 9151 1767 · mindline 1771</text></g>
+      <path class="ln" d="M280 135h100M680 135h60V65h60M740 135v60h60"/>
+    </svg>
+    <p>"You're not their counsellor. Bring in an adult <i>with</i> them." Don't promise secrecy. Asking directly about suicide did not raise suicidal thoughts across 13 studies (Dazzi et al. 2014).</p></div>
+
+  <div class="acard" data-card="4"><h3>About S$380–620 a year per 1,000 active students</h3>
+    <table>
+      <tr><td>hosting</td><td>S$30–50 / month</td></tr>
+      <tr><td>model traffic, 120,000 fictional practice checks</td><td>~S$18 / year</td></tr>
+      <tr><td>funding</td><td>NYC Young ChangeMakers, PAYM (proposed) → yr 2 IHL wellness office</td></tr>
+    </table>
+    <p>A planning estimate. Everyday coaching runs on the phone and costs nothing per message.</p></div>
+
+  <div class="acard" data-card="5"><h3>Existing options, and where each one sits</h3>
+    <table>
+      <tr><td>Beyond the Label half steps</td><td>campaign · before</td></tr>
+      <tr><td>MOE Peer Support Leaders, HPB IHL peer supporters</td><td>training · before</td></tr>
+      <tr><td>Kognito Friend2Friend</td><td>role-play simulation · before</td></tr>
+      <tr><td>Empact Chat Circles</td><td>scheduled listeners</td></tr>
+      <tr><td>mindline 1771, SOS</td><td>professional help · after</td></tr>
+      <tr><td>HAILEY</td><td>suggests rewrites to adult TalkLife supporters</td></tr>
+      <tr><td>general chat assistants</td><td>write the whole reply</td></tr>
+      <tr class="me"><td>Hi-Lite</td><td>one cue on your own draft · during</td></tr>
+    </table></div>
+
+  <div class="acard" data-card="6"><h3>What the pilot measures</h3>
+    <table>
+      <tr><td>Respectful action</td><td>7-day self-report: did an opportunity come up? did you send a reply offering a choice?</td></tr>
+      <tr><td>Inclusive spaces</td><td>equal-choice offer after a disclosure</td></tr>
+      <tr><td>Help-seeking</td><td>bridge completion in a facilitated fictional drill + adult handoff</td></tr>
+      <tr><td>Quality and wellbeing</td><td>blind-rated fictional vignettes vs tip card · WHO-5 · attitude and help-seeking items on BtL themes</td></tr>
+    </table>
+    <p>"Reply copied" is a content-free local timestamp, opt-in.</p></div>
+
+  <div class="acard" data-card="7"><h3>A chat assistant writes the reply. Hi-Lite never does.</h3>
+    <table>
+      <tr><td>chat assistant</td><td>writes the whole reply</td></tr>
+      <tr><td>HAILEY</td><td>suggests rewrites</td></tr>
+      <tr class="me"><td>Hi-Lite</td><td>one highlighted phrase + one move from a fixed library · no rewrite button</td></tr>
+    </table>
+    <p>Everyday coaching is on-device rules. The single cue is untested; the pilot tests it against a tip card.</p></div>
+
+  <div class="acard" data-card="8"><h3>Adults first, consent before anyone younger</h3>
+    <table>
+      <tr><td>first</td><td>IHL peer supporters aged 18+</td></tr>
+      <tr><td>then</td><td>a JC Peer Support Leader cohort, after school consent</td></tr>
+      <tr><td>week 1</td><td>consent with the host DPO, practitioner + lived-experience review</td></tr>
+    </table>
+    <p>Drafts stay on the phone. Only fictional practice touches a server, and it gets no reply text back.</p></div>
+
+  <div class="acard" data-card="9"><h3>When a Singlish draft is misread</h3>
+    <table>
+      <tr><td>"sleep early can already"</td><td>not highlighted in the demo run</td></tr>
+      <tr><td>"don't stress bro"</td><td>the phrase that skips the weight</td></tr>
+      <tr><td>a wrong highlight</td><td>costs one ignorable cue; nothing is rewritten or sent</td></tr>
+    </table>
+    <p>Week 1 practitioner and lived-experience review covers the copy.</p></div>
+
+  <div class="acard" data-card="10"><h3>Links</h3>
+    <table>
+      <tr><td>live app</td><td>hi-lite.54-251-104-130.sslip.io</td></tr>
+      <tr><td>repo</td><td>github.com/Collaboration95/hi-lite</td></tr>
+      <tr><td>crisis</td><td>995 · SOS 1767 · CareText WhatsApp 9151 1767 · mindline 1771 · WhatsApp +65 6669 1771</td></tr>
+    </table></div>
+</section>
+
+<style>
+#s12 h2{font-size:84px}
+#s12 .tiles{grid-template-columns:repeat(5,1fr);gap:22px;margin-top:56px}
+#s12 .tile-q{min-height:240px;border-radius:26px;background:linear-gradient(180deg,rgba(255,255,255,.92),rgba(255,244,238,.86));box-shadow:var(--sh-float);color:var(--navy);font-family:var(--f)}
+#s12 .tile-q .k{font:400 26px/1 var(--num);width:46px;height:46px;border-radius:14px;background:var(--lime);box-shadow:inset 0 0 0 3px #2B2350;color:var(--navy)}
+#s12 .tile-q b{font:700 40px/1.08 var(--f);letter-spacing:-.01em}
+#s12 .tile-q span:not(.k){font:500 26px/1.15 var(--f);color:var(--ink-2)}
+#s12 .acard{inset:70px 90px;border-radius:34px;background:linear-gradient(180deg,#fff,#FFF6F0);color:var(--ink);font-family:var(--f);padding:52px 64px}
+#s12 .acard h3{font:700 56px/1.05 var(--f);letter-spacing:-.01em;margin-bottom:28px}
+#s12 .acard table{border-collapse:collapse;width:100%;font:500 28px/1.25 var(--f)}
+#s12 .acard td{padding:12px 16px 12px 0;border-bottom:2px solid var(--line);vertical-align:top}
+#s12 .acard td:first-child{font-weight:600;width:44%}
+#s12 .acard td:last-child{color:var(--ink-2)}
+#s12 .acard tr.me td{color:var(--navy);font-weight:700;background:linear-gradient(transparent 55%,rgba(228,255,58,.7) 55%)}
+#s12 .acard p{font:500 30px/1.3 var(--f);color:var(--ink-2);margin-top:26px;max-width:1500px}
+#s12 .dg{width:100%;height:auto}
+#s12 .dg .zoneA{fill:#F2F7E0}
+#s12 .dg .zoneB{fill:#EEF0F6}
+#s12 .dg .zl{font:600 28px var(--f);fill:#5D5680}
+#s12 .dg .bx rect{fill:#fff;stroke:#2B2350;stroke-width:4}
+#s12 .dg .bx rect.hot{fill:#2B2350}
+#s12 .dg .bx text{font:600 30px var(--f);fill:#2B2350;text-anchor:middle}
+#s12 .dg .bx rect.hot+text{fill:#fff}
+#s12 .dg .ln{fill:none;stroke:#2B2350;stroke-width:4;stroke-linecap:round}
+</style>
+
+<script>V2.stop('s12')</script>

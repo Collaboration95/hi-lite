@@ -1,79 +1,134 @@
-<!-- 0 · Intro: an empty field. The first → / Space / Enter / click plays the brand reveal on this slide; the next press
-     goes to slide 1. ← from slide 1 keeps the logo up; 0 or #0 shows the empty field again, ready to replay.
-     Reveal (ported from the tftf launch-clip engine): the white tile springs in with a slight turn, the mark draws
-     itself, then the wordmark slides out from behind the tile. ~1.4 s. Reduced motion and print: the final lockup.
-     Brand: --field (slide field), --brand (tile), set on #s0. Ink is automatic: the wordmark uses --ink-auto (readable
-     on --field) and the mark uses --on-brand (readable on the tile), both set by the engine. <path pathLength="1" d="M4 12V4h5"/><path pathLength="1" d="M4 12v8h5"/><path pathLength="1" d="M20 12V4h-5"/><path pathLength="1" d="M20 12v8h-5"/><path pathLength="1" d="M9 15l6-6"/> = stroke paths
-     with pathLength="1" in a 24 × 24 box (use-pack --mark). Long names shrink to fit 1500 px. -->
-<section class="slide" id="s0" aria-label="Product">
-  <div class="row" role="img" aria-label="Product">
-    <div class="brand">
-      <div class="bt"><svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="M4 12V4h5"/><path pathLength="1" d="M4 12v8h5"/><path pathLength="1" d="M20 12V4h-5"/><path pathLength="1" d="M20 12v8h-5"/><path pathLength="1" d="M9 15l6-6"/></svg></div>
-      <span class="nameclip"><span>Product</span></span>
-    </div>
+<!-- 0 · Intro reveal "Cap off": the project table, a capped highlighter lying on the cutting mat, the ruler resting a little
+     off level on its eraser. First press: the cap pops off with a click and rolls away, an index card slaps onto the mat
+     (its shadow catches up a beat later, the ruler jolts and clacks level), the highlighter swipes one lime stroke across
+     the card and leaves "hi-lite" under it, then Nib pops up from behind the card. ~1.9 s. Print / reduced motion: done. -->
+<section class="slide mat" id="s0" aria-label="hi-lite">
+  <div class="cap-burst" aria-hidden="true"><svg viewBox="0 0 120 120"><path d="M60 8v26M18 30l18 16M102 30L84 46" stroke="currentColor" stroke-width="7" stroke-linecap="round"/></svg></div>
+  <div class="ishadow" aria-hidden="true"></div>
+  <div class="icard plain rv-card" aria-hidden="true">
+    <i class="tp" style="--x:12%;--y:-16px;--r:-12deg;--w:150px"></i>
+    <div class="rv-swipe"></div>
+    <div class="rv-word">hi-lite</div>
   </div>
+  <img class="rv-nib" src="../assets/art/nib-happy.svg" alt="">
+  <div class="pen" aria-hidden="true">
+    <svg viewBox="0 0 400 112" width="400" height="112">
+      <rect x="6" y="10" width="300" height="92" rx="40" fill="#E4FF3A" stroke="#2b2350" stroke-width="6"/>
+      <path d="M40 30 Q120 22 250 26" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".7" fill="none"/>
+      <path d="M30 86 Q150 92 290 86" stroke="#BFD924" stroke-width="10" stroke-linecap="round" fill="none"/>
+      <rect x="290" y="16" width="44" height="80" rx="10" fill="#FFF8EC" stroke="#2b2350" stroke-width="6"/>
+      <path d="M334 30 L392 44 L392 68 L334 82 Z" fill="#D3F02A" stroke="#2b2350" stroke-width="6" stroke-linejoin="round"/>
+    </svg>
+  </div>
+  <div class="cap" aria-hidden="true">
+    <svg viewBox="0 0 150 130" width="150" height="130">
+      <rect x="8" y="18" width="134" height="104" rx="34" fill="#E4FF3A" stroke="#2b2350" stroke-width="6"/>
+      <path d="M118 40 Q128 70 116 104" stroke="#BFD924" stroke-width="10" fill="none" stroke-linecap="round"/>
+      <rect x="20" y="4" width="96" height="24" rx="10" fill="#2b2350"/>
+      <path d="M30 36 Q60 30 92 32" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".7" fill="none"/>
+    </svg>
+  </div>
+  <div class="rl" data-tilt="0" data-own="1" data-clack></div>
+  <aside class="notes"><b>Say</b> Hi, we're Hi-Lite. Picture the table where a group project happens, or where peer supporters meet. That's where this started.</aside>
 </section>
 
 <style>
-#s0{--field:var(--f0);--brand:#FFFFFF;--fs:170px;padding:0}
-#s0 .row{position:absolute;left:0;right:0;top:50%;height:calc(var(--fs) * 1.3);margin-top:calc(var(--fs) * -.65);display:flex;justify-content:center;align-items:center;
-  white-space:nowrap;font-size:var(--fs);font-weight:640;letter-spacing:-.035em;line-height:normal;color:var(--ink-auto,#fff)}
-#s0 .brand{display:flex;align-items:center}
-#s0 .bt{flex:none;position:relative;width:1.12em;height:1.12em;border-radius:.24em;background:var(--brand);
-  box-shadow:0 .14em .34em -.12em rgba(13,19,48,.3),0 .02em .05em rgba(13,19,48,.08),inset 0 0 0 .012em rgba(255,255,255,.18);display:grid;place-items:center;font-size:1em;font-weight:800;color:var(--on-brand,#14161E)}
-#s0 .bt svg{width:78%;height:78%;overflow:visible}
-#s0 .bt path{fill:none;stroke:var(--on-brand,#14161E);stroke-width:1.9;stroke-linecap:square;stroke-linejoin:miter;stroke-dasharray:1 1}
-#s0 .nameclip{overflow:hidden;display:inline-block;padding:.08em 0 .14em;margin:-.08em 0 -.14em}
-#s0 .nameclip span{display:inline-block;padding-left:.26em}
-#s0 .bt{opacity:0}
-#s0 .nameclip{width:0}
+#s0{--field:var(--f0);padding:0}
+#s0 .rv-card{position:absolute;left:400px;top:210px;width:1120px;height:540px;padding:0;transform-origin:50% 50%;transform:rotate(-2.2deg);z-index:2}
+#s0 .ishadow{position:absolute;left:400px;top:210px;width:1120px;height:540px;border-radius:8px;z-index:1;background:rgba(4,22,14,.42);filter:blur(14px);transform:translate(14px,26px) rotate(-2.2deg)}
+#s0 .rv-word{position:absolute;left:0;right:0;top:50%;transform:translateY(-54%);text-align:center;font:400 236px/1 var(--wm);letter-spacing:-.01em;color:var(--navy);white-space:nowrap}
+#s0 .rv-swipe{position:absolute;top:calc(50% - 30px);height:150px;background:url("../assets/tex/swipe.svg") center/100% 100% no-repeat;transform:rotate(-1.2deg)}
+#s0 .rv-nib{position:absolute;left:1380px;top:520px;width:300px;height:300px;z-index:3;transform-origin:50% 90%}
+#s0 .pen{position:absolute;left:0;top:0;width:400px;height:112px;z-index:5;transform-origin:392px 56px;filter:drop-shadow(6px 14px 8px rgba(0,0,0,.3))}
+#s0 .pen svg,#s0 .cap svg{display:block}
+#s0 .cap{position:absolute;left:0;top:0;width:150px;height:130px;z-index:6;transform-origin:75px 65px;filter:drop-shadow(5px 12px 6px rgba(0,0,0,.3))}
+#s0 .cap-burst{position:absolute;width:120px;height:120px;left:0;top:0;z-index:7;color:var(--lime);opacity:0}
 </style>
 
 <script>
 const el = document.getElementById('s0')
-const brand = el.querySelector('.brand'), tile = el.querySelector('.bt'), clip = el.querySelector('.nameclip'), name = clip.firstElementChild
-const paths = [...el.querySelectorAll('.bt path')]
+const card = el.querySelector('.rv-card'), sh = el.querySelector('.ishadow'), word = el.querySelector('.rv-word'), sw = el.querySelector('.rv-swipe')
+const nib = el.querySelector('.rv-nib'), pen = el.querySelector('.pen'), cap = el.querySelector('.cap'), burst = el.querySelector('.cap-burst'), rl = el.querySelector('.rl')
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x))
 const P = (t, t0, d) => clamp((t - t0) / d)
-const E = {
-  expoOut: p => p >= 1 ? 1 : 1 - Math.pow(2, -10 * p),
-  expoInOut: p => p <= 0 ? 0 : p >= 1 ? 1 : p < .5 ? Math.pow(2, 20 * p - 10) / 2 : (2 - Math.pow(2, -20 * p + 10)) / 2,
-  cubicInOut: p => p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2,
+const io = p => p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2
+const out = p => 1 - Math.pow(1 - p, 3)
+const inq = p => p * p
+const spring = (s, k = 200, c = 16) => { if (s <= 0) return 0; const w0 = Math.sqrt(k), z = c / (2 * w0), wd = w0 * Math.sqrt(1 - z * z); return 1 - Math.exp(-z * w0 * s) * (Math.cos(wd * s) + (z * w0 / wd) * Math.sin(wd * s)) }
+const lerp = (a, b, p) => a + (b - a) * p
+// card geometry (slide px): centre and rotation, used to put the pen's tip on the word
+const CX = 400 + 560, CY = 210 + 270, CR = -2.2 * Math.PI / 180
+let W0 = 0, W1 = 0, WY = 0
+const measure = () => {
+  const w = word.scrollWidth ? word.firstChild : null
+  const r = document.createRange(); r.selectNodeContents(word)
+  const cw = card.offsetWidth, tw = (() => { const s = document.createElement('span'); s.textContent = word.textContent; s.style.cssText = 'font:inherit;white-space:nowrap'; word.textContent = ''; word.appendChild(s); const v = s.offsetWidth; word.textContent = s.textContent; return v })()
+  W0 = (cw - tw) / 2 - 40; W1 = (cw + tw) / 2 + 40; WY = card.offsetHeight / 2 + 34
+  sw.style.left = W0 + 'px'; sw.style.width = (W1 - W0) + 'px'
 }
-const spring = (s, k = 210, c = 21) => {
-  if (s <= 0) return 0
-  const w0 = Math.sqrt(k), z = c / (2 * w0), wd = w0 * Math.sqrt(1 - z * z)
-  return 1 - Math.exp(-z * w0 * s) * (Math.cos(wd * s) + (z * w0 / wd) * Math.sin(wd * s))
+const toSlide = (x, y) => { const dx = x - 560, dy = y - 270; return [CX + dx * Math.cos(CR) - dy * Math.sin(CR), CY + dx * Math.sin(CR) + dy * Math.cos(CR)] }
+// pen pose: tip at (x, y), angle a (deg). The tip is at (392, 56) of the pen box.
+const penAt = (x, y, a, lift = 0) => { pen.style.transform = `translate(${x - 392}px,${y - 56 - lift}px) rotate(${a}deg)`; pen.style.filter = `drop-shadow(${6 + lift * .3}px ${14 + lift * .6}px ${8 + lift * .2}px rgba(0,0,0,.3))` }
+// lying pose of the capped pen (top right of the mat)
+const LIE = [1430, 250, 152], REST = [1500, 270, 154]
+const capOn = (x, y, a) => { // cap sits over the tip: tip-relative offset along the pen axis
+  const r = a * Math.PI / 180, ox = -40, cx = x + ox * Math.cos(r), cy = y + ox * Math.sin(r)
+  cap.style.transform = `translate(${cx - 75}px,${cy - 65}px) rotate(${a}deg)`
 }
-const draw = (p, v) => { p.style.strokeDashoffset = 1 - v; p.style.opacity = v > 0.015 ? 1 : 0 }
-const AT = -0.28, TI = 0, NM = 0.46, PUSH = 2, END = 2.2
-let nameW = 0
+const CAPLAND = [1740, 470, 64]
+const END = 1.95
 const pose = t => {
-  const s = spring(t - TI)
-  tile.style.opacity = P(t, TI, 0.16)
-  tile.style.transform = `scale(${0.55 + 0.45 * s}) rotate(${(1 - s) * -8}deg)`
-  const last = paths.length - 1
-  paths.forEach((p, i) => draw(p, i < last || paths.length === 1 ? E.cubicInOut(P(t, TI + 0.06, 0.42)) : E.expoOut(P(t, TI + 0.42, 0.32))))
-  const pn = E.expoInOut(P(t, NM, 0.7))
-  clip.style.width = pn >= 1 ? 'auto' : (pn * nameW) + 'px'
-  name.style.transform = pn >= 1 ? 'none' : `translateX(${-(1 - pn) * 0.45 * nameW}px)`
-  name.style.opacity = Math.pow(pn, 0.6)
-  brand.style.transform = `scale(${1 + 0.018 * E.cubicInOut(P(t, AT, PUSH))})`
+  // 1 · the cap pops (0–0.5), then rolls to a stop (0.5–0.95)
+  const pull = P(t, 0, .07), shake = t > 0 && t < .08 ? Math.sin(t * 160) * 3 : 0
+  if (t < .06) capOn(LIE[0] + shake, LIE[1], LIE[2])
+  else {
+    const f = P(t, .06, .42), e = out(f)
+    const r0 = LIE[2] * Math.PI / 180, sx = LIE[0] - 40 * Math.cos(r0), sy = LIE[1] - 40 * Math.sin(r0)
+    const x = lerp(sx, CAPLAND[0], e), y = lerp(sy, CAPLAND[1], f) - Math.sin(Math.PI * f) * 150
+    const roll = t > .48 ? Math.exp(-(t - .48) * 7) * Math.sin((t - .48) * 22) * 10 : 0
+    const drift = t > .48 ? out(P(t, .48, .5)) * 22 : 0
+    cap.style.transform = `translate(${x + drift - 75}px,${y - 65}px) rotate(${lerp(LIE[2], CAPLAND[2] + 360, out(f)) + roll}deg)`
+  }
+  burst.style.opacity = t > .04 && t < .3 ? 1 - P(t, .06, .22) : 0
+  { const r0 = LIE[2] * Math.PI / 180; burst.style.transform = `translate(${LIE[0] - 70 * Math.cos(r0) - 60}px,${LIE[1] - 70 * Math.sin(r0) - 100}px) scale(${.6 + .6 * P(t, .04, .2)})` }
+  // 2 · the card slaps down (0.16–0.46); its shadow catches up 90 ms later
+  const fall = P(t, .16, .3), land = inq(fall)
+  card.style.opacity = P(t, .16, .1)
+  const squash = t > .46 ? Math.exp(-(t - .46) * 18) * Math.sin((t - .46) * 40) * .012 : 0
+  card.style.transform = `translate(${(1 - land) * -50}px,${(1 - land) * -70}px) rotate(${-2.2 - (1 - land) * 4}deg) scale(${1 + (1 - land) * .16 - squash})`
+  const sf = inq(P(t, .25, .3))
+  sh.style.opacity = P(t, .2, .2)
+  sh.style.transform = `translate(${lerp(110, 14, sf)}px,${lerp(140, 26, sf)}px) rotate(${-2.2 - (1 - sf) * 4}deg) scale(${1 + (1 - sf) * .2})`
+  sh.style.filter = `blur(${lerp(40, 14, sf)}px)`
+  // 3 · the ruler jolts when the card lands and clacks level
+  if (!pose.ruled && t >= .46 && t < END && pose.live) { pose.ruled = true; Ruler.run(rl, -3, [[0, 2.2], [.12, 0]]) }
+  if (!pose.live) Ruler.set(rl, t < .46 ? -3 : 0)
+  // 4 · the pen comes to the word (0.42–0.64), swipes (0.64–1.24), lifts to rest beside the card (1.24–1.6)
+  const [ax, ay] = toSlide(W0 + 10, WY), [bx, by] = toSlide(W1 - 10, WY - 8)
+  if (t < .42) penAt(LIE[0], LIE[1], LIE[2])
+  else if (t < .64) { const p = io(P(t, .42, .22)); penAt(lerp(LIE[0], ax, p), lerp(LIE[1], ay, p), lerp(LIE[2], 128, p), Math.sin(Math.PI * p) * 60) }
+  else if (t < 1.24) { const p = io(P(t, .64, .6)); penAt(lerp(ax, bx, p), lerp(ay, by, p) + Math.sin(p * 9) * 3, 128 + p * 6) }
+  else { const p = io(P(t, 1.24, .36)); penAt(lerp(bx, REST[0], p), lerp(by, REST[1], p), lerp(134, REST[2], p), Math.sin(Math.PI * p) * 70) }
+  const s = io(P(t, .64, .6))
+  sw.style.clipPath = `inset(0 ${(1 - s) * 100}% 0 0)`
+  word.style.clipPath = `inset(-20% ${(1 - s) * 100}% -20% 0)`
+  // 5 · Nib pops up from behind the card's corner
+  const n = spring(t - 1.3)
+  nib.style.opacity = P(t, 1.3, .08)
+  nib.style.transform = `translateY(${(1 - n) * 120}px) scale(${.7 + .3 * n}) rotate(${(1 - n) * 10}deg)`
 }
 let raf = 0, played = false
-const fitName = () => { const max = 1500, w = brand.scrollWidth; if (w > max) el.style.setProperty('--fs', (170 * max / w).toFixed(1) + 'px') }
 const show = mode => {
-  cancelAnimationFrame(raf)
+  cancelAnimationFrame(raf); pose.live = false; pose.ruled = false
   played = mode !== 'empty'
   if (mode !== 'play') return pose(mode === 'done' ? END : -1)
-  nameW = name.offsetWidth
+  pose.live = true
   const t0 = performance.now()
-  const tick = () => { const t = (performance.now() - t0) / 1000; pose(t); if (t < END) raf = requestAnimationFrame(tick) }
-  pose(0); raf = requestAnimationFrame(tick)
+  const tick = () => { const t = (performance.now() - t0) / 1000; pose(Math.min(t, END)); if (t < END) raf = requestAnimationFrame(tick); else pose.live = false }
+  raf = requestAnimationFrame(tick)
 }
-pose(-1)
-clip.style.width = 'auto'; fitName(); clip.style.width = ''
-document.fonts?.ready.then(() => { clip.style.width = 'auto'; el.style.removeProperty('--fs'); fitName(); clip.style.width = ''; if (played) pose(END) })
+measure(); pose(-1)
+document.fonts?.ready.then(() => { measure(); pose(played ? END : -1) })
 Deck.on('s0', {
   steps: 1,
   set: (n, ctx) => show(n ? (ctx.animate ? 'play' : 'done') : 'empty'),

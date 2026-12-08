@@ -1,0 +1,79 @@
+<!-- 10 · Pilot. Start → Pilot → Pay. The letters settle into a four-week calendar (each day a small block of letters);
+     weeks 2–3 burn brightest, one day turns lime: the check-in. -->
+<section class="slide" id="s10">
+  <h2>We start at a table of peer supporters.</h2>
+
+  <div class="zone start tf">
+    <b>Start</b>
+    <span class="st">Marker &amp; Beam card game</span>
+    <svg class="arr dn" viewBox="0 0 24 40"><path d="M12 2v34M3 26l9 10 9-10"/></svg>
+    <span class="st">QR</span>
+    <svg class="arr dn" viewBox="0 0 24 40"><path d="M12 2v34M3 26l9 10 9-10"/></svg>
+    <span class="st">in your pocket</span>
+  </div>
+  <svg class="arr z1" viewBox="0 0 54 24"><path d="M2 12h48M40 3l10 9-10 9"/></svg>
+
+  <div class="zone pilot">
+    <b>Pilot <i>proposed, 4 weeks</i></b>
+    <div class="wk w1">wk 1 review</div>
+    <div class="wk w23">wk 2–3 onboard vs tip card</div>
+    <div class="wk w4">wk 4 debrief</div>
+    <div class="ci">check-in</div>
+    <p class="hpb">HPB trained 2,200+ IHL peer supporters (2023)</p>
+  </div>
+  <svg class="arr z2" viewBox="0 0 54 24"><path d="M2 12h48M40 3l10 9-10 9"/></svg>
+
+  <div class="zone pay tf">
+    <b>Pay</b>
+    <span class="cost">≈ S$380–620 / yr</span>
+    <span class="per">per 1,000 students (estimate)</span>
+    <span class="fund">seek: NYC Young ChangeMakers, PAYM</span>
+    <span class="fund">yr 2: IHL wellness office</span>
+  </div>
+
+  <aside class="notes">
+    <b>Say</b> We start at a table, not alone at 1 am. Peer supporters play the Marker and Beam card game, scan a QR, and Hi-Lite is in their pocket.
+    <b>Say</b> Proposed four-week pilot: week one, practitioners and youths with lived experience review the copy; weeks two and three, onboard against a static tip card; a check-in after seven days; week four, debrief. HPB trained over 2,200 IHL peer supporters in 2023.
+    <b>Say</b> Hosting and model use is an estimated 380 to 620 dollars a year per thousand students. Partners and funders are proposed, not confirmed.
+  </aside>
+</section>
+
+<style>
+#s10{--field:var(--f10);--gs-ink:#F1FFEA;--gs-dust:#CFF5BF;--glow:rgba(200,255,170,.4)}
+#s10 .zone{position:absolute;top:300px}
+#s10 .zone>b{display:block;font:700 44px/1 var(--f);margin-bottom:22px}
+#s10 .zone>b i{font-style:normal;font-weight:500;font-size:26px;color:rgba(255,255,255,.75);margin-left:12px}
+#s10 .start{left:100px;width:420px;padding:30px 34px;display:flex;flex-direction:column;align-items:flex-start}
+#s10 .start>b{margin-bottom:16px}
+#s10 .st{font:600 32px/1.15 var(--f)}
+#s10 .start .arr.dn{width:24px;height:40px;margin:8px 0 8px 10px}
+#s10 .arr.z1{position:absolute;left:546px;top:560px}
+#s10 .pilot{left:626px;width:700px}
+#s10 .wk,#s10 .ci{position:absolute;left:412px;font:500 26px/1.15 var(--m);color:#fff;white-space:nowrap}
+#s10 .w1{top:92px;opacity:.75}
+#s10 .w23{top:170px;width:290px;white-space:normal}
+#s10 .w4{top:300px;opacity:.85}
+#s10 .ci{top:372px;left:0;color:var(--lime)}
+#s10 .hpb{position:absolute;top:452px;left:0;width:680px;font:500 28px/1.25 var(--f);color:rgba(255,255,255,.88)}
+#s10 .arr.z2{position:absolute;left:1336px;top:560px}
+#s10 .pay{left:1414px;width:406px;padding:30px 34px;display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+#s10 .cost{font:700 54px/1 var(--f);color:var(--lime);white-space:nowrap}
+#s10 .per{font:500 26px/1.2 var(--f);color:rgba(255,255,255,.85);margin-bottom:8px}
+#s10 .fund{font:500 26px/1.25 var(--f);color:#fff}
+</style>
+
+<script>
+GS.slide('s10', {
+  figure: () => {
+    const out = [], X = 626, Y = 300 + 86, cell = 52, p = 14
+    for (let w = 0; w < 4; w++) for (let d = 0; d < 7; d++) {
+      const check = w === 2 && d === 0
+      const a = w === 0 ? .5 : w === 3 ? .72 : 1
+      for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++)
+        out.push({ x: X + d * cell + 8 + j * p, y: Y + w * (cell + 14) + 8 + i * p, s: 18, wt: 700, c: GS.rgb(check ? '#E4FF3A' : '#F1FFEA'), a: check ? 1 : a, k: out.length })
+    }
+    return out
+  },
+  order: 'type',
+})
+</script>

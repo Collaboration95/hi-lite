@@ -1,0 +1,54 @@
+<!-- 7 · Existing options as three zones of the reply moment: before → during → after. The arrow line runs only
+     between the zone headings, never through the chips. A typing-dots bubble rides in along that line and stops
+     at "during", where the hi-lite sticker pops; before/after settle back. Contrast row underneath. -->
+<section class="slide" id="s7">
+  <h2>Workshops come before. Hotlines come after. Hi-Lite is during.</h2>
+  <div class="heads">
+    <b>before</b><svg class="ln" viewBox="0 0 300 28"><path class="draw" style="--d:.2s" d="M4 14 H288 M274 4 L290 14 L274 24"/></svg>
+    <b class="dur">during</b><svg class="ln" viewBox="0 0 300 28"><path class="draw" style="--d:.2s;--t:.08" d="M4 14 H288 M274 4 L290 14 L274 24"/></svg>
+    <b>after</b>
+    <span class="rider" aria-hidden="true"><i></i><i></i><i></i></span>
+  </div>
+  <div class="zones">
+    <div class="zone side"><span class="chip">Beyond the Label</span><span class="chip">Peer Support Leaders</span><span class="chip">Kognito</span></div>
+    <div class="zone mid"><div class="stk now pop" style="--t:.04"><span class="wm">hi-lite</span><span class="bub mine">your reply<i class="dots"><i></i><i></i><i></i></i></span></div></div>
+    <div class="zone side"><span class="chip">mindline</span><span class="chip">SOS</span><span class="chip">counsellors</span></div>
+  </div>
+  <div class="contrast" data-enter style="--t:0">
+    <span class="old">chat assistants write the reply</span>
+    <svg class="arrow" viewBox="0 0 70 28"><path d="M4 14 H62 M50 4 L64 14 L50 24"/></svg>
+    <span class="new"><b>Hi-Lite</b> gives one cue, you write it</span>
+  </div>
+  <aside class="notes"><b>Say</b>Singapore already has good help before and after this moment. Beyond the Label, peer support leaders and Kognito train people beforehand. Mindline, SOS and counsellors help afterwards. Hi-Lite sits during the reply. And unlike a chat assistant, it never writes the message for you.<b>Do</b>Done by 3:05. Running long: cut the chat-assistant line.</aside>
+</section>
+
+<style>
+#s7{--sh:#082f3c;--field:var(--f7)}
+#s7 h2{max-width:1600px;margin:0 auto}
+#s7 .heads{position:absolute;left:100px;right:100px;top:300px;display:grid;grid-template-columns:1fr 300px 1fr 300px 1fr;align-items:center;justify-items:center}
+#s7 .heads b{font-family:var(--d);font-weight:400;font-size:58px;line-height:1}
+#s7 .heads .ln{width:300px;height:28px}
+#s7 .heads .ln path{fill:none;stroke:rgba(255,255,255,.6);stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+#s7 .zones{position:absolute;left:100px;right:100px;top:400px;display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:40px;align-items:stretch}
+#s7 .zone{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;border-radius:30px;padding:34px 24px}
+#s7 .zone.side{background:rgba(255,255,255,.08);box-shadow:0 0 0 3px rgba(255,255,255,.22) inset}
+#s7 .zone.side .chip{opacity:.78}
+#s7 .now{display:flex;flex-direction:column;align-items:center;gap:24px;padding:40px 60px 46px}
+#s7 .wm{font-family:var(--d);font-size:120px;line-height:1}
+#s7 .now .bub{font-size:42px;box-shadow:none;display:inline-flex;align-items:center;gap:16px}
+#s7 .now .bub.mine{border-style:dashed;background:var(--paper)}
+#s7 .dots{display:inline-flex;gap:7px}
+#s7 .dots i{width:12px;height:12px;border-radius:50%;background:var(--ink);animation:amb-dot 1.4s ease-in-out infinite}
+#s7 .dots i:nth-child(2){animation-delay:.2s}#s7 .dots i:nth-child(3){animation-delay:.4s}
+@keyframes amb-dot{0%,60%,100%{transform:none;opacity:.5}30%{transform:translateY(-6px);opacity:1}}
+#s7 .rider{position:absolute;left:0;top:50%;margin-top:-22px;display:none}
+#s7.play .rider{display:inline-flex;gap:6px;padding:14px 16px;border-radius:22px;background:#fff;animation:s7-ride .3s cubic-bezier(.4,0,.2,1) 0s both}
+#s7 .rider i{width:11px;height:11px;border-radius:50%;background:var(--ink)}
+@keyframes s7-ride{from{transform:translateX(180px)}85%{opacity:1}to{transform:translateX(780px);opacity:0}}
+#s7.play .zone.side .chip{animation:s7-dim .3s ease-out 0s backwards}
+@keyframes s7-dim{from{opacity:1}}
+#s7 .contrast{position:absolute;left:0;right:0;bottom:84px;display:flex;justify-content:center;align-items:center;gap:28px;font:600 44px/1 var(--f)}
+#s7 .old{opacity:.7;text-decoration:line-through;text-decoration-thickness:4px}
+#s7 .new b{font-family:var(--d);font-weight:400}
+#s7 .contrast .arrow{width:70px;color:rgba(255,255,255,.8)}
+</style>

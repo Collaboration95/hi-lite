@@ -23,7 +23,7 @@ PITCH = PROJECT/pitch
 - The deck field must never be cream/white/paper and must never be the app's own backgrounds (cream #fff7ec, navy lock screen #241f48, bridge grey #e6e5ea), so the demo doesn't melt into the slides.
 - A small "Dramatised demo" qualifier (≥ 22 px, quiet) on slides 1, 4 and 5 (fictional scenes). The incoming reply on screen 07 already carries "Dramatised" beside the bubble: keep it visible if you show that screen.
 - Slide 6 (crisis) is still and calm: Nib capped grey, no playful motion, numbers readable at 8 m: 995 · SOS 1767 · mindline 1771. Never 6389 2222.
-- Close: big QR (≥ 420 px) to https://54-251-104-130.sslip.io (generate it as SVG locally, e.g. `npx -y qrcode` into a scratch folder or a small node script with the `qrcode` package installed under your folder's tools/; no network requests from the deck).
+- Close: big QR (≥ 420 px) to https://hi-lite.54-251-104-130.sslip.io/ (generate it as SVG locally, e.g. `npx -y qrcode` into a scratch folder or a small node script with the `qrcode` package installed under your folder's tools/; no network requests from the deck).
 - Speaker notes `<aside class="notes">` with `<b>Say</b>` lines on every spoken slide. The whole spoken path must fit 4:45 (~620 words total, ~55 words per slide). Notes may carry the caveats (estimate, proposed partners, untested cue, HAILEY offered rewrites, BtL as cited).
 - Appendix tiles per the BRIEF (1–9, 0), each: one small diagram or table, at most three short lines, the source.
 - `DETAILS.md` in your folder: at least 15 tiny considered details (slide · detail · why it fits Hi-Lite).

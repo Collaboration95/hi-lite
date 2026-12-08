@@ -1,0 +1,43 @@
+<!-- 5 · Demo beat 2: the ruler on the eraser IS the Balance Beam. "poor thing, we'll take your slides" sits on the pity end
+     and tips it; the card slides off the low end onto the mat (struck), the choice card is set on the pivot, and the
+     ruler swings level with a wooden clack. The printed "Part B" slide of the group project lies on the table. -->
+<section class="slide felt" id="s5">
+  <h1 class="hl">
+    <span class="tape" style="--r:-1.2deg">“Poor thing” tips to pity.</span>
+    <span class="tape" style="--r:.7deg;--x:36px">A choice levels it.</span>
+  </h1>
+
+  <div class="partb obj" data-enter style="--r:-4deg;--t:0">
+    <i class="tp" style="--x:18%;--y:-16px;--r:-10deg;--w:110px"></i>
+    <b>Part B</b><span class="bar" style="width:78%"></span><span class="bar" style="width:62%"></span><span class="bar" style="width:70%"></span>
+  </div>
+
+  <div class="cut p1" style="--r:-3deg"><div class="phone rise" style="--w:270px;--t:0"><img src="../assets/screens/09-coach-opened.png" alt="Coach: poor thing highlighted, beam tips to Pity, move offer choice, not pity"></div><i class="tp" style="--x:50%;--y:-14px;--r:-4deg;--w:100px"></i></div>
+  <div class="cut p2" style="--r:2.5deg"><div class="phone rise" style="--w:270px;--t:.55"><img src="../assets/screens/10-rewrite-opened-equal.png" alt="Rewrite: beam levels on Equal teammate"></div><i class="tp" style="--x:50%;--y:-14px;--r:5deg;--w:100px"></i></div>
+
+  <div class="rl" data-tilt="0" data-path="8@0,0@.62" data-clack>
+    <div class="icard plain pity"><span class="redstrike" style="--t:.5">poor thing, we'll take your slides</span></div>
+    <div class="gcard choice"><span class="gk">equal teammate</span><span class="gt">thanks for telling us. still keen on Part B or want to split?</span></div>
+  </div>
+  <div class="dd">Dramatised demo</div>
+  <aside class="notes"><b>Say</b> Second path. A groupmate tells us they've been seeing a psychiatrist. I type "poor thing, we'll take your slides". It sounds kind, but it takes over. The beam tips to pity, and the move is: offer choice, not pity. My rewrite: "thanks for telling us. still keen on Part B or want to split?" The beam levels on equal teammate.<b>Do</b> Run path B; let the clack land.</aside>
+</section>
+
+<style>
+#s5{--field:var(--f5);padding:66px 100px}
+#s5 .partb{left:150px;top:380px;width:520px;height:300px;padding:34px 40px;background:linear-gradient(180deg,#FFFFFF,#F1F0F6);color:var(--navy);border-radius:4px;box-shadow:var(--sh-obj);
+  border-top:14px solid #7A6BD6}
+#s5 .partb b{display:block;font:700 64px/1 var(--f);margin-bottom:26px}
+#s5 .partb .bar{display:block;height:16px;border-radius:8px;background:#D9D6E8;margin-top:18px}
+#s5 .cut{top:250px}
+#s5 .p1{left:1240px}
+#s5 .p2{left:1560px;top:280px}
+#s5 .pity{position:absolute;left:830px;bottom:76px;width:340px;padding:18px 24px;font:500 30px/1.22 var(--f);transform:translate(300px,112px) rotate(7deg);opacity:.72}
+#s5.play .pity{animation:s5-off .5s cubic-bezier(.5,0,.75,.4) .3s backwards}
+@keyframes s5-off{from{transform:none;opacity:1}45%{transform:translate(90px,8px) rotate(4deg);opacity:1}}
+#s5 .choice{position:absolute;left:260px;bottom:76px;width:660px;padding:18px 28px 20px}
+#s5 .choice .gk{margin-top:12px;font-size:24px}
+#s5 .choice .gt{font-size:36px;line-height:1.15}
+#s5.play .choice{animation:s5-drop .26s cubic-bezier(.5,0,.8,.5) .52s backwards}
+@keyframes s5-drop{from{opacity:0;transform:translateY(-70px) scale(1.05)}}
+</style>

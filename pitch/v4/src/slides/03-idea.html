@@ -1,0 +1,45 @@
+<!-- 3 · The idea. The swarm retypes the draft; a felt-tip pass squeaks under "don't stress bro" and those letters turn
+     navy; Nib holds up one move card; the rewrite button is struck through. -->
+<section class="slide" id="s3">
+  <h2>Hi-Lite highlights one phrase. You write the reply.</h2>
+
+  <div class="tf draft"><span data-gs><span class="sq">don't stress bro</span>, sleep early can already</span><span class="caret"></span></div>
+
+  <div class="nibcard">
+    <div class="move" data-enter style="--t:1.1"><b>name the weight</b><span>say it sounds heavy before anything else</span></div>
+    <img class="nib" src="../assets/art/nib-card.png" alt="Nib holding one move card">
+  </div>
+
+  <div class="under">
+    <span class="chip nope">rewrite</span>
+    <span class="kw">on-device rules</span><i>·</i><span class="kw">one cue</span><i>·</i><span class="kw">your words</span>
+  </div>
+
+  <aside class="notes">
+    <b>Say</b> Hi-Lite highlights one phrase in your draft, here "don't stress bro", and gives one move: name the weight.
+    <b>Say</b> There is no rewrite button. You write the reply, in your own words. Everyday coaching runs on rules on your phone, so the draft never leaves it.
+  </aside>
+</section>
+
+<style>
+#s3{--field:var(--f3);--gs-ink:#F3F1FF;--gs-dust:#C9C4FF;--glow:rgba(170,160,255,.55)}
+#s3 .draft{position:absolute;left:100px;top:300px;width:1060px;padding:44px 52px;font:500 58px/1.4 var(--m)}
+#s3 .nibcard{position:absolute;left:1240px;top:260px;width:580px;height:600px}
+#s3 .nib{position:absolute;left:115px;top:130px;width:350px;height:350px}
+#s3 .move{position:absolute;z-index:2;left:0;right:0;top:96px;padding:26px 32px;border-radius:26px;background:#fff;color:var(--navy);
+  box-shadow:inset 0 0 0 3px var(--navy),0 7px 0 var(--navy),0 30px 60px -20px rgba(10,6,40,.6)}
+#s3 .move b{display:block;font:400 52px/1.05 var(--wm);letter-spacing:.005em}
+#s3 .move span{display:block;margin-top:10px;font:500 28px/1.2 var(--f);color:#463d78}
+#s3 .under{position:absolute;left:100px;top:640px;display:flex;align-items:center;gap:20px;font:500 34px/1 var(--m)}
+#s3 .under .kw{color:#fff}
+#s3 .under i{font-style:normal;color:rgba(255,255,255,.5)}
+#s3 .nope{margin-right:40px;opacity:.6;background-image:linear-gradient(#fff,#fff);background-repeat:no-repeat;background-position:12px 52%;background-size:calc(100% - 24px) 3px}
+#s3.play .nope{animation:s3-strike .3s var(--ease) 1.3s backwards}
+@keyframes s3-strike{from{background-size:0 3px;opacity:1}}
+#s3.play .nib{animation:s3-nib .45s var(--spring) 1s backwards}
+@keyframes s3-nib{from{transform:translateY(40px) rotate(-6deg);opacity:0}}
+</style>
+
+<script>
+GS.slide('s3', { figure: s => GS.text(s.el), order: 'type', band: { at: .95, dur: .34 } })
+</script>

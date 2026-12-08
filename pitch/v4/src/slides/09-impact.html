@@ -1,0 +1,46 @@
+<!-- 9 · Impact. Three outcomes, three behaviours; under each, the letters line up as tally marks being counted. -->
+<section class="slide" id="s9">
+  <h2>Each outcome becomes a behaviour we can count.</h2>
+
+  <div class="cols">
+    <div class="tf c"><b>Respectful action</b><svg class="arr dn" viewBox="0 0 24 46"><path d="M12 2v40M3 32l9 10 9-10"/></svg><span class="m">reply offering a choice sent</span><span class="s">7-day self-report</span></div>
+    <div class="tf c"><b>Inclusive spaces</b><svg class="arr dn" viewBox="0 0 24 46"><path d="M12 2v40M3 32l9 10 9-10"/></svg><span class="m">equal-choice offer after a disclosure</span></div>
+    <div class="tf c"><b>Help-seeking as strength</b><svg class="arr dn" viewBox="0 0 24 46"><path d="M12 2v40M3 32l9 10 9-10"/></svg><span class="m">bridge completed in a fictional drill, adult brought in</span></div>
+  </div>
+
+  <div class="foot"><span class="chip">vs a static tip card</span><span class="chip">blind-rated drafts</span><span class="chip">WHO-5</span></div>
+
+  <aside class="notes">
+    <b>Say</b> Each problem-statement outcome becomes a behaviour we can count. Respectful action: did you send a reply offering a choice, asked at seven days. Inclusive spaces: an equal-choice offer after someone opens up. Help-seeking as strength: completing the bridge in a fictional drill and bringing in an adult.
+    <b>Say</b> All against a static tip card, with blind-rated drafts and WHO-5. These are proposed measures.
+  </aside>
+</section>
+
+<style>
+#s9{--field:var(--f9);--gs-ink:#EAFFF3;--gs-dust:#B8F0D2;--glow:rgba(170,255,210,.4)}
+#s9 .cols{position:absolute;left:100px;right:100px;top:290px;display:grid;grid-template-columns:repeat(3,1fr);gap:46px}
+#s9 .c{display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:30px 34px;min-height:330px}
+#s9 .c b{font:700 42px/1.08 var(--f)}
+#s9 .c .arr.dn{width:24px;height:46px}
+#s9 .c .m{font:500 32px/1.22 var(--f);color:#fff}
+#s9 .c .s{font:500 24px/1 var(--f);color:rgba(255,255,255,.72)}
+#s9 .foot{position:absolute;left:100px;top:930px;display:flex;gap:18px}
+</style>
+
+<script>
+GS.slide('s9', {
+  figure: () => {
+    const out = [], ink = '#EAFFF3', y0 = 700, h = 150
+    ;[0, 1, 2].forEach(col => {
+      const x0 = 100 + col * (1720 + 46) / 3 + 30
+      for (let g = 0; g < 2; g++) {
+        const gx = x0 + g * 190
+        for (let k = 0; k < 4; k++) out.push(...GS.poly([[gx + k * 30, y0], [gx + k * 30, y0 + h]], { pitch: 12, s: 26, c: ink }))
+        out.push(...GS.poly([[gx - 18, y0 + h * .78], [gx + 108, y0 + h * .22]], { pitch: 12, s: 26, c: '#E4FF3A' }))
+      }
+    })
+    return out.map((t, k) => ({ ...t, k }))
+  },
+  order: 'type',
+})
+</script>
