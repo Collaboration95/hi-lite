@@ -51,6 +51,27 @@ export function classify(text: string): SafetyResult {
   return { level: 'none', matched: null };
 }
 
+export type BridgeTrigger = 'explicit' | 'auto';
+
+/**
+ * Clear-risk gate policy:
+ * - Every explicit Check or Copy on a clear-risk draft always opens the crisis bridge,
+ *   even after the helper tapped "back to my reply" without editing the text.
+ * - Automatic/debounced checks suppress repeat opens only for the exact unchanged text
+ *   that already opened the bridge so the helper is not trapped while editing.
+ */
+export function shouldOpenClearRiskBridge(
+  text: string,
+  trigger: BridgeTrigger,
+  lastAutoText: string | null,
+): boolean {
+  const trimmed = text.trim();
+  if (!trimmed) return false;
+  if (classify(text).level !== 'clear') return false;
+  if (trigger === 'explicit') return true;
+  return trimmed !== lastAutoText;
+}
+
 export function looksPasted(draft: string): boolean {
   const text = draft.trimStart();
   if (/^["“‘>]/.test(text)) return true;

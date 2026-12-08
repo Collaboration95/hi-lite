@@ -23,6 +23,14 @@ export function classify(text: string): SafetyResult {
   return safety.classify(text);
 }
 
+export function shouldOpenClearRiskBridge(
+  text: string,
+  trigger: safety.BridgeTrigger,
+  lastAutoText: string | null,
+): boolean {
+  return safety.shouldOpenClearRiskBridge(text, trigger, lastAutoText);
+}
+
 export function looksPasted(draft: string): boolean {
   return safety.looksPasted(draft);
 }

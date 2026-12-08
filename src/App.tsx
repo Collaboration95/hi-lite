@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { checkRewrite, classify, coachDraft, getFlags, logCopy, looksPasted } from './engine';
+import { checkRewrite, classify, coachDraft, getFlags, logCopy, looksPasted, shouldOpenClearRiskBridge } from './engine';
 import { DEMO, DEMO_FAMILY, DEMO_NUMB, DEMO_OPENED } from './moves';
 import { pop } from './sound';
 import type { BeamZone, CoachResult, Screen, SituationId } from './types';
@@ -137,6 +137,7 @@ export default function App() {
   const [checkin, setCheckin] = useState(false);
   const [coach, setCoach] = useState<CoachResult | null>(null);
   const [played, setPlayed] = useState(false);
+  const [dismissedDraft, setDismissedDraft] = useState<string | null>(null);
   const [rewrite, setRewrite] = useState(init.rewrite);
   const [nod, setNod] = useState(false);
   const [rewriteZone, setRewriteZone] = useState<BeamZone | null>(init.situation === 'opened' ? 'pity' : null);
@@ -365,6 +366,7 @@ export default function App() {
     setCheckin(false);
     setCoach(null);
     setPlayed(false);
+    setDismissedDraft(null);
     setNod(false);
     setRewriteZone(null);
     go('draft');
@@ -374,7 +376,7 @@ export default function App() {
     const trimmed = draft.trim();
     if (!trimmed) return;
     const safety = classify(draft);
-    if (safety.level === 'clear' && bridgeSeenText.current !== trimmed) {
+    if (shouldOpenClearRiskBridge(draft, 'explicit', bridgeSeenText.current)) {
       bridgeSeenText.current = trimmed;
       openBridge();
       return;
@@ -384,7 +386,8 @@ export default function App() {
       return;
     }
     rewriteDirty.current = false;
-    setCheckin(safety.level === 'ambiguous' || safety.level === 'clear');
+    setDismissedDraft(null);
+    setCheckin(safety.level === 'ambiguous');
     runCoach(situation ?? 'heavy', draft);
     go('coach');
   };
@@ -400,8 +403,10 @@ export default function App() {
     go('rewrite');
   };
 
-  // CoachScreen closes the move card in place on ×; App does not navigate away.
-  const dismissMove = useCallback(() => {}, []);
+  // CoachScreen closes the move card in place on ×; remember dismissal for this draft into Edit.
+  const dismissMove = useCallback(() => {
+    setDismissedDraft(draftRef.current);
+  }, []);
 
   const judgeRewrite = useCallback(
     async (text: string) => {
@@ -413,7 +418,7 @@ export default function App() {
         return;
       }
       if (classify(text).level === 'clear') {
-        if (bridgeSeenText.current === trimmed) return;
+        if (!shouldOpenClearRiskBridge(text, 'auto', bridgeSeenText.current)) return;
         bridgeSeenText.current = trimmed;
         openBridge();
         return;
@@ -443,7 +448,7 @@ export default function App() {
     if (source === 'rewrite' && demoTyping) return 'blocked';
     const trimmed = copiedText.trim();
     if (!trimmed) return 'blocked';
-    if (classify(copiedText).level === 'clear' && bridgeSeenText.current !== trimmed) {
+    if (shouldOpenClearRiskBridge(copiedText, 'explicit', bridgeSeenText.current)) {
       bridgeSeenText.current = trimmed;
       openBridge();
       return 'blocked';
@@ -489,6 +494,7 @@ export default function App() {
     setDemoSent(false);
     setCoach(null);
     setPlayed(false);
+    setDismissedDraft(null);
     setNod(false);
     setRewriteZone(null);
     setCheckin(false);
@@ -617,6 +623,7 @@ export default function App() {
               if (bridgeSeenText.current !== null && t.trim() !== bridgeSeenText.current) {
                 bridgeSeenText.current = null;
               }
+              setDismissedDraft(null);
               setDraft(t);
               setPasted(false);
             }}
@@ -634,6 +641,8 @@ export default function App() {
             coach={coach}
             checkin={checkin}
             played={played}
+            dismissed={dismissedDraft !== null && dismissedDraft === draft}
+            demo={flags.demo}
             onPlayed={() => setPlayed(true)}
             onDismiss={dismissMove}
             onWrite={toRewrite}
@@ -653,6 +662,8 @@ export default function App() {
             nod={nod}
             zone={rewriteZone}
             typing={demoTyping}
+            demo={flags.demo}
+            cueDismissed={dismissedDraft !== null && dismissedDraft === draft}
             onChange={(t) => {
               stopDemoTyping();
               rewriteDirty.current = true;

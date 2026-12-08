@@ -27,6 +27,7 @@ interface ScenarioCache {
   pastePrompt: boolean;
   coach: CoachResult | null;
   coachPlayed: boolean;
+  coachDismissed: boolean;
   retryText: string;
   retryPasted: boolean;
   nod: boolean;
@@ -109,6 +110,7 @@ export default function PracticeScreen({
   const [pastePrompt, setPastePrompt] = useState<boolean>(() => initial?.pastePrompt ?? false);
   const [coach, setCoach] = useState<CoachResult | null>(() => initial?.coach ?? null);
   const [coachPlayed, setCoachPlayed] = useState<boolean>(() => initial?.coachPlayed ?? false);
+  const [coachDismissed, setCoachDismissed] = useState<boolean>(() => initial?.coachDismissed ?? false);
   const [retryText, setRetryText] = useState<string>(() => initial?.retryText ?? '');
   const [retryPasted, setRetryPasted] = useState<boolean>(() => initial?.retryPasted ?? false);
   const [nod, setNod] = useState<boolean>(() => initial?.nod ?? false);
@@ -133,6 +135,8 @@ export default function PracticeScreen({
   coachRef.current = coach;
   const coachPlayedRef = useRef(coachPlayed);
   coachPlayedRef.current = coachPlayed;
+  const coachDismissedRef = useRef(coachDismissed);
+  coachDismissedRef.current = coachDismissed;
   const retryTextRef = useRef(retryText);
   retryTextRef.current = retryText;
   const retryPastedRef = useRef(retryPasted);
@@ -174,6 +178,7 @@ export default function PracticeScreen({
       pastePrompt: pastePromptRef.current,
       coach: coachRef.current,
       coachPlayed: coachPlayedRef.current,
+      coachDismissed: coachDismissedRef.current,
       retryText: retryTextRef.current,
       retryPasted: retryPastedRef.current,
       nod: nodRef.current,
@@ -247,6 +252,7 @@ export default function PracticeScreen({
           setPastePrompt(cached.pastePrompt);
           setCoach(cached.coach);
           setCoachPlayed(nextStep === 'coach' && cached.coach !== null ? true : cached.coachPlayed);
+          setCoachDismissed(cached.coachDismissed);
           setRetryText(cached.retryText);
           setRetryPasted(cached.retryPasted);
           setNod(cached.nod);
@@ -260,6 +266,7 @@ export default function PracticeScreen({
           setPastePrompt(false);
           setCoach(null);
           setCoachPlayed(false);
+          setCoachDismissed(false);
           setRetryText('');
           setRetryPasted(false);
           setNod(false);
@@ -342,6 +349,7 @@ export default function PracticeScreen({
         pastePrompt: overrides?.pastePrompt ?? pastePrompt,
         coach: resolvedStep === 'coach' || resolvedStep === 'retry' ? nextCoach : null,
         coachPlayed: resolvedStep === 'coach' ? true : (overrides?.coachPlayed ?? coachPlayed),
+        coachDismissed: overrides?.coachDismissed ?? coachDismissed,
         retryText: overrides?.retryText ?? retryText,
         retryPasted: overrides?.retryPasted ?? retryPasted,
         nod: overrides?.nod ?? nod,
@@ -361,6 +369,7 @@ export default function PracticeScreen({
       pastePrompt,
       coach,
       coachPlayed,
+      coachDismissed,
       retryText,
       retryPasted,
       nod,
@@ -440,6 +449,7 @@ export default function PracticeScreen({
     setPastePrompt(false);
     setCoach(null);
     setCoachPlayed(false);
+    setCoachDismissed(false);
     setRetryText('');
     setRetryPasted(false);
     setNod(false);
@@ -517,6 +527,7 @@ export default function PracticeScreen({
     setPastePrompt(false);
     setCoach(null);
     setCoachPlayed(false);
+    setCoachDismissed(false);
     pushPracticeStep('coach', scenario.id);
     setStep('coach');
 
@@ -544,7 +555,7 @@ export default function PracticeScreen({
   };
 
   const handleCoachPlayed = useCallback(() => setCoachPlayed(true), []);
-  const handleDismissMove = useCallback(() => {}, []);
+  const handleDismissMove = useCallback(() => setCoachDismissed(true), []);
 
   const handleStartRetry = () => {
     retryReq.current++;
@@ -869,6 +880,7 @@ export default function PracticeScreen({
           coach={coach}
           checkin={classify(draft).level !== 'none'}
           played={coachPlayed}
+          dismissed={coachDismissed}
           onPlayed={handleCoachPlayed}
           onDismiss={handleDismissMove}
           onWrite={handleStartRetry}
@@ -893,7 +905,12 @@ export default function PracticeScreen({
   const nodCopy = showRetryBeam ? 'you left the choice with them' : "that's all you";
 
   return (
-    <section className="screen practice" data-testid="screen-practice" data-step="retry" aria-label="in your words">
+    <section
+      className={`screen practice${showRetryBeam ? ' pr-retry-beam' : ' pr-retry-heavy'}`}
+      data-testid="screen-practice"
+      data-step="retry"
+      aria-label="in your words"
+    >
       <div className="pr-top">
         <button type="button" className="back" data-testid="practice-retry-back" onClick={handleStepBack}>
           <BackChevron />
@@ -910,9 +927,11 @@ export default function PracticeScreen({
           <div className="pr-rw-beam">
             <Beam zone={retryZone} animate size="sm" nib calm={isRetryAmbiguous} />
           </div>
-          <h1 className="display">in your words</h1>
-          {move && <p className="pr-rw-move">{move.title}</p>}
-          {move && <p className="pr-rw-move-line">{move.line}</p>}
+          <div className="pr-rw-titles">
+            <h1 className="display">in your words</h1>
+            {!coachDismissed && move && <p className="pr-rw-move">{move.title}</p>}
+            {!coachDismissed && move && <p className="pr-rw-move-line">{move.line}</p>}
+          </div>
         </div>
       ) : (
         <div className="pr-rw-head">
@@ -922,8 +941,8 @@ export default function PracticeScreen({
           />
           <div className="pr-rw-titles">
             <h1 className="display">in your words</h1>
-            {move && <p className="pr-rw-move">{move.title}</p>}
-            {move && <p className="pr-rw-move-line">{move.line}</p>}
+            {!coachDismissed && move && <p className="pr-rw-move">{move.title}</p>}
+            {!coachDismissed && move && <p className="pr-rw-move-line">{move.line}</p>}
           </div>
         </div>
       )}
@@ -942,24 +961,27 @@ export default function PracticeScreen({
         </div>
       )}
 
-      <p className="pr-field-label">your reply</p>
-      <div className="pr-rw-field">
-        <InkText
-          value={retryText}
-          onChange={setRetryText}
-          testId="rewrite-input"
-          label="your reply"
-          mark={retryMark}
-          placeholder="type your reply"
-        />
+      <div className="pr-rw-editor-wrap">
+        <p className="pr-field-label">your reply</p>
+        <div className="pr-rw-field">
+          <InkText
+            value={retryText}
+            onChange={setRetryText}
+            testId="rewrite-input"
+            label="your reply"
+            mark={coachDismissed ? null : retryMark}
+            placeholder="type your reply"
+          />
+        </div>
+        {retryPasted && (
+          <p className="pr-warn" role="alert" data-testid="practice-retry-pasted-warn">
+            their text stays out. type yours.
+          </p>
+        )}
       </div>
 
-      {retryPasted ? (
-        <p className="pr-warn" role="alert" data-testid="practice-retry-pasted-warn">
-          their text stays out. type yours.
-        </p>
-      ) : (
-        <p className="pr-nod-line" aria-live="polite">
+      {!retryPasted && (
+        <p className={`pr-nod-line${showRetryNod ? ' is-shown' : ''}`} aria-live="polite">
           {showRetryNod && <span data-testid="nod">{nodCopy}</span>}
         </p>
       )}

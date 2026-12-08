@@ -190,12 +190,13 @@
   visibility: visible;
 }
 
-.coach-move-card.is-lifting {
-  z-index: 15;
-}
-
 .coach-move-card.is-pop {
   animation: coach-card-pop 0.34s cubic-bezier(0.2, 1.32, 0.4, 1) both;
+}
+
+.coach-move-card.is-beam-reveal,
+.coach-cta-wrap.is-beam-reveal {
+  animation: coach-beam-reveal 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .coach-move-card.is-dismissed {
@@ -719,6 +720,17 @@
   }
 }
 
+@keyframes coach-beam-reveal {
+  from {
+    transform: translateY(8px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
 @keyframes coach-slot-pop {
   from {
     transform: translateY(10px) scale(0.92);
@@ -764,7 +776,9 @@
   .coach-hl-bar.is-drawing,
   .coach-hl-bar.is-drawing::before,
   .coach-move-card.is-pop,
+  .coach-move-card.is-beam-reveal,
   .coach-cta-wrap.is-pop,
+  .coach-cta-wrap.is-beam-reveal,
   .coach[data-phase='card'] .coach-slot-mascot,
   .pose-sigh .m-puff,
   .beam-nib.is-level-nod .m-body {

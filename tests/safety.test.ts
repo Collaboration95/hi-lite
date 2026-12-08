@@ -1,6 +1,6 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { classify } from '../src/safety.ts';
+import { classify, shouldOpenClearRiskBridge } from '../src/safety.ts';
 
 describe('safety classifier: expanded crisis phrases', () => {
   for (const text of [
@@ -122,5 +122,32 @@ describe('safety classifier: expanded crisis phrases', () => {
     for (const input of inputs) {
       assert.deepEqual(classify(input), classify(input));
     }
+  });
+});
+
+describe('clear-risk bridge gate after Back', () => {
+  test('explicit Check or Copy always reopens bridge on unchanged clear-risk draft', () => {
+    assert.equal(shouldOpenClearRiskBridge('kms', 'explicit', null), true);
+    assert.equal(shouldOpenClearRiskBridge('kms', 'explicit', 'kms'), true);
+    assert.equal(shouldOpenClearRiskBridge('  kms  ', 'explicit', 'kms'), true);
+    assert.equal(
+      shouldOpenClearRiskBridge('Are you thinking about suicide?', 'explicit', 'Are you thinking about suicide?'),
+      true,
+    );
+  });
+
+  test('auto debounced prompt suppresses repeat open only for exact unchanged text', () => {
+    assert.equal(shouldOpenClearRiskBridge('kms', 'auto', null), true);
+    assert.equal(shouldOpenClearRiskBridge('kms', 'auto', 'kms'), false);
+    assert.equal(shouldOpenClearRiskBridge('  kms  ', 'auto', 'kms'), false);
+    assert.equal(shouldOpenClearRiskBridge('i might kms', 'auto', 'kms'), true);
+  });
+
+  test('never opens bridge for ambiguous, safe, or empty drafts', () => {
+    assert.equal(shouldOpenClearRiskBridge('', 'explicit', null), false);
+    assert.equal(shouldOpenClearRiskBridge('   ', 'auto', null), false);
+    assert.equal(shouldOpenClearRiskBridge('sian until want to die lah', 'explicit', null), false);
+    assert.equal(shouldOpenClearRiskBridge('dead tired tonight', 'explicit', null), false);
+    assert.equal(shouldOpenClearRiskBridge('dead tired tonight', 'auto', null), false);
   });
 });

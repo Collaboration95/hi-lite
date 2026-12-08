@@ -158,6 +158,12 @@ try {
   await shot(page, '06-rewrite-heavy-nod');
 
   await tid(page, 'copy').click();
+  await page.waitForFunction(
+    () =>
+      document.querySelector('[data-testid="copy-status"]')?.textContent?.includes('copied. opening the dramatised chat.'),
+    undefined,
+    WAIT_OPTS,
+  );
   await tid(page, 'screen-sent').waitFor(WAIT_OPTS);
   const sentHeadHeavy = (await page.locator('[data-testid="screen-sent"] header').textContent()) ?? '';
   if (!sentHeadHeavy.includes('dramatised chat')) throw new Error('missing dramatised chat header label');
@@ -223,6 +229,12 @@ try {
   await shot(page, '10-rewrite-opened-equal');
 
   await tid(page, 'copy').click();
+  await page.waitForFunction(
+    () =>
+      document.querySelector('[data-testid="copy-status"]')?.textContent?.includes('copied. opening the dramatised chat.'),
+    undefined,
+    WAIT_OPTS,
+  );
   await tid(page, 'screen-sent').waitFor(WAIT_OPTS);
   await tid(page, 'sent-composer').waitFor(WAIT_OPTS);
   const openedComposerText = (await tid(page, 'sent-composer-text').textContent()) ?? '';
@@ -270,6 +282,12 @@ try {
   await page.goto(`${BASE}?demo=1&clean=1&screen=rewrite&chip=opened`);
   await tid(page, 'screen-rewrite').waitFor(WAIT_OPTS);
   await tid(page, 'copy').click();
+  await page.waitForFunction(
+    () =>
+      document.querySelector('[data-testid="copy-status"]')?.textContent?.includes('copied. opening the dramatised chat.'),
+    undefined,
+    WAIT_OPTS,
+  );
   await tid(page, 'screen-sent').waitFor(WAIT_OPTS);
   await tid(page, 'sent-composer').waitFor(WAIT_OPTS);
   await tid(page, 'send-demo').click();
@@ -375,7 +393,8 @@ try {
   );
 
   // ---------- Contract checks ----------
-  // Dismiss closes card in place without navigating away from coach.
+  // Dismiss closes card in place without navigating away from coach,
+  // and persists through Edit for that same draft (no restored move box or lime mark until text changes).
   await page.goto(`${BASE}?demo=1&clean=1&screen=coach`);
   await tid(page, 'move-card').waitFor(WAIT_OPTS);
   await tid(page, 'hl-mark').waitFor(WAIT_OPTS);
@@ -387,6 +406,20 @@ try {
   await tid(page, 'write-reply').waitFor(WAIT_OPTS);
   if (coachCta === 'edit my reply') {
     await tid(page, 'move-card').waitFor({ state: 'hidden', timeout: 3000 });
+    await tid(page, 'write-reply').click();
+    await tid(page, 'screen-rewrite').waitFor(WAIT_OPTS);
+    if (await page.locator('[data-testid="screen-rewrite"] .rw-move-box').count()) {
+      throw new Error('dismissed move box reappeared on edit screen');
+    }
+    if (await page.locator('[data-testid="screen-rewrite"] .ink-back mark').count()) {
+      throw new Error('dismissed lime mark reappeared on edit screen');
+    }
+    const dismissedText = await tid(page, 'rewrite-input').inputValue();
+    if (!dismissedText.includes("don't stress bro")) {
+      throw new Error(`dismissed edit did not preserve user draft (got ${JSON.stringify(dismissedText)})`);
+    }
+    await tid(page, 'rewrite-input').fill(HEAVY_REWRITE);
+    await tid(page, 'nod').waitFor(WAIT_OPTS);
   }
 
   // ?bridge=1 opens bridge directly.
@@ -424,6 +457,17 @@ try {
   }
   const privacyOverflow = await tid(page, 'privacy').evaluate((el) => el.scrollWidth > el.clientWidth);
   if (privacyOverflow) throw new Error('privacy sheet has horizontal scroll overflow');
+  const privacyText = (await tid(page, 'privacy').textContent()) ?? '';
+  if (!privacyText.includes('fictional practice drafts may be sent to our server for one cue. use made-up details.')) {
+    throw new Error('privacy sheet missing updated practice copy');
+  }
+  if (!privacyText.includes('copy reply puts the text on your clipboard.')) {
+    throw new Error('privacy sheet missing clipboard copy line');
+  }
+  const clearBtnLabel = (await tid(page, 'privacy-clear').textContent())?.trim();
+  if (clearBtnLabel !== 'clear saved copy times and reset consent') {
+    throw new Error(`unexpected privacy clear label: ${JSON.stringify(clearBtnLabel)}`);
+  }
   await shot(page, '19-privacy');
 
   await tid(page, 'privacy-clear').click();
@@ -469,7 +513,23 @@ try {
   await tid(page, 'rewrite-input').fill('Kai: I want to kill myself tonight');
   await assertBridge(page);
 
-  // ---------- Bridge loop fix: "Are you thinking about suicide?" does not trap helper ----------
+  // ---------- Clear-risk gate stays active after Back on explicit Check & Copy ----------
+  await page.goto(`${BASE}?screen=draft&chip=heavy`);
+  await tid(page, 'screen-draft').waitFor(WAIT_OPTS);
+  await tid(page, 'draft-input').fill('kms');
+  await tid(page, 'check-draft').click();
+  await assertBridge(page);
+  await tid(page, 'bridge-close').click();
+  await tid(page, 'screen-draft').waitFor(WAIT_OPTS);
+  if ((await tid(page, 'draft-input').inputValue()) !== 'kms') {
+    throw new Error('draft was not preserved after bridge back');
+  }
+  await tid(page, 'check-draft').click();
+  await assertBridge(page);
+  await tid(page, 'bridge-close').click();
+  await tid(page, 'screen-draft').waitFor(WAIT_OPTS);
+
+  // ---------- Bridge loop fix: auto check stays debounced, explicit Copy still reopens bridge ----------
   const DIRECT_ASK = 'Are you thinking about suicide?';
   await page.goto(`${BASE}?screen=rewrite&chip=heavy`);
   await tid(page, 'screen-rewrite').waitFor(WAIT_OPTS);
@@ -490,6 +550,10 @@ try {
   if (activeAfterBridge.testId !== 'rewrite-input' || activeAfterBridge.pos !== DIRECT_ASK.length) {
     throw new Error(`caret not restored after closing bridge: ${JSON.stringify(activeAfterBridge)}`);
   }
+  await tid(page, 'copy').click();
+  await assertBridge(page);
+  await tid(page, 'bridge-close').click();
+  await tid(page, 'screen-rewrite').waitFor(WAIT_OPTS);
 
   // ---------- Browser Back: coach -> back -> draft (and bridge -> back -> screen) ----------
   await page.goto(`${BASE}?demo=1&clean=1&screen=situation`);
@@ -582,6 +646,12 @@ try {
   await tid(page, 'screen-rewrite').waitFor(WAIT_OPTS);
   await tid(page, 'rewrite-input').fill(HOSTILE_DRAFT);
   await tid(page, 'copy').click();
+  await page.waitForFunction(
+    () =>
+      document.querySelector('[data-testid="copy-status"]')?.textContent?.includes('copied. opening the dramatised chat.'),
+    undefined,
+    WAIT_OPTS,
+  );
   await tid(page, 'screen-sent').waitFor(WAIT_OPTS);
   await tid(page, 'send-demo').click();
   await tid(page, 'reply-copied').waitFor(WAIT_OPTS);
@@ -723,6 +793,19 @@ try {
   await desk.evaluate(() => document.fonts.ready);
   await tid(desk, 'move-card').waitFor(WAIT_OPTS);
   await tid(desk, 'hl-mark').waitFor(WAIT_OPTS);
+  const kaiStageMetrics = await desk.evaluate(() => {
+    const paper = document.querySelector('.coach-paper')?.getBoundingClientRect();
+    const textEl = document.querySelector('.coach-paper-text');
+    const textRect = textEl?.getBoundingClientRect();
+    const lh = textEl ? parseFloat(getComputedStyle(textEl).lineHeight) : 0;
+    return { paperW: paper?.width ?? 0, textH: textRect?.height ?? 0, lh };
+  });
+  if (kaiStageMetrics.paperW < 860) {
+    throw new Error(`1080p Kai draft column too narrow: ${JSON.stringify(kaiStageMetrics)}`);
+  }
+  if (kaiStageMetrics.lh > 0 && kaiStageMetrics.textH > kaiStageMetrics.lh * 1.6) {
+    throw new Error(`1080p Kai draft wrapped onto multiple lines: ${JSON.stringify(kaiStageMetrics)}`);
+  }
   await shot(desk, '16-desktop-coach-heavy');
 
   await desk.goto(`${BASE}?demo=1&clean=1&screen=coach&chip=opened`);
@@ -733,15 +816,109 @@ try {
     undefined,
     WAIT_OPTS,
   );
+  const beamCardOverlap = await desk.evaluate(() => {
+    const card = document.querySelector('[data-testid="move-card"]')?.getBoundingClientRect();
+    const beam = document.querySelector('[data-testid="beam"]')?.getBoundingClientRect();
+    if (!card || !beam) return true;
+    return !(card.right <= beam.left || card.left >= beam.right || card.bottom <= beam.top || card.top >= beam.bottom);
+  });
+  if (beamCardOverlap) throw new Error('1080p disclosure move-card overlaps beam');
   await shot(desk, '17-desktop-coach-opened');
 
   await desk.goto(`${BASE}?demo=1&clean=1&bridge=1`);
   await assertBridge(desk);
   await shot(desk, '18-desktop-bridge');
 
+  // 1080p privacy sheet sizing check
+  await desk.goto(`${BASE}?demo=1&clean=1&screen=situation`);
+  await tid(desk, 'privacy-entry').click();
+  await tid(desk, 'privacy').waitFor(WAIT_OPTS);
+  const priv1080 = await desk.evaluate(() => {
+    const card = document.querySelector('.privacy-card')?.getBoundingClientRect();
+    const li = document.querySelector('.privacy-list li');
+    const fs = li ? parseFloat(getComputedStyle(li).fontSize) : 0;
+    const talk = document.querySelector('[data-testid="talk-now"]')?.getBoundingClientRect();
+    return { cardW: card?.width ?? 0, fs, talkBottom: talk?.bottom ?? 0 };
+  });
+  if (priv1080.cardW > 801 || priv1080.fs < 22 || priv1080.fs > 24.5 || priv1080.talkBottom > 1080) {
+    throw new Error(`1080p privacy sizing out of spec: ${JSON.stringify(priv1080)}`);
+  }
+  await shot(desk, '22-desktop-privacy-1080');
+
   // Demo tag visible without ?clean=1.
   await desk.goto(`${BASE}?demo=1&screen=lock`);
   await tid(desk, 'demo-tag').waitFor(WAIT_OPTS);
+
+  // ---------- Stage 1280x720: practice retry + privacy + disclosure coach ----------
+  const compact = await browser.newContext({
+    viewport: { width: 1280, height: 720 },
+    deviceScaleFactor: 1,
+    permissions: ['clipboard-read', 'clipboard-write'],
+  });
+  const s720 = await compact.newPage();
+  watch(s720);
+
+  // Practice retry (Poly FYP groupmate) at 1280x720: next chat + talk to a person now both in frame on first render and with feedback.
+  await s720.goto(`${BASE}?demo=1&clean=1&practice=1`);
+  await s720.evaluate(() => document.fonts.ready);
+  await tid(s720, 'practice-card-fyp-groupmate').click();
+  await tid(s720, 'practice-try-awkward').click();
+  await tid(s720, 'check-draft').click();
+  await tid(s720, 'move-card').waitFor(WAIT_OPTS);
+  await tid(s720, 'write-reply').click();
+  await tid(s720, 'practice-next').waitFor(WAIT_OPTS);
+  await tid(s720, 'beam').waitFor(WAIT_OPTS);
+  const retryFirstRender = await s720.evaluate(() => {
+    const next = document.querySelector('[data-testid="practice-next"]')?.getBoundingClientRect();
+    const talk = document.querySelector('[data-testid="talk-now"]')?.getBoundingClientRect();
+    const beam = document.querySelector('[data-testid="beam"]')?.getBoundingClientRect();
+    return {
+      nextTop: next?.top ?? -1,
+      nextBottom: next?.bottom ?? 9999,
+      talkTop: talk?.top ?? -1,
+      talkBottom: talk?.bottom ?? 9999,
+      beamBottom: beam?.bottom ?? 9999,
+    };
+  });
+  if (
+    retryFirstRender.nextBottom > 720 ||
+    retryFirstRender.talkBottom > 720 ||
+    retryFirstRender.beamBottom > 720
+  ) {
+    throw new Error(`1280x720 practice retry clipped on first render: ${JSON.stringify(retryFirstRender)}`);
+  }
+  await tid(s720, 'rewrite-input').fill(OPENED_REWRITE);
+  await tid(s720, 'nod').waitFor(WAIT_OPTS);
+  const retryFeedback = await s720.evaluate(() => {
+    const next = document.querySelector('[data-testid="practice-next"]')?.getBoundingClientRect();
+    const talk = document.querySelector('[data-testid="talk-now"]')?.getBoundingClientRect();
+    const nod = document.querySelector('[data-testid="nod"]')?.getBoundingClientRect();
+    return {
+      nextBottom: next?.bottom ?? 9999,
+      talkBottom: talk?.bottom ?? 9999,
+      nodBottom: nod?.bottom ?? 9999,
+    };
+  });
+  if (retryFeedback.nextBottom > 720 || retryFeedback.talkBottom > 720 || retryFeedback.nodBottom > 720) {
+    throw new Error(`1280x720 practice retry clipped with feedback: ${JSON.stringify(retryFeedback)}`);
+  }
+  await shot(s720, '20-stage-720-practice-retry');
+
+  // Privacy sheet at 1280x720: <=800px column, 22-24px text, zero clipping.
+  await s720.goto(`${BASE}?demo=1&clean=1&screen=situation`);
+  await tid(s720, 'privacy-entry').click();
+  await tid(s720, 'privacy').waitFor(WAIT_OPTS);
+  const priv720 = await s720.evaluate(() => {
+    const card = document.querySelector('.privacy-card')?.getBoundingClientRect();
+    const li = document.querySelector('.privacy-list li');
+    const fs = li ? parseFloat(getComputedStyle(li).fontSize) : 0;
+    const talk = document.querySelector('[data-testid="talk-now"]')?.getBoundingClientRect();
+    return { cardW: card?.width ?? 0, fs, talkBottom: talk?.bottom ?? 0 };
+  });
+  if (priv720.cardW > 801 || priv720.fs < 22 || priv720.fs > 24.5 || priv720.talkBottom > 720) {
+    throw new Error(`1280x720 privacy sizing out of spec: ${JSON.stringify(priv720)}`);
+  }
+  await shot(s720, '21-stage-720-privacy');
 } catch (e) {
   failed = true;
   console.error(e);

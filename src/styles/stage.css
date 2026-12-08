@@ -6,7 +6,7 @@
 
 /* ---------- stage shell ---------- */
 .stage.stage-wide {
-  --stage-text-col: 820fr;
+  --stage-text-col: 880fr;
   --stage-art-col: 520fr;
   --stage-gap: 64px;
   --stage-head-h: 244px;
@@ -15,6 +15,7 @@
   --stage-sentence-size: 44px;
   --stage-sentence-lh: 1.32;
   --stage-sentence-pad: 26px 30px 28px;
+  --stage-coach-pad: 26px 30px 48px;
   --stage-beam-top: 16px;
   --stage-nib-w: 244px;
   --stage-nib-h: 262px;
@@ -44,7 +45,7 @@
 
 .stage.stage-wide .phone-stage {
   position: relative;
-  width: min(1452px, 95vw);
+  width: min(1512px, 95vw);
   height: 100vh;
   max-height: 100vh;
   background: transparent;
@@ -455,7 +456,7 @@
   --coach-text-size: var(--stage-sentence-size);
   margin-top: 0;
   min-height: 0;
-  padding: var(--stage-sentence-pad);
+  padding: var(--stage-coach-pad);
   border-width: 4px;
   border-radius: 28px;
   box-shadow: 0 8px 0 var(--ink);
@@ -1314,6 +1315,7 @@
 /* ---------- proportional scaling for 1366×768 (zero overflow, continuity preserved) ---------- */
 @media (max-width: 1520px), (max-height: 860px) {
   .stage.stage-wide {
+    --stage-text-col: 820fr;
     --stage-gap: 48px;
     --stage-head-h: 140px;
     --stage-draft-title-h: 46px;
@@ -1321,6 +1323,7 @@
     --stage-sentence-size: 36px;
     --stage-sentence-lh: 1.28;
     --stage-sentence-pad: 18px 22px 20px;
+    --stage-coach-pad: 18px 22px 40px;
     --stage-beam-top: 6px;
     --stage-nib-w: 192px;
     --stage-nib-h: 206px;
@@ -1810,6 +1813,7 @@
 /* ---------- short stage tuning for 1200×700 (zero overflow, bridge above y=670) ---------- */
 @media (max-width: 1280px), (max-height: 730px) {
   .stage.stage-wide {
+    --stage-text-col: 820fr;
     --stage-gap: 40px;
     --stage-head-h: 124px;
     --stage-draft-title-h: 40px;
@@ -1817,6 +1821,7 @@
     --stage-sentence-size: 32px;
     --stage-sentence-lh: 1.26;
     --stage-sentence-pad: 16px 20px 18px;
+    --stage-coach-pad: 16px 20px 38px;
     --stage-beam-top: 4px;
     --stage-nib-w: 170px;
     --stage-nib-h: 182px;
