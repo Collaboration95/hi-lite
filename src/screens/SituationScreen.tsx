@@ -31,8 +31,8 @@ export default function SituationScreen({ onPick, onUnsafe, onPractice, onTalk }
     <section className="screen situation" data-testid="screen-situation" aria-label="pick the situation">
       <div className="sit-head">
         <Mascot pose="peek" className="sit-mascot enter-hop" />
-        <h1 className="display">what's happening?</h1>
-        <p className="sub">their text stays out</p>
+        <h1 className="display">what happened?</h1>
+        <p className="sub">pick one. get a cue on your reply.</p>
       </div>
 
       <div className="chips">
