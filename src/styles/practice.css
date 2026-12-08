@@ -55,14 +55,6 @@
   text-overflow: ellipsis;
 }
 
-.pr-source {
-  font-size: 14px;
-  font-weight: 600;
-  letter-spacing: 0.01em;
-  color: var(--ink-soft, #524b73);
-  text-align: right;
-}
-
 /* ---------- step 1: pick ---------- */
 .pr-pick-head {
   display: flex;
@@ -322,139 +314,9 @@
   color: var(--ink, #2b2350);
 }
 
-/* ---------- step 3: coach ---------- */
-.pr-checkin {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 10px;
-  padding: 10px 13px;
-  border-radius: 16px;
-  background: var(--calm, #e6e5ea);
-  border: 2.5px solid var(--ink, #2b2350);
-  font-size: 15px;
-  font-weight: 600;
-}
-
-.pr-checkin-btn {
-  flex: none;
-  min-height: 36px;
-  padding: 6px 12px;
-  border-radius: 11px;
-  background: var(--paper, #fffdf8);
-  border: 2px solid var(--ink, #2b2350);
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--ink, #2b2350);
-}
-
-.pr-coach-paper {
-  margin-top: 4px;
-  padding: 16px 18px 18px;
-  background: var(--paper, #fffdf8);
-  border: 3px solid var(--ink, #2b2350);
-  border-radius: 22px;
-  box-shadow: 0 5px 0 var(--ink, #2b2350);
-}
-
-.pr-coach-paper.is-compact {
-  padding: 14px 16px 15px;
-}
-
-.pr-coach-paper-text {
-  font-family: var(--ui, 'Fredoka', ui-rounded, system-ui, sans-serif);
-  font-size: 22px;
-  font-weight: 500;
-  line-height: 1.44;
-  color: var(--ink, #2b2350);
-  white-space: pre-wrap;
-  overflow-wrap: break-word;
-}
-
-.pr-coach-paper.is-compact .pr-coach-paper-text {
-  font-size: 20px;
-  line-height: 1.4;
-}
-
-.pr-hl-mark {
-  color: var(--ink, #2b2350);
-  background: var(--hl, #e4ff3a);
-  border-radius: 6px;
-  padding: 1px 4px;
-  -webkit-box-decoration-break: clone;
-  box-decoration-break: clone;
-}
-
-.pr-beam-wrap {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  margin-top: 10px;
-}
-
-.pr-move-stage {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  margin-top: 18px;
-}
-
-.pr-move-stage.is-opened {
-  margin-top: 14px;
-}
-
-.pr-move-card {
-  position: relative;
-  z-index: 1;
-  width: 100%;
-  padding: 16px 18px 18px;
-  background: var(--paper, #fffdf8);
-  border: 3px solid var(--ink, #2b2350);
-  border-radius: 22px;
-  box-shadow: 0 6px 0 var(--ink, #2b2350);
-  animation: pr-pop 0.28s cubic-bezier(0.2, 1.35, 0.4, 1) both;
-}
-
-.pr-move-title {
-  font-family: var(--display, 'Titan One', 'Fredoka', system-ui, sans-serif);
-  font-weight: 400;
-  font-size: 26px;
-  line-height: 1.12;
-  color: var(--ink, #2b2350);
-}
-
-.pr-move-line {
-  margin-top: 6px;
-  font-size: 19px;
-  font-weight: 500;
-  line-height: 1.32;
-  color: var(--ink, #2b2350);
-}
-
-.pr-card-mascot {
-  position: relative;
-  z-index: 2;
-  width: 90px;
-  margin-top: -15px;
-}
-
-.pr-loading {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  margin-top: 26px;
-}
-
-.pr-loading-mascot {
-  width: 84px;
-}
-
-.pr-loading-text {
-  font-size: 16px;
-  font-weight: 600;
-  color: var(--ink-soft, #524b73);
+.pr-safety-line.is-returned {
+  font-size: 21.5px;
+  line-height: 1.24;
 }
 
 /* ---------- step 4: retry ---------- */
@@ -513,7 +375,7 @@
 }
 
 .pr-field-label {
-  margin-bottom: 6px;
+  margin-bottom: 10px;
   font-size: 15px;
   font-weight: 700;
   color: var(--ink-soft, #524b73);
@@ -559,17 +421,6 @@
   font-size: 19px;
 }
 
-@keyframes pr-pop {
-  from {
-    transform: translateY(14px) scale(0.94);
-    opacity: 0;
-  }
-  to {
-    transform: none;
-    opacity: 1;
-  }
-}
-
 @keyframes pr-rise {
   from {
     transform: translateY(8px);
@@ -582,7 +433,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pr-move-card,
   .pr-nod-line span {
     animation: none !important;
   }

@@ -1,21 +1,18 @@
-import { useEffect, useRef, useState, type ComponentProps, type ComponentType, type ReactNode } from 'react';
-import { checkRewrite, classify, looksPasted, practiceCoach } from '../engine';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { checkRewrite, classify, coachDraft, getFlags, looksPasted, practiceCoach } from '../engine';
 import { PRACTICE, type PracticeScenario } from '../practice';
 import { MOVES } from '../moves';
-import type { BeamZone, CoachResult, Span } from '../types';
-import Mascot from '../components/Mascot';
+import type { BeamZone, CoachResult } from '../types';
+import Beam from '../components/Beam';
 import InkText from '../components/InkText';
-import RawBeam from '../components/Beam';
+import Mascot from '../components/Mascot';
+import CoachScreen from './CoachScreen';
 import '../styles/practice.css';
 
-// Beam in the merged tree accepts nullable zone and a `nib` prop to render Nib on the plank.
-type BeamWithNibProps = Omit<ComponentProps<typeof RawBeam>, 'zone'> & {
-  zone: BeamZone | null;
-  nib?: boolean;
-};
-const Beam = RawBeam as unknown as ComponentType<BeamWithNibProps>;
-
 type Step = 'pick' | 'scenario' | 'coach' | 'retry';
+
+// Persists across App.tsx unmounting PracticeScreen while CrisisBridge is open.
+let safetyDrillReturnIdx: number | null = null;
 
 function isSafetyDrill(s: PracticeScenario): boolean {
   return Boolean(s.safetyDrill) || s.id === 'safety-drill' || s.id === 'facilitated-safety-drill';
@@ -23,54 +20,6 @@ function isSafetyDrill(s: PracticeScenario): boolean {
 
 function isOpenedScenario(s: PracticeScenario, coach: CoachResult | null): boolean {
   return s.situation === 'opened' || s.id === 'fyp-groupmate' || coach?.zone != null;
-}
-
-/** Trust UTF-16 offsets when exact; fall back to case-insensitive search if drifted. */
-function fixSpan(text: string, span: Span | null | undefined): Span | null {
-  if (!span || !span.text) return null;
-  if (
-    span.start >= 0 &&
-    span.end <= text.length &&
-    span.end > span.start &&
-    text.slice(span.start, span.end) === span.text
-  ) {
-    return span;
-  }
-  const idx = text.toLowerCase().indexOf(span.text.toLowerCase());
-  return idx >= 0 ? { start: idx, end: idx + span.text.length, text: text.slice(idx, idx + span.text.length) } : null;
-}
-
-/** Render draft text with lime <mark> spans for coach.highlight and optional coach.extra. */
-function renderMarkedDraft(text: string, highlight: Span | null | undefined, extra: Span | null | undefined): ReactNode {
-  const candidates = [fixSpan(text, highlight), fixSpan(text, extra)].filter((s): s is Span => s !== null);
-  if (candidates.length === 0) return text;
-
-  candidates.sort((a, b) => a.start - b.start || b.end - a.end);
-  const spans: Span[] = [];
-  for (const span of candidates) {
-    const prev = spans[spans.length - 1];
-    if (!prev || span.start >= prev.end) {
-      spans.push(span);
-    }
-  }
-
-  const parts: ReactNode[] = [];
-  let cursor = 0;
-  spans.forEach((span, idx) => {
-    if (span.start > cursor) {
-      parts.push(text.slice(cursor, span.start));
-    }
-    parts.push(
-      <mark key={`${span.start}-${span.end}`} className="pr-hl-mark" data-testid={idx === 0 ? 'hl-mark' : 'hl-mark-extra'}>
-        {text.slice(span.start, span.end)}
-      </mark>,
-    );
-    cursor = span.end;
-  });
-  if (cursor < text.length) {
-    parts.push(text.slice(cursor));
-  }
-  return parts;
 }
 
 function BackChevron() {
@@ -113,13 +62,13 @@ export default function PracticeScreen({
   onTalk(): void;
   onBridge(): void;
 }) {
-  const [step, setStep] = useState<Step>('pick');
-  const [scenarioIdx, setScenarioIdx] = useState<number>(0);
+  const [step, setStep] = useState<Step>(() => (safetyDrillReturnIdx !== null ? 'scenario' : 'pick'));
+  const [scenarioIdx, setScenarioIdx] = useState<number>(() => safetyDrillReturnIdx ?? 0);
+  const [safetyReturned, setSafetyReturned] = useState<boolean>(() => safetyDrillReturnIdx !== null);
   const [draft, setDraft] = useState('');
   const [pasted, setPasted] = useState(false);
-  const [ambiguous, setAmbiguous] = useState(false);
   const [coach, setCoach] = useState<CoachResult | null>(null);
-  const [coaching, setCoaching] = useState(false);
+  const [coachPlayed, setCoachPlayed] = useState(false);
   const [retryText, setRetryText] = useState('');
   const [retryPasted, setRetryPasted] = useState(false);
   const [nod, setNod] = useState(false);
@@ -130,20 +79,46 @@ export default function PracticeScreen({
 
   const scenario = PRACTICE[scenarioIdx] ?? PRACTICE[0];
 
+  useEffect(() => {
+    if (safetyDrillReturnIdx !== null) {
+      safetyDrillReturnIdx = null;
+    }
+  }, []);
+
+  const handleBackFromPractice = () => {
+    safetyDrillReturnIdx = null;
+    onBack();
+  };
+
+  const handleBackToPick = () => {
+    coachReq.current++;
+    retryReq.current++;
+    safetyDrillReturnIdx = null;
+    setSafetyReturned(false);
+    setStep('pick');
+  };
+
   const openScenario = (index: number) => {
     coachReq.current++;
     retryReq.current++;
+    safetyDrillReturnIdx = null;
     setScenarioIdx(index);
+    setSafetyReturned(false);
     setDraft('');
     setPasted(false);
-    setAmbiguous(false);
     setCoach(null);
-    setCoaching(false);
+    setCoachPlayed(false);
     setRetryText('');
     setRetryPasted(false);
     setNod(false);
     setRetryZone(null);
     setStep('scenario');
+  };
+
+  const handleOpenSafetyBridge = () => {
+    safetyDrillReturnIdx = scenarioIdx;
+    setSafetyReturned(true);
+    onBridge();
   };
 
   const handleCheckDraft = () => {
@@ -161,17 +136,19 @@ export default function PracticeScreen({
     }
 
     setPasted(false);
-    setAmbiguous(safety.level === 'ambiguous');
     setCoach(null);
-    setCoaching(true);
+    setCoachPlayed(false);
     setStep('coach');
 
     const reqId = ++coachReq.current;
-    void practiceCoach(scenario.id, trimmed)
+    const request = getFlags().demo
+      ? coachDraft(scenario.situation, draft).then((res) => ({ ...res, source: 'demo' as const }))
+      : practiceCoach(scenario.id, draft);
+
+    void request
       .then((res) => {
         if (reqId !== coachReq.current) return;
         setCoach(res);
-        setCoaching(false);
       })
       .catch(() => {
         if (reqId !== coachReq.current) return;
@@ -183,9 +160,11 @@ export default function PracticeScreen({
           zone: scenario.situation === 'opened' ? 'pity' : null,
           source: 'demo',
         });
-        setCoaching(false);
       });
   };
+
+  const handleCoachPlayed = useCallback(() => setCoachPlayed(true), []);
+  const handleDismissMove = useCallback(() => {}, []);
 
   const handleStartRetry = () => {
     retryReq.current++;
@@ -247,7 +226,7 @@ export default function PracticeScreen({
     return (
       <section className="screen practice" data-testid="screen-practice" data-step="pick" aria-label="practice">
         <div className="pr-top">
-          <button type="button" className="back" data-testid="practice-back" onClick={onBack}>
+          <button type="button" className="back" data-testid="practice-back" onClick={handleBackFromPractice}>
             <BackChevron />
             back
           </button>
@@ -294,11 +273,11 @@ export default function PracticeScreen({
       <section
         className="screen practice"
         data-testid="screen-practice"
-        data-step={safety ? 'safety-drill' : 'scenario'}
+        data-step={safety ? (safetyReturned ? 'safety-drill-done' : 'safety-drill') : 'scenario'}
         aria-label={scenario.title}
       >
         <div className="pr-top">
-          <button type="button" className="back" data-testid="practice-back-pick" onClick={() => setStep('pick')}>
+          <button type="button" className="back" data-testid="practice-back-pick" onClick={handleBackToPick}>
             <BackChevron />
             back
           </button>
@@ -321,18 +300,34 @@ export default function PracticeScreen({
           <>
             <div className="pr-safety-stage">
               <Mascot pose="capped" className="pr-safety-mascot" />
-              <p className="pr-safety-line">this one needs a person.</p>
+              <p
+                className={`pr-safety-line${safetyReturned ? ' is-returned' : ''}`}
+                data-testid={safetyReturned ? 'practice-safety-done' : 'practice-safety-prompt'}
+              >
+                {safetyReturned ? 'good call. bring in a person, together.' : 'this one needs a person.'}
+              </p>
             </div>
 
             <div className="pr-cta-block">
-              <button
-                type="button"
-                className="btn btn-ink"
-                data-testid="practice-open-bridge"
-                onClick={onBridge}
-              >
-                see the safety steps
-              </button>
+              {safetyReturned ? (
+                <button
+                  type="button"
+                  className="btn btn-ink"
+                  data-testid="practice-next"
+                  onClick={handleNextScenario}
+                >
+                  next chat
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className="btn btn-ink"
+                  data-testid="practice-open-bridge"
+                  onClick={handleOpenSafetyBridge}
+                >
+                  see the safety steps
+                </button>
+              )}
             </div>
 
             <div className="grow" />
@@ -401,87 +396,22 @@ export default function PracticeScreen({
     );
   }
 
-  // 3 · Coach result
+  // 3 · Coach result (real CoachScreen for full sigh → squeak → move card / Balance Beam animation)
   if (step === 'coach') {
-    const move = coach ? (MOVES[coach.move] ?? MOVES['name-weight']) : null;
-    const showBeam = Boolean(coach) && isOpenedScenario(scenario, coach);
-    const beamZone: BeamZone = coach?.zone ?? 'pity';
-    const sourceCaption = coaching ? 'checking…' : coach?.source === 'live' ? 'AI practice feedback' : 'scripted practice';
-
+    const caption = coach?.source === 'live' ? 'AI practice feedback' : 'scripted practice';
     return (
-      <section className="screen practice" data-testid="screen-practice" data-step="coach" aria-label="practice coach">
-        <div className="pr-top">
-          <button
-            type="button"
-            className="back"
-            data-testid="practice-back-scenario"
-            onClick={() => setStep('scenario')}
-          >
-            <BackChevron />
-            back
-          </button>
-          <span className="pr-source" data-testid="practice-source">
-            {sourceCaption}
-          </span>
-        </div>
-
-        {ambiguous && (
-          <div className="pr-checkin" role="note">
-            <span>not sure they&apos;re safe?</span>
-            <button type="button" className="pr-checkin-btn" onClick={onBridge}>
-              talk to a person
-            </button>
-          </div>
-        )}
-
-        <div
-          className={`pr-coach-paper${showBeam ? ' is-compact' : ''}`}
-          data-testid="practice-coach-draft"
-          aria-label="your draft"
-        >
-          <p className="pr-coach-paper-text">{renderMarkedDraft(draft, coach?.highlight, coach?.extra)}</p>
-        </div>
-
-        {coaching ? (
-          <div className="pr-loading" aria-live="polite">
-            <Mascot pose="ready" className="pr-loading-mascot" />
-            <p className="pr-loading-text">reading your draft…</p>
-          </div>
-        ) : (
-          <>
-            {showBeam && (
-              <div className="pr-beam-wrap">
-                <Beam zone={beamZone} animate size="lg" nib />
-              </div>
-            )}
-
-            {move && (
-              <div className={`pr-move-stage${showBeam ? ' is-opened' : ''}`}>
-                <div className="pr-move-card" data-testid="move-card">
-                  <h2 className="pr-move-title">{move.title}</h2>
-                  <p className="pr-move-line">{move.line}</p>
-                </div>
-                {!showBeam && <Mascot pose="card" className="pr-card-mascot" />}
-              </div>
-            )}
-          </>
-        )}
-
-        <div className="pr-cta-block">
-          <button
-            type="button"
-            className="btn btn-ink"
-            data-testid="write-reply"
-            disabled={coaching}
-            onClick={handleStartRetry}
-          >
-            write my reply
-          </button>
-        </div>
-
-        <div className="grow" />
-        <div className="foot">{talkFooter}</div>
-      </section>
+      <CoachScreen
+        situation={scenario.situation}
+        draft={draft}
+        coach={coach}
+        checkin={false}
+        played={coachPlayed}
+        onPlayed={handleCoachPlayed}
+        onDismiss={handleDismissMove}
+        onWrite={handleStartRetry}
+        onTalk={onTalk}
+        caption={caption}
+      />
     );
   }
 
@@ -546,7 +476,7 @@ export default function PracticeScreen({
             type="button"
             className="btn btn-plain"
             data-testid="practice-retry-back"
-            onClick={() => setStep('pick')}
+            onClick={handleBackToPick}
           >
             back
           </button>
