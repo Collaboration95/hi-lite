@@ -1,0 +1,7 @@
+{
+  "dependencies": {
+    "@fontsource/patrick-hand": "^5.3.1",
+    "@fontsource/permanent-marker": "^5.3.1",
+    "qrcode": "^1.5.4"
+  }
+}

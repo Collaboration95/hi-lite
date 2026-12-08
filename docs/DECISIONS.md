@@ -38,3 +38,6 @@ Keep: Vite/React/TS shell, PhoneFrame, Mascot SVG (extend poses: sigh, tilt), In
 
 ## D5 · Visual: Prompt Fu feel over the wireframe's monochrome
 The audited wireframe sets layout and copy. Style follows Prompt Fu (golden reference): cream, ink-navy outlines, chunky offset shadows, Titan One + Fredoka, one loud lime. Warm and calm; still and grey on the bridge.
+
+## D6 · Stage mode for projector and video (R3)
+2026-12-08 22:20 SGT. Sol (5/10 projector) and Astra both flag that the phone frame uses ~21% of a 1080p frame. Pick: keep the phone frame as the honest default and for "it's on your phone" shots; add a wide **stage mode** at ≥1200 px (and `?stage=1`) that drops the bezel for a centred ~1080 px canvas, two columns on coach/rewrite/sent, key quotes 42–46 px, cue titles 44 px, labels ≥24 px. CSS-only over the R2 DOM, so it lands in R3 after R2 settles the markup. Video uses stage mode for the wow beats, no zoom.

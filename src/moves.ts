@@ -2,14 +2,14 @@ import type { Move, MoveId, Situation } from './types';
 
 // Human-written. Draft copy pending practitioner review.
 export const MOVES: Record<MoveId, Move> = {
-  'name-weight': { id: 'name-weight', title: 'name the weight', line: 'say it sounds heavy before anything else' },
-  'say-what-you-hear': { id: 'say-what-you-hear', title: 'say what you hear', line: 'put what they feel into your words' },
+  'name-weight': { id: 'name-weight', title: 'name the weight', line: 'say what sounds hard, first' },
+  'say-what-you-hear': { id: 'say-what-you-hear', title: 'say what you hear', line: 'echo what you heard' },
   'ask-one-thing': { id: 'ask-one-thing', title: 'ask one thing', line: 'one open question, then wait' },
-  'dont-fix-yet': { id: 'dont-fix-yet', title: "don't fix yet", line: 'listen first, advice can wait' },
-  'offer-to-stay': { id: 'offer-to-stay', title: 'offer to stay', line: "let them know you're here now" },
-  'drop-the-at-least': { id: 'drop-the-at-least', title: "drop the 'at least'", line: 'skip the silver lining for now' },
-  'offer-choice': { id: 'offer-choice', title: 'offer choice, not pity', line: 'let them decide what changes' },
-  'keep-them-in': { id: 'keep-them-in', title: 'keep them in', line: 'thank them, then treat them the same' },
+  'dont-fix-yet': { id: 'dont-fix-yet', title: "don't fix yet", line: 'ask before you fix' },
+  'offer-to-stay': { id: 'offer-to-stay', title: 'offer to stay', line: "say you're here now" },
+  'drop-the-at-least': { id: 'drop-the-at-least', title: "drop the 'at least'", line: 'skip the silver lining' },
+  'offer-choice': { id: 'offer-choice', title: 'offer choice, not pity', line: 'let them choose what help they want' },
+  'keep-them-in': { id: 'keep-them-in', title: 'keep them in', line: 'thank them, then carry on as normal' },
 };
 
 export const SITUATIONS: Situation[] = [
@@ -20,7 +20,7 @@ export const SITUATIONS: Situation[] = [
 ];
 
 /** Quiet cue under the draft box for heavy-text chips (SPEC screen 2). */
-export const HEAVY_CUE = 'could "done" mean more? you can ask directly.';
+export const HEAVY_CUE = 'could it mean more? you can ask directly.';
 
 // Storyboard sample text (PACK.md). Fictional.
 export const DEMO = {
@@ -43,7 +43,7 @@ export const DEMO_OPENED = {
 // Never 6389 2222.
 export const SUPPORT = [
   { id: '995', name: '995', note: 'immediate danger', href: 'tel:995' },
-  { id: 'sos', name: 'SOS 1767', note: '24h call', href: 'tel:1767' },
+  { id: 'sos', name: 'SOS 1767', note: '24/7 call', href: 'tel:1767' },
   { id: 'caretext', name: 'SOS CareText', note: 'WhatsApp 9151 1767', href: 'https://wa.me/6591511767' },
   { id: 'mindline', name: 'mindline 1771', note: '24/7 call', href: 'tel:1771' },
   { id: 'mindline-wa', name: 'mindline WhatsApp', note: '+65 6669 1771', href: 'https://wa.me/6566691771' },

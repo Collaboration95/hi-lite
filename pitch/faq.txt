@@ -1,0 +1,50 @@
+HI-LITE: JUDGE Q&A (3 minutes)
+Each answer: how it works in steps, then the one line to say. [A#] = appendix card.
+
+1. Isn't this just ChatGPT? [A7]
+   1) A chat assistant writes a whole reply for you. 2) Hi-Lite returns one highlighted phrase and one move from a fixed, human-written library. 3) There is no rewrite button; the student types every word.
+   Say: "ChatGPT writes the reply. Hi-Lite never does. It points at one phrase and you fix it in your own voice."
+
+2. What happens if the friend is in crisis? [A3]
+   1) "I'm worried they may be unsafe" is the first and largest button, before any typing. 2) A deterministic safety gate checks the draft on the phone before anything else and opens the bridge on clear risk. 3) The bridge: you're not their counsellor, bring in an adult with them; danger now, call 995 first; SOS 1767, SOS CareText WhatsApp 9151 1767, mindline 1771. 4) "Talk to a person now" is on every screen, and the bridge is cached offline after first load.
+   Say: "Hi-Lite never handles a crisis. It hands the helper to a person, fast."
+
+3. Does the friend's message or data go anywhere? [A2, A8]
+   1) No accounts and no chat import; you pick a situation and type only your own reply. 2) An on-device blocker flags pasted friend quotes. 3) Everyday coaching is rules on the phone; the draft doesn't leave the device. 4) Only fictional practice drafts go to a server, which returns just a span, a beam zone and a move ID, never reply text. 5) Copying logs a content-free timestamp, only with consent.
+   Say: "Their text stays out. Real drafts stay on the phone."
+
+4. Is this a 1 am solo app? Why would youths use it after week one? [A6]
+   1) It starts at a table: a facilitator runs the Marker and Beam card game at a peer-supporter club, CCA or youth night. 2) Friends try one fictional draft and scan the card, so Hi-Lite is already in their pocket. 3) It's for the moments that come up, not daily streaks; there's nothing to keep "engaged" with.
+   Say: "You learn it with friends at a table, then it's there on the night you need it."
+
+5. How do you know it works? [A6, A1]
+   1) HAILEY (300 TalkLife peer supporters, RCT): feedback on drafts was linked to 19.6% more empathy; it also suggested rewrites, which we don't. 2) Hart's teen MHFA trial: intentions improved, measured helping didn't at 12 months, so we put help at the moment. 3) Our single cue for youths is untested; the pilot compares it to a static tip card.
+   Say: "The evidence says the moment matters. Our pilot tests whether one cue helps young people."
+
+6. What exactly will you measure? [A6]
+   1) Seven-day self-report: did an opportunity come up, and did you send a reply offering a choice? 2) After a disclosure, did you offer an equal choice? 3) In a facilitated fictional drill, did you complete the bridge and bring in an adult? 4) Blind ratings of fictional drafts, WHO-5 wellbeing, and attitude and help-seeking items on the Beyond the Label themes.
+   Say: "Behaviour first, self-reported at seven days, against a tip-card comparison."
+
+7. Who runs it and who pays? [A4]
+   1) Proposed first: adult peer supporters at an IHL; IMPART LEVEL and Youth Corps Singapore as possible facilitators; a JC cohort only after school consent arrangements. 2) Estimated S$380 to 620 a year for 1,000 active students (hosting S$30 to 50 a month, model use about S$18 a year for fictional practice). 3) Funding: NYC Young ChangeMakers and PAYM; year two, a campus wellness office could host it.
+   Say: "It's cheap because real drafts run on the phone. These partners are proposed, not signed."
+
+8. What about minors and PDPA? [A8]
+   1) Start with peer supporters aged 18 and over. 2) For any school pilot: age-appropriate privacy information, separate consent for research, guardian involvement agreed with the school's data protection officer, a way to withdraw and delete. 3) No accounts, nothing about the friend stored.
+   Say: "Adults first, schools only after consent arrangements with their DPO."
+
+9. What if it misreads Singlish? [A9]
+   1) Everyday coaching uses a phrase library and rules we can review line by line. 2) The cue is always dismissible. 3) Week one of the pilot is review by young people and practitioners, including ambiguous Singlish like "sian until want to die", which brings up a calm check-in with help already visible.
+   Say: "It's one dismissible hint, and youths review the phrase library before anyone uses it."
+
+10. Doesn't the Balance Beam judge people? [A5]
+   1) It never scores the friend, only the helper's draft. 2) Three positions: Avoid, Equal teammate, Pity. 3) It levels when the draft hands the choice back.
+   Say: "It catches kindness that takes over, so the teammate keeps their place."
+
+11. Have you talked to students? [A1]
+   1) Our figures come from named sources: the problem statement's Beyond the Label citation, Pang et al. on 940 Singapore students, MOH 2026. 2) A peer needs check is planned before the pilot; the demo scenes are dramatised.
+   Say: "Not yet at scale. The first pilot week is exactly that review."
+
+12. Why is the 94.1% figure reliable? [A1]
+   1) It's from the organisers' problem statement, citing Beyond the Label's FY2025 evaluation of programme participants. 2) We couldn't open the original evaluation, so we quote it as cited and don't call it a youth population rate.
+   Say: "We quote it exactly as the brief cites it, for programme participants."

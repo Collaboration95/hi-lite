@@ -1,0 +1,130 @@
+# Hi-Lite v2 pitch: hub brief
+
+Every lane reads this file. Copy on slides comes from here only. Lanes may not add claims or numbers that are not in it.
+
+## Must know
+
+| | |
+|---|---|
+| Optimising for | Winning Youth Impact Hack 2026, Mental Health track (Singapore). Weights: Needs 25% · Feasibility 25% · Existing solutions & innovation 20% · Social impact & sustainability 20% · Presentation 10%. Plus fit to the official HMW: "everyday experiences that help young people move from awareness of mental health to active empathy, inclusion and support". |
+| Slot | 5-min presentation + 3-min Q&A. The deck is also submitted as a PDF (≤ 20 MB, aim ≤ 5 MB) and narrated in a ≤ 5-min presentation video. Content must fit 5 min (~640 spoken words). |
+| Audience | Youth-sector panel (The Youth Side, NYC, partner orgs: CCSS, IMPART, Tagother for Good, PAYM Sengkang East). Mostly non-technical and protective of youths. Plain words, no tech jargon, safety visible. |
+| Ethos (picked) | **"Help a friend in your own words, and leave them the choice."** |
+| Golden demo run | below |
+| Must say | PS-outcome mapping · real needs (verified stats only) · comparison with existing SG options · feasibility (pilot partner, cost, safety: 995 / SOS 1767 / mindline 1771) · impact metrics · the demo moment · "Dramatised demo" on any staged scene |
+| Must not say | IMH 6389 2222 (never) · "AI therapist", diagnosis, clinical claims · that Hi-Lite is proven (the cue is untested; the pilot tests it) · BtL 94.1% as "of Singapore youth" · partners as confirmed (they are proposed) · that the app writes replies |
+
+Ethos drafts: (a) "Help a friend in your own words, and leave them the choice." **picked**: it carries both wow beats (your words = no rewrite; their choice = the beam) and outcomes ① and ②. (b) "The right words should come from you, not an app." (too anti-tech for a tech demo). (c) "Kindness that doesn't take over." (misses the frozen-helper half).
+Close bookend line (spoken and on the close slide): **"Your words. Their choice."**
+
+## Golden demo run (real values from the v2 app, `shots/`, commit 2eddee3)
+
+Path A, heavy text (outcome ①)
+- Lock screen 1:14, notification from **kai**: "honestly I'm so done lol"
+- Situation screen: first and largest "⚠ I'm worried they may be unsafe", then heavy text · they opened up · exhausted / numb · family / NS; subline "their text stays out"
+- Draft: "don't stress bro, sleep early can already"
+- Coach (caption "on-device rules"): Nib sighs, highlight squeaks under **"don't stress bro"**, one move card **"name the weight"** ("say it sounds heavy before anything else"), "no rewrite. your words."
+- Rewrite: "eh sounds damn heavy lah. still awake? want to vent or just sit on call?" (1:16 am), Nib nods
+- Sent: kai replies "actually yeah, can call for 10 mins?" (1:17 am) with the **Dramatised** label beside the bubble
+
+Path B, they opened up (outcome ②)
+- Draft: "poor thing, we'll take your slides"; highlight on **"poor thing"**
+- Balance Beam (Avoid ← Equal teammate → Pity) tips to **Pity**; move **"offer choice, not pity"** ("let them decide what changes")
+- Rewrite: "thanks for telling us. still keen on Part B or want to split?" Beam levels on **Equal teammate** with a wooden clack
+
+Path C, crisis bridge (outcome ③), from ⚠ or "talk to a person now" on every screen
+- Nib capped, grey, still. "You're not their counsellor. Bring in an adult *with* them."
+- **Danger now? Call 995 first.**
+- 1 If you feel able, ask directly. You can get help even if you can't ask or they go quiet. 2 Stay in touch if safe. Don't promise secrecy: "I care too much to keep this secret, so let's tell someone together." 3 If you think they might not be safe, bring in a trusted adult now, even if they say no.
+- SOS 1767 (24h call) · SOS CareText WhatsApp 9151 1767 · mindline 1771 (24/7 call) · mindline WhatsApp +65 6669 1771
+- "You don't have to carry this alone either."
+
+## Claims inventory (every number, with source; nothing else may appear)
+
+| # | Claim, slide wording | Source | Slide | Status |
+|---|---|---|---|---|
+| C1 | **94.1%** of Beyond the Label programme participants were aware of mental-health support and resources (FY2025), yet positive attitudes and willingness to seek help both declined | Official problem statement (organiser); secondary press (The Flux Media). Primary evaluation not opened | 2 | As cited in the brief. On-slide qualifier: "Beyond the Label FY2025, as cited in the problem statement". Never "of SG youth" |
+| C2 | **35.1%** of 940 Singapore students aged 14–18 anticipated most friends would see them as weak if they had a mental illness | Pang et al. 2017, BMJ Open, table 4, doi 10.1136/bmjopen-2017-016432 | 2 | VERIFIED |
+| C3 | MOH reported in 2026 that **70%** of young persons with mental-health symptoms did not seek professional support (2024 National Youth Mental Health Study) | MOH newsroom 2026 | script + appendix only | VERIFIED |
+| C4 | Singapore's 2023 National Mental Health and Well-Being Strategy calls for early, stigma-free support; its youth approach includes peer support and help-seeking skills; it says campaigns alone won't change attitudes (p. 22) | file.go.gov.sg strategy report 2023 pp. 5, 22 | script + appendix (logo-free mention on slide 2 allowed as a source line) | VERIFIED |
+| C5 | NUS researchers found attitudes, stigma and self-reliance relevant to young adults' help-seeking intentions in Singapore | NUS FASS, Chua & Lee 2024, doi 10.1080/29949769.2024.2442577 | script + appendix | PARTLY (sample unverified, don't state n) |
+| C6 | In a **300**-person TalkLife RCT, AI feedback on peer supporters' drafts was associated with **19.6%** higher conversational empathy (38.9% among those who found supporting hard). HAILEY also suggested rewrites; Hi-Lite's single cue is untested | Sharma et al. 2023, Nat Mach Intell, doi 10.1038/s42256-022-00593-2 | 8 | VERIFIED |
+| C7 | Teen Mental Health First Aid improved students' intended responses to a peer in a vignette; measured peer-helping behaviour did not significantly improve at 12 months | Hart et al. 2022, BMC Public Health, doi 10.1186/s12889-022-13554-6 | 8 | VERIFIED |
+| C8 | A review of 13 studies found no significant rise in suicidal thoughts after people were asked about suicide | Dazzi et al. 2014 | appendix (safety card) + notes | VERIFIED |
+| C9 | HPB trained over **2,200** IHL student peer supporters in 2023 | MOH speech, 7 Feb 2024 | 10 | VERIFIED (historical count, not active) |
+| C10 | Cost: about **S$380–620 a year** for hosting and model use at 1,000 active students (planning estimate: S$30–50/month hosting + ~S$18/yr model traffic for 120,000 fictional practice checks) | PACK §8 | 10 | ESTIMATE, say "estimate" in notes |
+| C11 | Pilot: 4 weeks. Week 1 practitioner + lived-experience review of copy, consent with host DPO, baseline. Weeks 2–3 Marker & Beam table game onboarding (Hi-Lite arm) vs static tip card (comparison arm). Day 7 self-report. Week 4 debrief | PACK §8 | 10 | PROPOSED |
+| C12 | Proposed partners: IHL peer supporters aged 18+ first; IMPART LEVEL and Youth Corps Singapore as facilitators; a JC Peer Support Leader cohort after school consent; PAYM Sengkang East / CCSS can run the paper card. Funding: NYC Young ChangeMakers, PAYM; year 2 an IHL wellness office covers hosting | PACK §8 | 10 | PROPOSED, not confirmed |
+| C13 | Measures: 7-day self-report "did an opportunity come up? did you send a reply offering a choice?"; equal-choice offer after a disclosure; bridge completion in a facilitated fictional drill + adult handoff; blind-rated fictional vignettes vs tip card; WHO-5; attitude + help-seeking willingness items on BtL themes. "Reply copied" = content-free local timestamp, opt-in | PACK §5 | 9 | PROPOSED |
+| C14 | Crisis lines: 995 (immediate danger) · SOS 1767 · SOS CareText WhatsApp 9151 1767 · mindline 1771 (WhatsApp +65 6669 1771). Never 6389 2222 | SOS, MOH | 6 | VERIFIED |
+| C15 | Built: live phone web app; everyday coaching runs on-device rules (draft never leaves the phone); fictional practice uses a server proxy that returns only `{span, zone, moveId}`, never reply text; deterministic safety gate + paste blocker run first; crisis bridge cached offline after first load | repo README, src/safety.ts | 3/10/appendix | REAL (this repo) |
+| C16 | Existing options: Beyond the Label half steps (campaign) · MOE Peer Support Leaders + HPB IHL peer supporters (training) · Kognito Friend2Friend (role-play sim) · Empact Chat Circles (scheduled listeners) · mindline 1771, SOS (professional help after) · HAILEY (suggests rewrites to adult TalkLife supporters) · general chat assistants (write the whole reply) | PACK §7 | 7 | VERIFIED descriptions |
+
+Simulated/staged: every chat scene (kai, the groupmate) is fictional. The incoming reply is scripted and carries **Dramatised** beside it. Slides showing staged scenes carry one small "Dramatised demo" qualifier.
+
+## Spine (11 slides + intro + appendix, 4:45 spoken)
+
+Headlines are fixed copy. Lanes may restyle, not reword (flag better copy in the return note instead).
+
+| # | Headline | Job (rubric) | One visual | Spoken |
+|---|---|---|---|---|
+| 0 | (empty → reveal "hi-lite" + Nib) | brand moment | the lane's reveal | greeting |
+| 1 | **We care. Then we type the wrong thing.** | felt two-sided problem + what it is (Needs) | two arrow rows. Row 1: kai "honestly I'm so done lol" → your draft "don't stress bro, sleep early can already" → friend goes quiet. Row 2: groupmate "I've been seeing a psychiatrist" → "poor thing, we'll take your slides" → teammate sidelined. Marker on "wrong thing". Bottom line: **"Hi-Lite coaches your reply to a friend. It never writes it."** Small "Dramatised demo" | yes |
+| 2 | **Awareness is high. Supportive action is not.** | Singapore needs (Needs 25%) | hero **94.1%** "aware of support and resources" with two falling arrows "positive attitudes ↓" "willingness to seek help ↓"; source line "Beyond the Label FY2025, as cited in the problem statement". Second, smaller: **35.1%** of SG students 14–18 expect friends to see them as weak (Pang 2017) | yes |
+| 3 | **Hi-Lite highlights one phrase. You write the reply.** | the idea in one picture (Innovation) | the signature: a draft "don't stress bro, sleep early can already" with the lime highlight squeaking under "don't stress bro", Nib holding one move card "name the weight", a struck-through "rewrite" button. Keyword row: on-device rules · one cue · your words | yes |
+| 4 | **"Don't stress bro" became "still awake?"** | demo beat 1: respectful action ① (Feasibility, Presentation) | 3 framed phones rising in sequence: coach-heavy (04) → rewrite-nod (06) → sent with Dramatised (07). Small "Dramatised demo" | yes, the wow |
+| 5 | **"Poor thing" tips to pity. A choice levels it.** | demo beat 2: inclusion ② | the Balance Beam big (Avoid · Equal teammate · Pity) tipping to Pity then levelling with a clack; phones coach-opened (09) → rewrite-equal (10) | yes |
+| 6 | **Worried they're unsafe? The first tap reaches a person.** | help-seeking ③, safety (Feasibility) | situation screen (02) with ⚠ first → bridge screen (13) with Nib capped grey. Big: **995 · SOS 1767 · mindline 1771**. This slide is still: no motion beyond arrival, greyer field | yes |
+| 7 | **Workshops come before. Hotlines come after. Hi-Lite is during.** | existing SG solutions (Existing solutions 20%) | a before → during → after timeline of the reply moment. Before: Beyond the Label · Peer Support Leaders · Kognito. After: mindline 1771 · SOS · counsellors. During: Hi-Lite. Under it one contrast row: chat assistants write the reply → Hi-Lite gives one cue, you write it | yes |
+| 8 | **Feedback on your own draft lifts empathy.** | evidence (Innovation, Needs) | hero **19.6%** "more empathy in replies" (300 TalkLife peer supporters, Sharma 2023) beside a faded card: "Teen MHFA: intentions up, helping unchanged at 12 months" (Hart 2022). Arrow: "so the cue sits at the reply" | yes |
+| 9 | **Each outcome becomes a reply we can count.** | PS mapping + impact metrics (Impact 20%) | three columns, word-labelled by outcome: **Respectful action** → reply offering a choice sent (7-day self-report) · **Inclusive spaces** → equal-choice offer after a disclosure · **Help-seeking as strength** → bridge completed, adult brought in. Footer row: vs a static tip card · blind-rated drafts · WHO-5 | yes |
+| 10 | **A four-week pilot with peer supporters, under S$620 a year.** | feasibility + sustainability (Feasibility 25%, Sustainability) | three zones as a flow: **Start** Marker & Beam table game → QR → Hi-Lite in your pocket · **Pilot** wk 1 review → wk 2–3 onboard vs tip card → day 7 check-in → wk 4 debrief, with peer supporters (HPB trained 2,200+ IHL peer supporters in 2023) · **Pay** S$380–620 / yr per 1,000 students; NYC Young ChangeMakers, PAYM; yr 2 IHL wellness office | yes |
+| 11 | **Your words. Their choice.** | close bookend | big QR (≥ 420 px) to the live app https://54-251-104-130.sslip.io, Nib happy, wordmark. "Try it" | yes |
+| A | Appendix | Q&A backup | numbered tiles: 1 Sources · 2 Data flow (on-device vs fictional cloud practice) · 3 Safety gate + bridge copy · 4 Cost assumptions · 5 Full comparison · 6 Pilot measures · 7 "Isn't this just ChatGPT?" · 8 Minors' consent + PDPA · 9 Singlish misreads · 0 Links | no |
+
+Each number appears on one slide only (94.1 and 35.1 on 2, 19.6 on 8, 2,200 and S$ on 10, crisis numbers on 6).
+
+## World bible (Hi-Lite's world, absorbed from the product)
+
+- **Brand**: Nib, a chunky lime-yellow felt-tip highlighter with stubby arms, big eyes, a clickable cap; poses: sweep-squeak, beam-tilt / card-hold, happy nod, capped grey (safety: still, matte, no jokes). Art: `pitch/shared/art/nib-*.svg|png`. Wordmark "hi-lite" lowercase in Titan One. Ink navy `#2b2350` outlines, solid offset "chunky" shadows (no blur), highlighter lime `#e4ff3a`-ish, cream app pages, Fredoka UI. Voice: lowercase, warm, Singlish-friendly ("their text stays out", "no rewrite. your words.", "equal teammate, not porcelain").
+- **The app's own backgrounds (never use as a slide field)**: cream `#fff7ec` / `#f3eee4` pages, navy lock screen `#241f48`, grey bridge `#e6e5ea`.
+- **Place**: a Singapore student at 1:14 am in an HDB bedroom, phone glow; a poly/JC group-project room with shared slides; a void deck; a peer-supporter club table (the Marker & Beam card game); the last train on the NEL viaduct.
+- **Hour**: 1:14 am → 1:17 am (the call) → morning. The pitch moves from a frozen late-night moment toward daylight.
+- **Objects and materials**: a highlighter and its cap, the squeak of felt on paper, lime streaks, index cards, sticky notes, a printed group-project slide "Part B", WhatsApp bubbles and typing dots, a see-saw/ruler on an eraser (the Balance Beam), a lock-screen notification, a QR card.
+- **Actors at the edge of attention**: a moth at the corridor light, a void-deck cat, the last train, a ceiling fan, one window that lights late, typing dots that start and stop, a second highlighter cap rolling.
+- **The data's own shape**: the draft (text), the highlight span, three beam zones, a fixed move library (cards), the 7-day questions.
+- **Verbs**: highlight squeaks, cap clicks shut, beam tips and clacks level, bubbles arrive, letters retype, a window lights.
+
+## Diversity matrix (one row per lane; no two rows share more than two cells)
+
+| Lane | World (where) | Colour journey | Reveal | Carry device | Type | Component grammar | Layout grammar |
+|---|---|---|---|---|---|---|---|
+| v1 **Highlighter** (product world) | Nib's world: every slide is a page Nib is marking | deep ink-violet night → grape → magenta-berry → teal → highlighter-lime daylight at the close | Nib squeaks one lime stroke across the empty field; the stroke leaves "hi-lite"; the cap clicks on | one lime highlighter stroke that travels: each slide's stroke starts where the last slide's ended and lands on that slide's felt phrase (the stroke IS the marker device) | Titan One headlines + Fredoka | chunky ink-outlined sticker cards with solid offset shadows (the product's grammar) | centred sticker compositions, Nib beside the visual as presenter |
+| v2 **1:14 am, Sengkang** (place journey) | an HDB estate at night: blocks, void deck, a playground see-saw, the NEL viaduct with the last train; one lit window is kai's | 1:14 am blue-teal night → 1:17 the lit window warms → pre-dawn violet → 6:45 apricot-pink morning at the close | windows light one by one across a block, the last one lights, a notification "honestly I'm so done lol" rises from it and resolves into "hi-lite" | a camera pan along one long painted HDB panorama while the sky shifts hour by hour | Fredoka 700 headlines, Titan One numerals | lock-screen notification cards and chat bubbles with soft depth floating in the sky | painted scene fills the slide; headline in the sky, content at street level |
+| v3 **The project table** (tactile) | the group-project / peer-supporter club table where Marker & Beam is played | self-healing cutting-mat green → teal felt → mustard kraft → cork at the close | a highlighter cap pops off with a click and the word is swiped in lime onto an index card that slaps onto the mat | a wooden ruler balanced on an eraser along the bottom of every slide that tilts to each slide's mood (avoid / pity) and clacks level on the close | a marker handwriting face (Permanent Marker or Patrick Hand, local woff2) + Fredoka | index cards, sticky notes, masking tape, printed phone cut-outs, game cards | objects laid on the table at slight angles; headline written on a strip of masking tape |
+| v4 **Draft swarm** (data-born wild card) | the draft itself: real drafts' letters are the material | continuous hue rotation: hot coral (problem) → deep blue (needs) → electric violet (demo) → slate, desaturated and still (safety) → teal (evidence) → green (pilot) → lime (close) | "honestly I'm so done lol" types out, then the letters scatter and re-form into "hi-lite" with a lime highlight | a glyph swarm: the draft's letters reform into each slide's figure (≤ 1.2 s), point-field pack adapted to glyphs | Fredoka + a mono (JetBrains Mono / IBM Plex Mono) for draft text | luminous text-field cards, a blinking caret, typing dots, chips | the visual is the full slide; headline over it |
+
+## Shared assets (`pitch/shared/`)
+
+- `screens/NN-*.png` v2 app at 390 × 844 @2x (780 × 1688): 01 lock · 02 situation · 03 draft heavy · 04 coach heavy · 05 rewrite start · 06 rewrite nod · 07 sent heavy (Dramatised) · 08 draft opened · 09 coach opened (beam on Pity) · 10 rewrite opened (Equal teammate) · 11 sent opened · 12/13 bridge · 14 practice · 15–17 desktop stage 1920 × 1080. Always in `.phone` frames.
+- `art/nib-{happy,sweep,tilt,card,capped}.svg|png`, `favicon.svg`, `architecture.png` (appendix only).
+- `fonts/` Titan One 400, Fredoka 400–700 (woff2, OFL).
+
+## Links
+
+- Live app: https://54-251-104-130.sslip.io (serves v2 once the build thread merges v2 to main)
+- Repo: https://github.com/Collaboration95/hi-lite
+- Deck: `pitch/<pick>/index.html` · PDF: `media/deck.pdf` (final)
+
+## Feedback tracker
+
+| # | From | Item | Status |
+|---|---|---|---|
+| F1 | brief | "Dramatised demo" label on every staged scene | open |
+| F2 | brief | never 6389 2222 | open |
+| F3 | panel (FINAL_EVAL) | "1 am friction / solo app": show the group-first Marker & Beam table game | open, slide 10 |
+| F4 | panel | "teen in charge of a crisis checklist": show "You're not their counsellor. Bring in an adult with them." | open, slide 6 |
+
+## Rounds
+
+- R0 21:31 SGT: brief read, heartbeat set, shared assets captured, spine written. Launching 4 Opus lanes.

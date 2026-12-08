@@ -38,6 +38,8 @@ export interface Span {
 export interface CoachResult {
   /** The phrase to highlight (the squeak). null if nothing to flag. */
   highlight: Span | null;
+  /** Optional second phrase marked after the first (e.g. the take-over "we'll take your slides" in a pity draft). */
+  extra?: Span | null;
   /** Optional phrase Nib sighs at first (the laugh beat). Heavy-text only. */
   sigh: Span | null;
   move: MoveId;
