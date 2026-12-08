@@ -71,3 +71,11 @@
 2. Pilot observability: privacy sheet doesn't show saved copy count; safety drill has no facilitator debrief.
 3. Media not yet made.
 **Next:** R8c (judges' small items), then pre-media deploy ~06:30 and media at 07:00.
+
+## Round 9 · 01:40 SGT · new angles: frame-level motion/audio + accessibility/PWA
+**Scores:** Sol video (frame audit) 8.6/10 · Astra technical feasibility (a11y/robustness/PWA) 6.5/10 · Lighthouse local launch page 100/100/100 (perf/a11y/best practices).
+**Top 3 weaknesses**
+1. Short / zoomed / landscape screens hide actions (320×568, 200% text, 844×390).
+2. Bridge keyboard focus skips 995; Start over leaves stale history; SW not registered on loopback preview.
+3. One-frame Nib size flash at sweep handoff; sent footer jumps; squeak keeps playing into the bridge.
+**Next:** R9a (Sol motion/audio) + R9b (Astra a11y/robustness) → merge → judges R10.
