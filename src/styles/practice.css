@@ -452,6 +452,22 @@
   line-height: 1.24;
 }
 
+.pr-safety-debrief {
+  margin-top: 10px;
+  max-width: 34ch;
+  font-size: 14.5px;
+  font-weight: 500;
+  line-height: 1.38;
+  color: var(--ink-soft, #524b73);
+}
+
+.stage-wide .phone-stage .practice .pr-safety-debrief {
+  margin-top: 14px;
+  max-width: 44ch;
+  font-size: 20px;
+  line-height: 1.36;
+}
+
 /* ---------- step 4: retry ---------- */
 .pr-rw-head {
   display: flex;

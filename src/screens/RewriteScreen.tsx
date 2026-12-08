@@ -291,7 +291,7 @@ export default function RewriteScreen({
           />
           <span className="rw-consent-copy">
             <span className="rw-consent-label">save copy times on this device</span>
-            <span className="rw-consent-desc">only the time is saved.</span>
+            <span className="rw-consent-desc">only the time is saved, never your text.</span>
           </span>
         </label>
 
