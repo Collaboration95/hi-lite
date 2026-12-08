@@ -56,3 +56,4 @@ One line per round or heartbeat. Newest last. Times SGT.
 - 00:49 · FOR SLIDES (session not reachable): appendix slide 15 headline 'Your draft never leaves the phone' → 'Your real draft never leaves the phone' (practice drafts go to /api/llm). [team name] in pitch/script.txt still open.
 - 00:57 · R8b merged (458 tests ✓; fixed shots.mjs direct-ask assertions for new copy). Slides fixed deck slide 15 (a9810bd). MILESTONE DEPLOY main@171ad87 live ✓ (decided-to-die → 422 safety). Launching R8c.
 - 00:58 · heartbeat: R8c running; not BLOCKED; nothing to start.
+- 01:04 · local preview :5181 hit its background limit; restarted (2 h limit, task bbggspbcf).
