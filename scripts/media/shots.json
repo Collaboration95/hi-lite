@@ -333,12 +333,12 @@
             },
             {
               "start": 32.0,
-              "end": 37.9,
+              "end": 37.85,
               "text": "On-device rules · Scripted student typing",
               "position": "lower-left"
             },
             {
-              "start": 37.9,
+              "start": 37.85,
               "end": 42.0,
               "text": "Copied into the demo chat",
               "position": "lower-left"
