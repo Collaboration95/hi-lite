@@ -57,3 +57,4 @@ Click, → or Space: next · ← back · 0: empty intro (press once to play the 
 - 02:31 SGT: R10b app screens. Build loop's video pipeline now reads pitch/script.txt and media/deck.pdf pp.1–12, so keep script markers and page order stable.
 - 02:58 SGT: frame-audit fixes (dramatised labels standardised + slide 7 bubble label, slide 5/6 bottom clipping); script slide 4 'copy the reply' (no WhatsApp). media/deck.pdf refreshed.
 - 03:35 SGT: Astra video trust review applied (safety contacts labelled, headlines 6/7, practice disclosure on 3, risk wording on 1, dramatised labels, source lines, cost scope). Script updated; build loop regenerates VO.
+- 05:00 SGT: slide 6 shows the full bridge; dramatised pill opaque navy, also on slide 9; slide 5 edge cleaned. media/deck.pdf refreshed.
