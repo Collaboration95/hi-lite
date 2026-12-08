@@ -34,3 +34,25 @@
 **Authorship and clinical claims.** Across the exports, Hi-Lite highlights a phrase and offers a cue. The student writes the revised words, copies them and uses a separate demo send action. The practice sample is identified as fictional. The psychiatrist is part of a character’s disclosure. No video claims the app diagnoses, provides therapy, writes a reply or has demonstrated a clinical outcome.
 
 **Review scope.** Inspected frames decoded from each delivery MP4, including every presentation slide, the embedded demo, both standalone chats, privacy disclosure, bridge and three pending-beam beats. Compared the muxed captions with the SRT and checked an independent, word-timed transcription of the encoded narration. Speech timings quoted above are approximate. SHA-256 prefixes are `f7b202532838` (presentation), `3e62f8b07b7f` (SRT), `0b059a4f3c1a` (demo) and `63a7b9a7cc48` (walkthrough).
+
+## Re-check (v3)
+
+**RELEASE.** All three presentation findings are resolved. No must-fix remains. The reviewed MP4 runs **4:54.733**, within the five-minute limit. SHA-256 prefixes are `f6760e51e8ae` for the MP4 and `68b76319abcd` for the SRT.
+
+**Slide 6.** Decoded frames at 2:36, 2:51 and 3:07 show the complete landscape bridge. “Danger now? Call 995 first.” appears above all four contacts. The cards read SOS call **1767**, SOS CareText WhatsApp **9151 1767**, mindline call **1771** and mindline WhatsApp **+65 6669 1771**. Both numbered steps and the closing “You don’t have to carry this alone either” are fully in frame. The narration and captions give the three call numbers in order and direct viewers to the separate WhatsApp numbers on screen. The retired number does not appear.
+
+**Caption timing.** Compared the embedded cue starts with an independent local word-timed transcription and the waveform of the final AAC. Spoken phrase onsets below are approximate. At 2:50.3 the emergency caption is active as the narrator gives 995. At 4:25.8 the training-count caption is active as the narrator gives the count.
+
+| Cue | Phrase | Embedded cue start | Spoken onset |
+|---:|---|---:|---:|
+| 42 | The screen says | 2:44.960 | 2:44.9 |
+| 43 | Danger now | 2:49.380 | 2:49.1 |
+| 44 | Then SOS | 2:52.040 | 2:52.1 |
+| 45 | Use the call numbers | 2:57.140 | 2:57.0 |
+| 67 | We’d invite adult peer supporters | 4:22.163 | 4:22.2 |
+| 68 | HPB trained over 2,200 | 4:24.703 | 4:24.5 |
+| 69 | The pilot is four weeks | 4:30.403 | 4:30.5 |
+
+The default English `mov_text` track demuxed to 75 cues. Every cue’s text, line breaks, start and end matched the delivered SRT to the millisecond.
+
+**Fiction labels.** Slide 9 shows the scene-wide “Dramatised demo” badge and the local “dramatised” label on the quoted reply at 3:48, 4:03 and 4:12. Decoded frames also show the scene badge on slides 1, 3, 4, 5, 7 and 11 and during both Kai’s and Mei’s portions of the embedded demo. The standalone demo and walkthrough SHA-256 prefixes still match the reviewed v2 exports.

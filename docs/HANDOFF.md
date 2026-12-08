@@ -1,18 +1,18 @@
 # Hi-Lite v2 handoff
 
-Status: DRAFT (03:45 SGT, 9 Dec). This draft gets finalised after the 06:30 release deploy, the live UAT and the final media renders.
+Status: **FINAL** (04:55 SGT, 9 Dec). The app is frozen and live at main@f14de00. All three videos are signed off: Sol 8.8 / 9.1 / 9.0, and Astra RELEASE on all three. Only the user items below remain.
 
 ## Submission checklist (deadline 12:00 SGT, Wed 9 Dec)
 
 | Deliverable | Where | Status |
 |---|---|---|
-| Slide deck (PDF) | `media/deck.pdf` (slides session, `pitch/`) | Final from the slides session at 09:30 |
+| Slide deck (PDF) | `media/deck.pdf` (slides session, `pitch/`) | Current 32dda37. The slides session may refresh it at 09:30 (e.g. team name) |
 | Presentation video, ≤5 min | `media/hi-lite-presentation.mp4` (+ `media/hi-lite-presentation.srt`) | Done: 4:55, 12.7 MB, −16 LUFS, word-aligned soft English subs, 36 s demo splice, deck 32dda37. Re-render only if the deck or script changes (e.g. team name) |
 | Product demo video, 45 s | `media/hi-lite-demo.mp4` | Done: 45 s, 2.8 MB |
 | Walkthrough video, 82 s | `media/hi-lite-walkthrough.mp4` | Done: 82 s, 4.3 MB, with callouts |
-| Live app | https://hi-lite.54-251-104-130.sslip.io/ | Live |
+| Live app | https://hi-lite.54-251-104-130.sslip.io/ | Live at main@f14de00 (R11d). Live UAT logged in `docs/audits/uat-live.md` |
 | Team particulars + organiser form | Organiser form | **User** |
-| Team name in the pitch opener | `pitch/script.txt` line 5 `[team name]` | **User**. Then the VO gets regenerated with `node scripts/media/pres/vo.mjs` (or `--team-name "…"`) |
+| Team name in the pitch opener | `pitch/script.txt` line 5 `[team name]` | **User**. Then the VO gets regenerated with `node scripts/media/pres/vo.mjs --team-name "…"`, and the presentation is re-rendered and promoted (see Media pipeline) |
 
 ## Open items only the user can close
 
@@ -77,7 +77,7 @@ bash scripts/check-secrets.sh
 | R10 | 8.63 | 9.20 | – | 7.5 |
 | Video drafts v1 | – | – | demo 8.5 · walkthrough 8.8 · presentation 7.5 | demo/walkthrough revise · presentation hold → fixed |
 | R11 (release) | 8.73 (package 8.8) | 9.30 | – | 7 → structural fail-closed fixes R11b–d |
-| Final videos v2 | – | – | presentation 8.8 · demo 9.1 · walkthrough 9.0 | demo + walkthrough RELEASE · presentation REVISE (captions, slide 6/9) → fixed in final render |
+| Final videos v2 | – | – | presentation 8.8 · demo 9.1 · walkthrough 9.0 | demo + walkthrough RELEASE · presentation REVISE (captions, slide 6/9) → fixed (deck 32dda37 + word-aligned subtitles); Astra re-check RELEASE |
 
 Details are in `docs/EVAL.md` and `docs/audits/`.
 
