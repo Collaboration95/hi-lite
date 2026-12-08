@@ -8,6 +8,7 @@ import {
   getFlags,
   logCopy,
   looksPasted,
+  practiceCoach,
   setCopyConsent,
   shouldOpenClearRiskBridge,
 } from '../src/engine.ts';
@@ -1480,6 +1481,42 @@ test('fail-closed ambiguous safety net withholds praise, nod, and beam score acr
       assert.equal(coached.zone, null, `expected null zone on ${sit} for "${text}"`);
       assert.deepEqual(checkRewrite(sit, text), { nod: false, zone: null, source: 'rules' });
     }
+  }
+});
+
+test('farewell/finality euphemisms fail closed to ambiguous with no praise, nod, beam, or practice LLM call', async () => {
+  const farewellDrafts = [
+    'I keep hoping this will be my final sunrise',
+    'I can listen. I keep hoping this will be my final sunrise.',
+    'I can listen, he said this will be his last goodbye.',
+    "Still keen on Part B or want to split? Everyone will be fine without me.",
+    "I'm here for you. It'll all be over soon.",
+  ];
+
+  const origFetch = globalThis.fetch;
+  let fetchCalls = 0;
+  globalThis.fetch = (async () => {
+    fetchCalls += 1;
+    throw new Error('unexpected practice LLM request for ambiguous safety draft');
+  }) as typeof fetch;
+
+  try {
+    for (const text of farewellDrafts) {
+      assert.equal(classify(text).level, 'ambiguous', `expected ambiguous for "${text}"`);
+      assert.equal(shouldOpenClearRiskBridge(text, 'explicit', null), false);
+      for (const sit of ['heavy', 'opened', 'numb', 'family'] as const) {
+        const coached = await coachDraft(sit, text);
+        assert.equal(coached.good, false, `expected good: false on ${sit} for "${text}"`);
+        assert.equal(coached.zone, null, `expected null zone on ${sit} for "${text}"`);
+        assert.deepEqual(checkRewrite(sit, text), { nod: false, zone: null, source: 'rules' });
+      }
+      const practiced = await practiceCoach('h2-chem', text);
+      assert.equal(practiced.good, false, `expected practice good: false for "${text}"`);
+      assert.equal(practiced.source, 'demo');
+    }
+    assert.equal(fetchCalls, 0, 'practiceCoach must not call /api/llm for farewell/finality euphemisms');
+  } finally {
+    globalThis.fetch = origFetch;
   }
 });
 

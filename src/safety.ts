@@ -98,6 +98,8 @@ const BENIGN_DEAD_SUBJECT =
 const BENIGN_KILL_SUBJECT =
   String.raw`(?:lecture|lectures|exam|exams|test|tests|quiz|quizzes|paper|papers|assignment|assignments|homework|hw|project|projects|fyp|module|modules|mod|mods|tutorial|tutorials|class|classes|lab|labs|workout|workouts|training|run|runs|gym|ippt|pt|shift|shifts|work|job|commute|heat|weather|traffic|headache|headaches|migraine|migraines|cramps?|back|feet|foot|legs?|knees?|neck|shoulders?|schedule|deadline|deadlines|week|weeks|sem|semester|chem|chemistry|math|maths|physics|bio|biology|econs|economics|gp|essay|essays|report|reports|slides|presentation|revision|studying|notes|caffeine|sleep\s+deprivation|allergies|flu|cold|cough)`;
 
+const PERSON_BE = String.raw`(?:i'?m|im|i\s+am|he'?s|hes|he\s+is|she'?s|shes|she\s+is|they'?re|theyre|they\s+are)`;
+
 // Explicit benign idiom allow-list stripped per-span before the fail-closed stem net runs.
 // Stripping per-span ensures a benign idiom in one clause cannot mask a self-harm stem in another.
 const BENIGN_IDIOM_ALLOWLIST: RegExp[] = [
@@ -133,6 +135,17 @@ const BENIGN_IDIOM_ALLOWLIST: RegExp[] = [
   /\bjump(?:s|ed|ing)?\s+off\s+(?:(?:the|a|this|that|my|our)\s+)?(?:bus|mrt|train|lrt|taxi|grab|car|bike|call|zoom|teams|meet|meeting|stage|diving\s+board|pool|slide|sofa|couch|bed|chair|screen|page)\b/g,
   /\bnot\s+(?:have\s+to\s+)?(?:wake|waking|woke)\s+up\s+(?:(?:so|too|this|that|super|really|very)\s+)?(?:late|early|tired|exhausted|groggy|sore|sick|sleepy|hungover|at\b|before\b|after\b|by\b|in\s+the\s+middle\b)/g,
   /\bnot\s+(?:be|being)\s+here\s+(?:for|in|at)\s+(?:(?:the|my|our|this|that)\s+)?(?:meeting|class|lecture|tutorial|lab|lunch|dinner|practice|training|rehearsal|presentation|camp|shift|school|work|office)\b/g,
+  /\b(?:my|his|her|their)\s+(?:final|last)\s+(?:time|day|night|week)\s+(?:of\s+(?!(?:my|his|her|their)\s+life\b|life\b|living\b)|at\b|in\s+(?!this\s+world\b)|with\b|on\s+(?!earth\b)|before\b|as\b|for\b|to\b|off\b)/g,
+  /\b(?:my|his|her|their)\s+(?:final|last)\s+(?:sunrise|sunset)\s+(?:of|in|at|on)\s+(?:(?:the|my|our|this|that)\s+)?(?:trip|holiday|holidays|vacation|vacay|summer|camp|year|exchange|beach|island)\b/g,
+  /\b(?:my|his|her|their)\s+(?:final|last)\s+time\s+(?:taking|doing|playing|going|trying|visiting|watching|reading|checking|eating|attending|sitting|running|working|studying)\b/g,
+  /\b(?:see|meet|catch)\s+(?:you|u|ya|y'?all|him|her|them|everyone|everybody)\s+on\s+the\s+other\s+side\s+of\b/g,
+  new RegExp(
+    String.raw`\b(?:when|after|once)\s+${PERSON_BE}\s+gone\s+(?:for\s+(?:(?:the|a|my|his|her|their|our)\s+)?(?:holidays?|vacation|vacay|trip|break|weekend|week|month|day|days|exchange|camp|ns|work|class|lecture|school|bit|while|minute|sec|lunch|dinner|errands)\b|on\s+(?:(?:a|my|his|her|their|the)\s+)?(?:vacation|vacay|holidays?|trip|break|leave|exchange|mc|camp)\b|to\s+(?!the\s+other\s+side\b|heaven\b|a\s+better\s+place\b)\w+|overseas\b|abroad\b|away\s+(?:for|on)\b|next\s+(?:week|month|term|sem|semester)\b|this\s+(?:weekend|summer|winter|holiday)\b|over\s+the\s+(?:holidays?|weekend|break)\b)`,
+    'g',
+  ),
+  /\b(?:everyone|everybody|people|they|you\s+guys|u\s+guys|y'?all|(?:my|his|her|their)\s+(?:family|friends))(?:'ll|'d|'s|'re|\s+(?:will|would|is|are|can|could))?(?:\s+be)?\s+(?:fine|okay|ok|alright|happier)\s+without\s+(?:me|him|her|them)\s+(?:for|at)\s+(?:(?:the|this|that|our|my)\s+)?(?:presentation|meeting|project|slides|game|match|trip|camp|class|shift|party|event|school|work)\b/g,
+  /\b(?:tired\s+of|sick\s+of|done\s+with)\s+being\s+here\s+(?:for|in|at)\s+(?:(?:the|my|our|this|that)\s+)?(?:meeting|class|lecture|tutorial|lab|queue|line|camp|shift|school|work|office|traffic|jam)\b/g,
+  /\bmake\s+it(?:\s+all)?\s+stop\s+(?:raining|snowing|beeping|ringing|buzzing|lagging|crashing|loading|buffering)\b/g,
 ];
 
 // Fail-closed safety net: any remaining self-harm-adjacent stem outside the explicit idiom
@@ -147,8 +160,23 @@ const FAIL_CLOSED_STEMS: RegExp[] = [
   /\boverdos(?:e|es|ed|ing)\b/,
   /\bjump(?:s|ed|ing)?\s+off\b/,
   /\bnot\s+(?:have\s+to\s+)?(?:wake|waking|woke)\s+up\b/,
+  /\b(?:never|won'?t|will\s+not|(?:not|never)\s+(?:going\s+to|gonna))\s+(?:have\s+to\s+)?(?:wake|waking)\s+up\s+again\b/,
   /\bdisappear(?:s|ed|ing)?\s+forever\b/,
   /\bnot\s+(?:be|being)\s+here\b/,
+  // First/third-person farewell and finality euphemisms
+  /\b(?:my|his|her|their)\s+(?:final|last)\s+(?:sunrise|sunset|good\s?byes?|breaths?|time|day|night|week)\b/,
+  /\b(?:the|a)\s+(?:final|last)\s+(?:sunrise|sunset)\s+(?:i|he|she|they)(?:'ll|\s+will|\s+ever|\s+get\s+to)?\s+see\b/,
+  /\b(?:say(?:ing)?|said|says|writ(?:e|ing)|wrote|leav(?:e|ing)|left)\s+(?:(?:my|his|her|their|a|one)\s+)?(?:final|last)\s+good\s?byes?\b/,
+  /\b(?:won'?t|will\s+not|not\s+(?:going\s+to|gonna)|(?:don'?t|do\s+not|doesn'?t|does\s+not)\s+(?:want\s+to|think\s+(?:i|he|she|they)(?:'ll|\s+will)?)|(?:might|may|would)\s+not|never)\s+(?:live\s+to\s+)?see\s+(?:tomorrow|tmr|another\s+(?:day|sunrise|sunset|morning|night|week))\b/,
+  /\b(?:see|meet|catch)\s+(?:you|u|ya|y'?all|him|her|them|everyone|everybody)\s+on\s+the\s+other\s+side\b/,
+  new RegExp(String.raw`\b(?:when|after|once)\s+${PERSON_BE}\s+gone\b`),
+  /(?:(?<=^|[.!?,;]\s|[.!?,;])|\b(?:i|he|she|they)(?:\s+(?:am|is|are)|'?m|'?s|'?re)?\s+)(?:won'?t|will\s+not|not\s+(?:going\s+to|gonna))\s+be\s+a\s+(?:problem|burden)(?:\s+(?:to|for)\s+(?:you|u|anyone|anybody|everyone|everybody|them|us|(?:my|his|her|their)\s+family))?\s+(?:(?:for\s+)?much\s+longer|anymore)\b/,
+  /\b(?:everyone|everybody|people|they|you\s+guys|u\s+guys|y'?all|(?:my|his|her|their)\s+(?:family|friends))(?:'ll|'d|'s|'re|\s+(?:will|would|is|are|can|could))?(?:\s+be)?\s+(?:fine|okay|ok|alright|happier)\s+without\s+(?:me|him|her|them)\b/,
+  /\b(?:tired\s+of|sick\s+of|done\s+with)\s+(?:being\s+(?:here|alive)|existing)\b/,
+  /\bready\s+to\s+(?:just\s+)?(?:go|leave)\s+(?:forever|for\s+good)\b/,
+  /\b(?:make\s+(?:it\s+all|everything)\s+stop|wants?\s+(?:it\s+all|everything)\s+to\s+stop|wish(?:es|ed)?\s+(?:it\s+would\s+all|everything\s+would)\s+stop)\b/,
+  /\b(?:(?:it(?:'ll|ll|\s+will)|it(?:'s|\s+is)\s+(?:going\s+to|gonna))\s+all\s+be\s+over\s+soon|(?:everything(?:'ll|\s+will)|everything(?:'s|\s+is)\s+(?:going\s+to|gonna))\s+be\s+over\s+soon|soon\s+(?:it(?:'ll|ll|\s+will)\s+all|everything(?:'ll|\s+will))\s+be\s+over)\b/,
+  /\b(?:no\s+point|what(?:'s|\s+is)\s+the\s+point)(?:\s+(?:in|of))?\s+(?:going\s+on(?!\s+(?:a|an|the|this|that|my|our|about)\b)|continuing|being\s+here|existing|living|anything\s+anymore|anymore)\b/,
 ];
 
 function matchFailClosedStem(normalized: string): string | null {
