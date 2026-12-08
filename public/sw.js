@@ -1,4 +1,4 @@
-const CACHE = 'hi-lite-v3';
+const CACHE = 'hi-lite-v4';
 
 function parseHtmlAssets(html) {
   const urls = new Set();
@@ -25,7 +25,14 @@ async function precacheAppShell() {
   const cache = await caches.open(CACHE);
   await cache.addAll(['/']);
 
-  const urls = new Set(['/manifest.webmanifest', '/favicon.svg']);
+  const urls = new Set([
+    '/manifest.webmanifest',
+    '/favicon.svg',
+    '/card.html',
+    '/card/nib-sweep.svg',
+    '/card/nib-happy.svg',
+    '/card/nib-capped.svg',
+  ]);
 
   const rootRes = await fetch(new Request('/', { cache: 'reload' }));
   if (rootRes.ok) {

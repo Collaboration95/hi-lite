@@ -9,6 +9,125 @@ const MAX_BODY_BYTES = 4096;
 const MAX_DRAFT_CHARS = 600;
 const SERVER_TIMEOUT_MS = 8000;
 const MAX_COMPLETION_TOKENS = 512;
+const RATE_LIMIT_WINDOW_MS = 60_000;
+const RATE_LIMIT_PER_IP = 20;
+const RATE_LIMIT_GLOBAL = 300;
+
+export interface RateLimitOptions {
+  windowMs?: number;
+  perIpLimit?: number;
+  globalLimit?: number;
+  now?: () => number;
+}
+
+export interface RateLimitDecision {
+  allowed: boolean;
+  retryAfterSeconds?: number;
+}
+
+export interface RateLimiter {
+  check(ip: string): RateLimitDecision;
+  prune(now?: number): void;
+  trackedIpCount(): number;
+}
+
+export interface LlmPluginOptions {
+  rateLimit?: RateLimitOptions;
+}
+
+export function getClientIp(req: Pick<IncomingMessage, 'headers' | 'socket'>): string {
+  const forwarded = req.headers?.['x-forwarded-for'];
+  const raw = Array.isArray(forwarded) ? forwarded[0] : forwarded;
+  if (typeof raw === 'string') {
+    const first = raw.split(',')[0]?.trim();
+    if (first) return first;
+  }
+  const remote = req.socket?.remoteAddress?.trim();
+  return remote || 'unknown';
+}
+
+function pruneTimestamps(timestamps: number[], cutoff: number): void {
+  let firstValid = 0;
+  while (firstValid < timestamps.length && timestamps[firstValid] <= cutoff) {
+    firstValid++;
+  }
+  if (firstValid > 0) {
+    timestamps.splice(0, firstValid);
+  }
+}
+
+export function createRateLimiter(options: RateLimitOptions = {}): RateLimiter {
+  const windowMs = options.windowMs ?? RATE_LIMIT_WINDOW_MS;
+  const perIpLimit = options.perIpLimit ?? RATE_LIMIT_PER_IP;
+  const globalLimit = options.globalLimit ?? RATE_LIMIT_GLOBAL;
+  const nowFn = options.now ?? Date.now;
+
+  const globalHits: number[] = [];
+  const ipHits = new Map<string, number[]>();
+  let lastPruneAt = nowFn();
+
+  const prune = (now = nowFn()) => {
+    const cutoff = now - windowMs;
+    pruneTimestamps(globalHits, cutoff);
+    for (const [ip, hits] of ipHits) {
+      pruneTimestamps(hits, cutoff);
+      if (hits.length === 0) {
+        ipHits.delete(ip);
+      }
+    }
+    lastPruneAt = now;
+  };
+
+  const check = (ip: string): RateLimitDecision => {
+    const now = nowFn();
+    const cutoff = now - windowMs;
+
+    if (now - lastPruneAt >= windowMs || ipHits.size > globalLimit) {
+      prune(now);
+    } else {
+      pruneTimestamps(globalHits, cutoff);
+    }
+
+    const existing = ipHits.get(ip);
+    if (existing) {
+      pruneTimestamps(existing, cutoff);
+      if (existing.length === 0) {
+        ipHits.delete(ip);
+      }
+    }
+
+    if (globalHits.length >= globalLimit) {
+      const oldest = globalHits[0] ?? now;
+      return {
+        allowed: false,
+        retryAfterSeconds: Math.max(1, Math.ceil((oldest + windowMs - now) / 1000)),
+      };
+    }
+
+    const currentIpHits = ipHits.get(ip);
+    if (currentIpHits && currentIpHits.length >= perIpLimit) {
+      const oldest = currentIpHits[0] ?? now;
+      return {
+        allowed: false,
+        retryAfterSeconds: Math.max(1, Math.ceil((oldest + windowMs - now) / 1000)),
+      };
+    }
+
+    globalHits.push(now);
+    if (currentIpHits) {
+      currentIpHits.push(now);
+    } else {
+      ipHits.set(ip, [now]);
+    }
+    return { allowed: true };
+  };
+
+  return {
+    check,
+    prune,
+    trackedIpCount: () => ipHits.size,
+  };
+}
 
 /** Prefer the newest numbered GPT family, then nano over mini, then the canonical ID. */
 export function pickModel(ids: string[]): string | null {
@@ -61,10 +180,11 @@ export function parseJsonObject(text: string): unknown {
   return null;
 }
 
-export function llmPlugin(apiKey: string, configuredModel = ''): Plugin {
+export function llmPlugin(apiKey: string, configuredModel = '', options: LlmPluginOptions = {}): Plugin {
   let modelPromise: Promise<string | null> | undefined;
   const noReasoningEffort = new Set<string>();
   const useLegacyMaxTokens = new Set<string>();
+  const rateLimiter = createRateLimiter(options.rateLimit);
 
   const getModel = (signal: AbortSignal): Promise<string | null> => {
     if (configuredModel.trim()) return Promise.resolve(configuredModel.trim());
@@ -98,6 +218,15 @@ export function llmPlugin(apiKey: string, configuredModel = ''): Plugin {
     };
 
     if (req.method !== 'POST') return send(405, { error: 'method' });
+
+    const limit = rateLimiter.check(getClientIp(req));
+    if (!limit.allowed) {
+      if (limit.retryAfterSeconds !== undefined) {
+        res.setHeader('retry-after', String(limit.retryAfterSeconds));
+      }
+      return send(429, { error: 'rate_limited' });
+    }
+
     if (!apiKey) return send(503, { error: 'no-key' });
 
     let body: unknown;
