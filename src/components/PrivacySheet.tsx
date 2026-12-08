@@ -1,0 +1,97 @@
+import { useEffect, useRef, useState } from 'react';
+import { clearLocalData } from '../metrics';
+import TalkNow from './TalkNow';
+import '../styles/privacy.css';
+
+const PRIVACY_LINES = [
+  "your draft is checked on this phone. it isn't sent anywhere.",
+  'practice chats are fictional. they go to our server to get one cue. no names.',
+  'no accounts. no chat import.',
+  'copy times are saved only if you tick the box. no text.',
+  'not therapy. not a diagnosis. worried someone is unsafe? use talk to a person now.',
+] as const;
+
+interface Props {
+  onClose: () => void;
+  onTalk: () => void;
+}
+
+/** Privacy & about sheet. Prompt Fu style: cream, ink, thick outlines, plain short lines. */
+export default function PrivacySheet({ onClose, onTalk }: Props) {
+  const [cleared, setCleared] = useState(false);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+
+  useEffect(() => {
+    headingRef.current?.focus({ preventScroll: true });
+  }, []);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        onCloseRef.current();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
+  const handleClear = () => {
+    clearLocalData();
+    setCleared(true);
+  };
+
+  return (
+    <section className="screen privacy" data-testid="privacy" aria-labelledby="privacy-heading">
+      <button type="button" className="back" data-testid="privacy-close" onClick={onClose}>
+        <svg viewBox="0 0 20 20" aria-hidden="true">
+          <path
+            d="M12.5 4 6.5 10l6 6"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.6"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+        back
+      </button>
+
+      <h1 id="privacy-heading" ref={headingRef} tabIndex={-1} className="display privacy-heading">
+        what stays on your phone
+      </h1>
+
+      <div className="privacy-card">
+        <ul className="privacy-list">
+          {PRIVACY_LINES.map((line) => (
+            <li key={line}>
+              <span className="privacy-bullet" aria-hidden="true" />
+              <span>{line}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div className="privacy-actions">
+        <button
+          type="button"
+          className="btn btn-plain privacy-clear"
+          data-testid="privacy-clear"
+          onClick={handleClear}
+        >
+          clear data on this phone
+        </button>
+        <p className="privacy-status" role="status" aria-live="polite" data-testid="privacy-status">
+          {cleared ? 'cleared.' : ''}
+        </p>
+      </div>
+
+      <div className="grow" />
+      <div className="foot">
+        <TalkNow onClick={onTalk} />
+      </div>
+    </section>
+  );
+}

@@ -1,0 +1,144 @@
+/* Privacy & about sheet + situation footer links.
+ * Prompt Fu style: cream paper, thick ink outlines, solid chunky shadows, Titan One heading, Fredoka body.
+ */
+
+/* ---------- Situation screen footer links ---------- */
+.sit-links {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.sit-links .link {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.sit-links-dot {
+  color: var(--ink-soft);
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1;
+  user-select: none;
+}
+
+.sit-links .sit-privacy {
+  color: var(--ink-soft);
+  font-weight: 500;
+  text-decoration-color: currentColor;
+  text-decoration-thickness: 1.5px;
+}
+
+.sit-links .sit-privacy:hover {
+  color: var(--ink);
+}
+
+/* ---------- Privacy sheet ---------- */
+.privacy {
+  background: var(--cream);
+  color: var(--ink);
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.privacy-heading {
+  margin-top: 6px;
+  font-size: 30px;
+  line-height: 1.08;
+  border-radius: 10px;
+}
+
+.privacy-heading:focus {
+  outline: none;
+}
+
+.privacy-heading:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.privacy-card {
+  margin-top: 18px;
+  padding: 18px 18px 18px 16px;
+  background: var(--paper);
+  border: 3px solid var(--ink);
+  border-radius: 22px;
+  box-shadow: var(--chunk-lg);
+}
+
+.privacy-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.privacy-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.38;
+  color: var(--ink);
+}
+
+.privacy-bullet {
+  width: 11px;
+  height: 11px;
+  margin-top: 6px;
+  flex: none;
+  border-radius: 3px;
+  background: var(--hl);
+  border: 2.5px solid var(--ink);
+}
+
+.privacy-actions {
+  margin-top: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.privacy-clear {
+  min-height: 48px;
+  padding: 13px 16px;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.privacy-status {
+  min-height: 24px;
+  margin-top: 10px;
+  text-align: center;
+  font-size: 15.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+@media (max-height: 760px) {
+  .privacy-heading {
+    font-size: 27px;
+  }
+
+  .privacy-card {
+    margin-top: 14px;
+    padding: 14px 16px;
+  }
+
+  .privacy-list {
+    gap: 10px;
+  }
+
+  .privacy-list li {
+    font-size: 15px;
+    line-height: 1.34;
+  }
+
+  .privacy-actions {
+    margin-top: 14px;
+  }
+}

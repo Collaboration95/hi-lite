@@ -11,6 +11,10 @@ const OUT = new URL('../shots/', import.meta.url).pathname;
 
 const HEAVY_REWRITE = 'eh sounds damn heavy lah. still awake? want to vent or just sit on call?';
 const OPENED_REWRITE = 'thanks for telling us. still keen on Part B or want to split?';
+const NUMB_DRAFT = 'just sleep it off bro, tmr will be better';
+const NUMB_REWRITE = "sounds like you're running on empty. want company on call or just space tonight?";
+const FAMILY_DRAFT = 'at least you still got a roof over your head';
+const FAMILY_REWRITE = 'that clash sounds rough. want to rant or want me to just listen?';
 const WAIT_OPTS = { timeout: 10000 };
 
 function freePort() {
@@ -316,6 +320,106 @@ try {
     await tid(page, `screen-${s}`).waitFor(WAIT_OPTS);
     if (!(await tid(page, 'talk-now').count())) throw new Error(`no talk-now on ${s}`);
   }
+
+  // ---------- Privacy & about sheet + clear local data ----------
+  await page.goto(`${BASE}?demo=1&clean=1&screen=situation`);
+  await tid(page, 'screen-situation').waitFor(WAIT_OPTS);
+  for (const id of ['practice-entry', 'privacy-entry']) {
+    const box = await tid(page, id).boundingBox();
+    if (!box || box.width < 44 || box.height < 44) {
+      throw new Error(`${id} target smaller than 44x44 (${box ? `${box.width}x${box.height}` : 'missing'})`);
+    }
+  }
+  await page.evaluate(() => {
+    localStorage.setItem('hilite.copyConsent', '1');
+    localStorage.setItem('hilite.copies', JSON.stringify(['2026-01-01T00:00:00.000Z']));
+  });
+  await tid(page, 'privacy-entry').click();
+  await tid(page, 'privacy').waitFor(WAIT_OPTS);
+  const privacyFocus = await page.evaluate(() => ({
+    tag: document.activeElement?.tagName,
+    text: document.activeElement?.textContent?.trim(),
+  }));
+  if (privacyFocus.tag !== 'H1' || privacyFocus.text !== 'what stays on your phone') {
+    throw new Error(`privacy heading not focused on open (got ${JSON.stringify(privacyFocus)})`);
+  }
+  const privacyOverflow = await tid(page, 'privacy').evaluate((el) => el.scrollWidth > el.clientWidth);
+  if (privacyOverflow) throw new Error('privacy sheet has horizontal scroll overflow');
+  await shot(page, '19-privacy');
+
+  await tid(page, 'privacy-clear').click();
+  await page.waitForFunction(
+    () => document.querySelector('[data-testid="privacy-status"]')?.textContent?.trim() === 'cleared.',
+    undefined,
+    WAIT_OPTS,
+  );
+  const remainingStorage = await page.evaluate(() => ({
+    copies: localStorage.getItem('hilite.copies'),
+    consent: localStorage.getItem('hilite.copyConsent'),
+  }));
+  if (remainingStorage.copies !== null || remainingStorage.consent !== null) {
+    throw new Error(`clearLocalData did not remove storage keys: ${JSON.stringify(remainingStorage)}`);
+  }
+
+  await page.keyboard.press('Escape');
+  await tid(page, 'screen-situation').waitFor(WAIT_OPTS);
+  await page.waitForFunction(
+    () => document.activeElement?.getAttribute('data-testid') === 'privacy-entry',
+    undefined,
+    WAIT_OPTS,
+  );
+  await tid(page, 'privacy-entry').click();
+  await tid(page, 'privacy').waitFor(WAIT_OPTS);
+  await tid(page, 'privacy-close').click();
+  await tid(page, 'screen-situation').waitFor(WAIT_OPTS);
+
+  // ---------- Safety first: pasted crisis draft & rewrite open crisis bridge ----------
+  await page.goto(`${BASE}?screen=draft&chip=heavy`);
+  await tid(page, 'screen-draft').waitFor(WAIT_OPTS);
+  await tid(page, 'draft-input').fill('Kai: I want to kill myself tonight');
+  await tid(page, 'check-draft').click();
+  await assertBridge(page);
+  await tid(page, 'bridge-close').click();
+  await tid(page, 'screen-draft').waitFor(WAIT_OPTS);
+  if (await page.locator('[data-testid="screen-draft"] .warn').count()) {
+    throw new Error('paste warning appeared instead of crisis bridge for pasted crisis draft');
+  }
+
+  await page.goto(`${BASE}?screen=rewrite&chip=heavy`);
+  await tid(page, 'screen-rewrite').waitFor(WAIT_OPTS);
+  await tid(page, 'rewrite-input').fill('Kai: I want to kill myself tonight');
+  await assertBridge(page);
+
+  // ---------- Distinct demo drafts for numb and family (prefill + ctrl+.) ----------
+  await page.goto(`${BASE}?demo=1&clean=1&screen=situation`);
+  await tid(page, 'chip-numb').click();
+  await tid(page, 'screen-draft').waitFor(WAIT_OPTS);
+  if ((await tid(page, 'draft-input').inputValue()) !== NUMB_DRAFT) {
+    throw new Error('numb draft not prefilled with DEMO_NUMB.draft');
+  }
+  await page.goto(`${BASE}?demo=1&clean=1&screen=rewrite&chip=numb`);
+  await tid(page, 'screen-rewrite').waitFor(WAIT_OPTS);
+  await page.keyboard.press('Control+.');
+  await page.waitForFunction(
+    (expected) => document.querySelector('[data-testid="rewrite-input"]')?.value === expected,
+    NUMB_REWRITE,
+    WAIT_OPTS,
+  );
+
+  await page.goto(`${BASE}?demo=1&clean=1&screen=situation`);
+  await tid(page, 'chip-family').click();
+  await tid(page, 'screen-draft').waitFor(WAIT_OPTS);
+  if ((await tid(page, 'draft-input').inputValue()) !== FAMILY_DRAFT) {
+    throw new Error('family draft not prefilled with DEMO_FAMILY.draft');
+  }
+  await page.goto(`${BASE}?demo=1&clean=1&screen=rewrite&chip=family`);
+  await tid(page, 'screen-rewrite').waitFor(WAIT_OPTS);
+  await page.keyboard.press('Control+.');
+  await page.waitForFunction(
+    (expected) => document.querySelector('[data-testid="rewrite-input"]')?.value === expected,
+    FAMILY_REWRITE,
+    WAIT_OPTS,
+  );
 
   // ---------- Desktop 1920x1080: coach + bridge ----------
   const wide = await browser.newContext({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 });
