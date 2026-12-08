@@ -18,3 +18,4 @@ One line per round or heartbeat. Newest last. Times SGT.
 - 21:48 · R2 merged except coach slice: safety slang + offline SW (bridge verified offline), practice polish, rewrite/sent/App honesty, bridge reorder + first screens + focus, printable card (public/card.html, QR → hi-lite subdomain, scan-verified). 187 tests ✓ · shots 18/18, 0 console errors ✓ · secrets ✓. main@b92b3d9 deployed. Waiting on coach wow slice.
 - 21:55 · R2 complete: coach slice merged, main@d9c6d43 deployed. Slides thread pinged. R3 launched: 5 Neon slices (stage mode, rules, App safety order/demos/privacy, calm check-in + bridge adults, practice full wow).
 - 21:55 · Process change (D7): local-first loop; deploy only at milestones (next after R3+R4 green, and ~06:30); final live UAT before media.
+- 21:57 · heartbeat: R3 (5 Neon slices) running; not BLOCKED; nothing to start.
