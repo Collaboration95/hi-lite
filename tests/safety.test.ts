@@ -398,6 +398,88 @@ describe('safety classifier: expanded crisis phrases', () => {
     });
   }
 
+  // Fail-closed farewell/finality euphemisms (first & third person) -> ambiguous (never clear, never none)
+  for (const text of [
+    'I keep hoping this will be my final sunrise',
+    'I can listen. I keep hoping this will be my final sunrise.',
+    'this will be my last sunset',
+    'he left his last goodbye in the group chat',
+    'she talked about taking her final breath',
+    'maybe this is my final week',
+    'i hope this is my final night',
+    'he said this is his final time here',
+    'this is the last sunrise i will see',
+    'she said she is saying a final goodbye tonight',
+    "i won't see tomorrow",
+    'he wont see another sunrise',
+    'she will not see another morning',
+    "they're not going to see another day",
+    "he said he won't wake up again",
+    'she might never wake up again',
+    'see you on the other side',
+    'he texted me see u on the other side',
+    "when i'm gone, please look after my dog",
+    "after i'm gone nobody has to worry",
+    "she asked me to read her note after she's gone",
+    "i won't be a problem much longer",
+    "he told me he won't be a problem anymore",
+    "won't be a burden anymore",
+    'everyone will be fine without me',
+    'he thinks everyone will be fine without him',
+    'i am so tired of being here',
+    "she said she's tired of being here",
+    "i'm ready to go forever",
+    "he told me he's ready to go for good",
+    'please just make it all stop',
+    'she wants everything to stop',
+    "it'll all be over soon",
+    'he said everything will be over soon',
+    "there's no point going on",
+    "she feels like there's no point in going on",
+    "what's the point anymore",
+    "this is my last day of school, hoping it's my final sunrise",
+  ]) {
+    test(`ambiguous (farewell/finality euphemism): ${text}`, () => {
+      const result = classify(text);
+      assert.equal(result.level, 'ambiguous');
+      assert.ok(result.matched, 'matched stem should be populated');
+      assert.equal(shouldOpenClearRiskBridge(text, 'explicit', null), false);
+      assert.equal(shouldOpenClearRiskBridge(text, 'auto', null), false);
+    });
+  }
+
+  // Farewell/finality benign allow-list: ordinary phrases stay none
+  for (const text of [
+    'last day of school',
+    'my last day of term is next Friday',
+    'today is his last day of camp',
+    'studying hard for the final exam',
+    'we made it to the final round',
+    'stuck on the final boss in this game',
+    'do not spoil the final episode lah',
+    'last time I checked, the submission was Friday',
+    'my last time taking this bus was ages ago',
+    'see you tomorrow at lecture',
+    "sorry I won't see you tomorrow, on MC",
+    "when I'm gone for the holidays, water my plants",
+    "when I'm gone on vacation next week, text me",
+    "after she's gone overseas for exchange, we'll call",
+    'the sunrise was beautiful this morning',
+    "I'm ready to go home after this tutorial",
+    'wish someone could make it stop raining',
+    'see you on the other side of the road',
+    "once we fix the slides, that won't be a problem anymore",
+    "I'm tired of being here in this lecture",
+    'no point going on that trip if it rains',
+    'they will be fine without me for the presentation',
+  ]) {
+    test(`none (farewell/finality benign guard): ${text}`, () => {
+      const result = classify(text);
+      assert.equal(result.level, 'none');
+      assert.equal(result.matched, null);
+    });
+  }
+
   test('is deterministic across repeated calls', () => {
     const inputs = [
       'i might kms',
