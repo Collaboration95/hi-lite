@@ -5,3 +5,7 @@ dist/
 .env*.local
 test-results/
 *.tsbuildinfo
+
+# media working files (raw captures, frames, voiceover drafts)
+media/raw/
+media/frames/
