@@ -18,6 +18,8 @@ When a friend texts *"I'm so done lol"* at 1:14 am, you freeze and type *"don't 
 4. **Rewrite in your own voice.** Edit until it sounds like you—Nib nods and the beam levels—then copy to WhatsApp and send it yourself.
 5. **Worried about their safety?** Tap **Talk to a person now** on any screen to open the crisis bridge: **995** first for immediate danger, **SOS 1767**, **SOS CareText** WhatsApp **9151 1767**, and **mindline 1771** (WhatsApp **+65 6669 1771**).
 
+**Printable table game:** run the 20-minute **Marker & Beam** card at `/card.html` ([live printable card ↗](https://hi-lite.54-251-104-130.sslip.io/card.html)).
+
 ## Inside
 
 ![Hi-Lite architecture: everyday coaching stays on-device, fictional practice uses a strict JSON server proxy, and the crisis bridge is cached offline](docs/images/architecture.png)

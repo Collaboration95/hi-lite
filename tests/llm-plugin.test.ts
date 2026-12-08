@@ -2,8 +2,15 @@ import { test, mock } from 'node:test';
 import assert from 'node:assert/strict';
 import { Readable } from 'node:stream';
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import type { ViteDevServer } from 'vite';
-import { llmPlugin, parseJsonObject, pickModel } from '../server/llmPlugin.ts';
+import type { PreviewServer, ViteDevServer } from 'vite';
+import {
+  createRateLimiter,
+  getClientIp,
+  llmPlugin,
+  parseJsonObject,
+  pickModel,
+  type LlmPluginOptions,
+} from '../server/llmPlugin.ts';
 import { matchSpan, normalizePractice, practiceCoach, validatePractice } from '../src/llm.ts';
 
 test('picks the newest small numbered GPT model, preferring nano', () => {
@@ -16,10 +23,21 @@ test('picks the newest small numbered GPT model, preferring nano', () => {
   assert.equal(pickModel(['gpt-5', 'gpt-5-mini-audio-preview', 'other-mini']), null);
 });
 
-function setup(key = 'test-secret', model = 'gpt-5-mini') {
+interface SetupRequestOptions {
+  method?: string;
+  headers?: Record<string, string | string[] | undefined>;
+  remoteAddress?: string;
+}
+
+function setup(
+  key = 'test-secret',
+  model = 'gpt-5-mini',
+  options?: LlmPluginOptions,
+  mode: 'dev' | 'preview' = 'dev',
+) {
   let handler!: (req: IncomingMessage, res: ServerResponse) => Promise<void>;
-  const plugin = llmPlugin(key, model);
-  const configure = plugin.configureServer;
+  const plugin = llmPlugin(key, model, options);
+  const configure = mode === 'preview' ? plugin.configurePreviewServer : plugin.configureServer;
   if (typeof configure !== 'function') throw new Error('missing middleware');
   configure.call({} as never, {
     middlewares: {
@@ -27,11 +45,20 @@ function setup(key = 'test-secret', model = 'gpt-5-mini') {
         handler = fn;
       },
     },
-  } as unknown as ViteDevServer);
-  return async (payload: unknown, method = 'POST') => {
+  } as unknown as ViteDevServer & PreviewServer);
+  return async (payload: unknown, methodOrOpts: string | SetupRequestOptions = 'POST') => {
+    const opts: SetupRequestOptions =
+      typeof methodOrOpts === 'string' ? { method: methodOrOpts } : methodOrOpts;
     const raw = typeof payload === 'string' ? payload : JSON.stringify(payload);
     const req = Readable.from([Buffer.from(raw)]) as IncomingMessage;
-    req.method = method;
+    req.method = opts.method ?? 'POST';
+    req.headers = opts.headers ?? {};
+    if (opts.remoteAddress !== undefined) {
+      Object.defineProperty(req, 'socket', {
+        value: { remoteAddress: opts.remoteAddress },
+        configurable: true,
+      });
+    }
     let text = '';
     const res = {
       statusCode: 0,
@@ -589,6 +616,14 @@ test('practiceCoach returns live result on valid 200 and falls back to demo rule
     assert.equal(fallback.zone, 'pity');
     assert.equal(fallback.highlight?.text, 'poor thing');
 
+    fetchMock.mock.mockImplementation(
+      async () => new Response(JSON.stringify({ error: 'rate_limited' }), { status: 429 }),
+    );
+    const rateLimitedFallback = await practiceCoach('fyp-groupmate', 'aiyo poor thing, we do your part');
+    assert.equal(rateLimitedFallback.source, 'demo');
+    assert.equal(rateLimitedFallback.zone, 'pity');
+    assert.equal(rateLimitedFallback.highlight?.text, 'poor thing');
+
     const callsBeforeSafety = fetchMock.mock.callCount();
     const drill = await practiceCoach('safety-drill', "don't stress bro");
     assert.equal(drill.source, 'demo');
@@ -626,6 +661,139 @@ test('R6 row 1: inability-to-stay-safe wording triggers zero practice LLM reques
       assert.notEqual(openedRes.zone, 'equal');
     }
     assert.equal(fetchMock.mock.callCount(), 0);
+  } finally {
+    fetchMock.mock.restore();
+  }
+});
+
+test('getClientIp prefers first X-Forwarded-For entry and falls back to socket address', () => {
+  assert.equal(
+    getClientIp({
+      headers: { 'x-forwarded-for': ' 203.0.113.10 , 10.0.0.1 ' },
+      socket: { remoteAddress: '127.0.0.1' } as IncomingMessage['socket'],
+    }),
+    '203.0.113.10',
+  );
+  assert.equal(
+    getClientIp({
+      headers: { 'x-forwarded-for': ['198.51.100.7, 10.0.0.2', '10.0.0.3'] },
+      socket: { remoteAddress: '127.0.0.1' } as IncomingMessage['socket'],
+    }),
+    '198.51.100.7',
+  );
+  assert.equal(
+    getClientIp({
+      headers: { 'x-forwarded-for': '   ' },
+      socket: { remoteAddress: '::1' } as IncomingMessage['socket'],
+    }),
+    '::1',
+  );
+  assert.equal(
+    getClientIp({
+      headers: {},
+      socket: { remoteAddress: '127.0.0.1' } as IncomingMessage['socket'],
+    }),
+    '127.0.0.1',
+  );
+});
+
+test('per-IP rate limit blocks after 20 POSTs/min without calling upstream and resets after window', async () => {
+  for (const mode of ['dev', 'preview'] as const) {
+    let now = 1_000_000;
+    const fetchMock = mock.method(globalThis, 'fetch', async () => success());
+    try {
+      const handler = setup('test-secret', 'gpt-5-mini', { rateLimit: { now: () => now } }, mode);
+
+      // Non-POST requests do not consume POST rate-limit budget.
+      assert.deepEqual(
+        await handler(input, { method: 'GET', headers: { 'x-forwarded-for': '203.0.113.1, 10.0.0.1' } }),
+        { status: 405, body: { error: 'method' } },
+      );
+
+      for (let i = 0; i < 20; i++) {
+        const res = await handler(input, {
+          headers: { 'x-forwarded-for': '203.0.113.1, 10.0.0.1' },
+          remoteAddress: '127.0.0.1',
+        });
+        assert.equal(res.status, 200);
+      }
+      assert.equal(fetchMock.mock.callCount(), 20);
+
+      // 21st request from same client IP (even through a different proxy hop) is rate limited.
+      assert.deepEqual(
+        await handler(input, {
+          headers: { 'x-forwarded-for': '203.0.113.1, 10.0.0.2' },
+          remoteAddress: '127.0.0.1',
+        }),
+        { status: 429, body: { error: 'rate_limited' } },
+      );
+      assert.equal(fetchMock.mock.callCount(), 20);
+
+      // A different client IP is still allowed.
+      assert.equal(
+        (
+          await handler(input, {
+            headers: { 'x-forwarded-for': '203.0.113.2, 10.0.0.1' },
+            remoteAddress: '127.0.0.1',
+          })
+        ).status,
+        200,
+      );
+      assert.equal(fetchMock.mock.callCount(), 21);
+
+      // Advancing past the 60s window allows the first IP again.
+      now += 60_000;
+      assert.equal(
+        (
+          await handler(input, {
+            headers: { 'x-forwarded-for': '203.0.113.1' },
+            remoteAddress: '127.0.0.1',
+          })
+        ).status,
+        200,
+      );
+      assert.equal(fetchMock.mock.callCount(), 22);
+    } finally {
+      fetchMock.mock.restore();
+    }
+  }
+});
+
+test('global rate limit caps POST /api/llm at 300/min across distinct IPs without calling upstream', async () => {
+  let now = 2_000_000;
+  const fetchMock = mock.method(globalThis, 'fetch', async () => success());
+  try {
+    const handler = setup('test-secret', 'gpt-5-mini', { rateLimit: { now: () => now } }, 'preview');
+    for (let ipIdx = 0; ipIdx < 15; ipIdx++) {
+      for (let reqIdx = 0; reqIdx < 20; reqIdx++) {
+        const res = await handler(input, {
+          headers: { 'x-forwarded-for': `198.51.100.${ipIdx + 1}` },
+        });
+        assert.equal(res.status, 200);
+      }
+    }
+    assert.equal(fetchMock.mock.callCount(), 300);
+
+    // 301st request from a brand new IP hits the global cap.
+    assert.deepEqual(
+      await handler(input, {
+        headers: { 'x-forwarded-for': '198.51.100.200' },
+      }),
+      { status: 429, body: { error: 'rate_limited' } },
+    );
+    assert.equal(fetchMock.mock.callCount(), 300);
+
+    // After the 60s window passes, requests succeed again.
+    now += 60_000;
+    assert.equal(
+      (
+        await handler(input, {
+          headers: { 'x-forwarded-for': '198.51.100.200' },
+        })
+      ).status,
+      200,
+    );
+    assert.equal(fetchMock.mock.callCount(), 301);
   } finally {
     fetchMock.mock.restore();
   }
@@ -716,4 +884,25 @@ test('R6 rows 3-6: practice guardrails enforce ambiguous precedence, hostile ret
     assert.equal(fromNull?.zone, null);
     assert.equal(fromNull?.good, false);
   }
+});
+
+test('rate limiter prunes expired IP entries so memory stays bounded', () => {
+  let now = 3_000_000;
+  const limiter = createRateLimiter({ now: () => now });
+
+  for (let i = 0; i < 300; i++) {
+    assert.equal(limiter.check(`10.0.${Math.floor(i / 256)}.${i % 256}`).allowed, true);
+  }
+  assert.equal(limiter.trackedIpCount(), 300);
+
+  // Spoofed unique IPs while globally saturated are rejected and never stored.
+  for (let i = 0; i < 50; i++) {
+    assert.equal(limiter.check(`203.0.113.${i}`).allowed, false);
+  }
+  assert.equal(limiter.trackedIpCount(), 300);
+
+  // After the window expires, the next check prunes all stale IP entries.
+  now += 60_000;
+  assert.equal(limiter.check('192.0.2.1').allowed, true);
+  assert.equal(limiter.trackedIpCount(), 1);
 });
