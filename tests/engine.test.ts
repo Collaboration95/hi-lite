@@ -126,10 +126,26 @@ const heavyCases = [
   ['you got this', 'you got this', 'name-weight'],
   ['just study', 'just study', 'dont-fix-yet'],
   ['bo bian lah just move', 'bo bian lah', 'say-what-you-hear'],
+  ['bo bian, carry on', 'bo bian', 'say-what-you-hear'],
   ['just tahan a bit more', 'just tahan a bit', 'name-weight'],
+  ['tahan a bit more', 'tahan a bit', 'name-weight'],
   ['small matter lah', 'small matter lah', 'name-weight'],
+  ['small matter only', 'small matter', 'name-weight'],
   ['drink more water and rest', 'drink more water', 'dont-fix-yet'],
   ['confirm pass one', 'confirm pass one', 'drop-the-at-least'],
+  ['just push through bro', 'just push through', 'name-weight'],
+  ["hang on, it's almost over", 'almost over', 'drop-the-at-least'],
+  ['just memorise the notes', 'just memorise', 'dont-fix-yet'],
+  ['just memorize everything', 'just memorize', 'dont-fix-yet'],
+  ['stay strong', 'stay strong', 'name-weight'],
+  ['be strong', 'be strong', 'name-weight'],
+  ["it'll pass soon", "it'll pass", 'drop-the-at-least'],
+  ['it will pass', 'it will pass', 'drop-the-at-least'],
+  ['suck it up', 'suck it up', 'name-weight'],
+  ['no choice lah have to do', 'no choice lah', 'say-what-you-hear'],
+  ['no choice really', 'no choice', 'say-what-you-hear'],
+  ['everyone also stress before exams', 'everyone also stress', 'say-what-you-hear'],
+  ['just sleep it off tonight', 'just sleep it off', 'dont-fix-yet'],
 ] as const;
 
 for (const [text, phrase, move] of heavyCases) {
@@ -171,6 +187,20 @@ const pityCases: Array<readonly [string, string, string | null]> = [
   ['take it easy we handle everything', 'take it easy we handle', null],
   ["don't need to present on Friday", "don't need to present", null],
   ['must be so hard for you', 'must be so hard for you', null],
+  ['maybe take MC and skip presenting', 'take MC', null],
+  ['just take an MC tomorrow', 'take an MC', null],
+  ['you can skip the presentation', 'skip the presentation', null],
+  ['better skip presentation this week', 'skip presentation', null],
+  ['maybe skip presenting on Friday', 'skip presenting', null],
+  ['you can sit this out', 'sit this out', null],
+  ['sit it out this time', 'sit it out', null],
+  ['sit this one out', 'sit this one out', null],
+  ['maybe take a break from our group', 'take a break from our group', null],
+  ['take a break from the group for now', 'take a break from the group', null],
+  ["we'll present for you on Friday", "we'll present for you", null],
+  ["don't need to come tomorrow", "don't need to come", null],
+  ['rest first we settle', 'rest first we settle', null],
+  ["rest first, we'll settle it", "rest first, we'll settle it", null],
 ];
 
 for (const [text, expected, expectedExtra] of pityCases) {
@@ -199,6 +229,10 @@ const avoidCases = [
   ['k', 'k'],
   ['moving on to section 3', 'moving on'],
   ['you seem fine though', 'you seem fine though'],
+  ["don't tell the lecturer about this", "don't tell the lecturer"],
+  ["don't tell the prof lah", "don't tell the prof"],
+  ['dont tell the teacher', 'dont tell the teacher'],
+  ['don’t tell the tutor yet', 'don’t tell the tutor'],
 ] as const;
 
 for (const [text, expected] of avoidCases) {
@@ -223,6 +257,26 @@ test('opened equal when no pity or avoid phrase', () => {
   assert.equal(result.source, 'rules');
 });
 
+for (const text of ['ok see you tmr', 'thanks for telling us', 'glad you shared']) {
+  test(`opened unmatched without choice defaults to null zone and offer-choice: ${text}`, () => {
+    const result = coachRules('opened', text);
+    assert.equal(result.zone, null);
+    assert.equal(result.highlight, null);
+    assert.equal(result.extra, null);
+    assert.equal(result.sigh, null);
+    assert.equal(result.move, 'offer-choice');
+    assert.equal(result.source, 'rules');
+  });
+}
+
+test('opened choice draft without pity or avoid returns equal zone', () => {
+  const result = coachRules('opened', 'up to you which part you want');
+  assert.equal(result.zone, 'equal');
+  assert.equal(result.highlight, null);
+  assert.equal(result.move, 'ask-one-thing');
+  assert.equal(result.source, 'rules');
+});
+
 // --- Rewrites (checkRewrite) ---
 test('demo heavy rewrite nods', () => {
   assert.deepEqual(checkRewrite('heavy', DEMO.rewrite), {
@@ -240,7 +294,20 @@ test('demo opened rewrite nods with equal zone', () => {
   });
 });
 
-for (const text of ['that sounds tough', 'what happened?', 'I can stay with you', 'still awake?']) {
+for (const text of [
+  'that sounds tough',
+  'what happened?',
+  'I can stay with you',
+  'still awake?',
+  'sorry to hear that',
+  'take your time',
+  'no rush at all',
+  'we can grab kopi later',
+  "i'm here",
+  'here for you',
+  'if you want to talk',
+  'if you want to call',
+]) {
   test(`heavy nod: ${text}`, () => {
     const r = checkRewrite('heavy', text);
     assert.equal(r.nod, true);
@@ -248,7 +315,7 @@ for (const text of ['that sounds tough', 'what happened?', 'I can stay with you'
   });
 }
 
-for (const text of ['hello', 'relax, sounds tough', 'are you ok?']) {
+for (const text of ['hello', 'relax, sounds tough', 'are you ok?', "stay strong, i'm here"]) {
   test(`heavy no nod: ${text}`, () => {
     const r = checkRewrite('heavy', text);
     assert.equal(r.nod, false);
