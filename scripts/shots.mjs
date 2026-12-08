@@ -99,7 +99,11 @@ async function assertBridge(page) {
 
 let failed = false;
 try {
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+  const ctx = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    deviceScaleFactor: 2,
+    permissions: ['clipboard-read', 'clipboard-write'],
+  });
   const page = await ctx.newPage();
   watch(page);
 
@@ -153,6 +157,15 @@ try {
   await tid(page, 'screen-sent').waitFor(WAIT_OPTS);
   const sentHeadHeavy = (await page.locator('[data-testid="screen-sent"] header').textContent()) ?? '';
   if (!sentHeadHeavy.includes('dramatised chat')) throw new Error('missing dramatised chat header label');
+  await tid(page, 'sent-composer').waitFor(WAIT_OPTS);
+  const heavyComposerText = (await tid(page, 'sent-composer-text').textContent()) ?? '';
+  if (!heavyComposerText.includes(HEAVY_REWRITE)) throw new Error('heavy composer does not show copied text');
+  const sendBtnBox = await tid(page, 'send-demo').boundingBox();
+  if (!sendBtnBox || sendBtnBox.height < 56) {
+    throw new Error(`send-demo button height < 56px (got ${sendBtnBox ? sendBtnBox.height : 'missing'})`);
+  }
+  if (await tid(page, 'sent-bubble').count()) throw new Error('sent bubble appeared before tapping send in demo');
+  await tid(page, 'send-demo').click();
   await tid(page, 'dramatised').waitFor(WAIT_OPTS);
   const heavySentBubble = (await tid(page, 'sent-bubble').textContent()) ?? '';
   if (!heavySentBubble.includes(HEAVY_REWRITE)) throw new Error('heavy sent bubble does not match copied text');
@@ -207,6 +220,10 @@ try {
 
   await tid(page, 'copy').click();
   await tid(page, 'screen-sent').waitFor(WAIT_OPTS);
+  await tid(page, 'sent-composer').waitFor(WAIT_OPTS);
+  const openedComposerText = (await tid(page, 'sent-composer-text').textContent()) ?? '';
+  if (!openedComposerText.includes(OPENED_REWRITE)) throw new Error('opened composer does not show copied text');
+  await tid(page, 'send-demo').click();
   await tid(page, 'dramatised').waitFor(WAIT_OPTS);
   const openedSentBubble = (await tid(page, 'sent-bubble').textContent()) ?? '';
   if (!openedSentBubble.includes(OPENED_REWRITE)) throw new Error('opened sent bubble does not match copied text');
@@ -250,6 +267,8 @@ try {
   await tid(page, 'screen-rewrite').waitFor(WAIT_OPTS);
   await tid(page, 'copy').click();
   await tid(page, 'screen-sent').waitFor(WAIT_OPTS);
+  await tid(page, 'sent-composer').waitFor(WAIT_OPTS);
+  await tid(page, 'send-demo').click();
   await tid(page, 'reply-copied').waitFor(WAIT_OPTS);
   const noNodBubble = (await tid(page, 'sent-bubble').textContent()) ?? '';
   if (!noNodBubble.includes("poor thing, we'll take your slides")) {
@@ -260,9 +279,10 @@ try {
   await tid(page, 'start-over').waitFor(WAIT_OPTS);
   await shot(page, '15-sent-no-nod');
 
-  // ---------- Non-demo copy stays on rewrite with polite copied status ----------
+  // ---------- Non-demo copy (success + clipboard failure fallback) ----------
   await page.goto(`${BASE}?screen=rewrite`);
   await tid(page, 'screen-rewrite').waitFor(WAIT_OPTS);
+  await page.evaluate(() => localStorage.removeItem('hilite.copies'));
   const consentBox = page.locator('[data-testid="screen-rewrite"] input[type="checkbox"]');
   await consentBox.check();
   if (!(await consentBox.isChecked())) throw new Error('consent checkbox did not toggle on');
@@ -272,11 +292,38 @@ try {
     undefined,
     WAIT_OPTS,
   );
+  const loggedAfterSuccess = await page.evaluate(() => JSON.parse(localStorage.getItem('hilite.copies') || '[]').length);
+  if (loggedAfterSuccess !== 1) throw new Error(`expected 1 copy log after success, got ${loggedAfterSuccess}`);
   await page.waitForTimeout(550);
   if (await tid(page, 'screen-sent').count()) throw new Error('non-demo copy navigated to sent screen');
   await tid(page, 'screen-rewrite').waitFor(WAIT_OPTS);
 
-  // ---------- Demo typing (ctrl+.) disables Copy while typing ----------
+  // Simulate clipboard write failure: select text, show fallback message, do NOT logCopy.
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText: () => Promise.reject(new Error('denied')) },
+    });
+  });
+  await tid(page, 'rewrite-input').fill(HEAVY_REWRITE);
+  await tid(page, 'copy').click();
+  await page.waitForFunction(
+    () =>
+      document.querySelector('[data-testid="copy-status"]')?.textContent?.includes("couldn't copy. use your phone's copy."),
+    undefined,
+    WAIT_OPTS,
+  );
+  const selAfterFail = await page.evaluate(() => {
+    const el = document.querySelector('[data-testid="rewrite-input"]');
+    return el ? { start: el.selectionStart, end: el.selectionEnd, len: el.value.length } : null;
+  });
+  if (!selAfterFail || selAfterFail.start !== 0 || selAfterFail.end !== selAfterFail.len) {
+    throw new Error(`textarea not selected on copy failure: ${JSON.stringify(selAfterFail)}`);
+  }
+  const loggedAfterFail = await page.evaluate(() => JSON.parse(localStorage.getItem('hilite.copies') || '[]').length);
+  if (loggedAfterFail !== 1) throw new Error(`copy failure should not log copy (got ${loggedAfterFail})`);
+
+  // ---------- Demo typing (ctrl+.) disables Copy while typing + keeps beam tilted on opened ----------
   await page.goto(`${BASE}?demo=1&clean=1&screen=rewrite`);
   await tid(page, 'screen-rewrite').waitFor(WAIT_OPTS);
   await page.keyboard.press('Control+.');
@@ -292,6 +339,32 @@ try {
       return btn && !btn.hasAttribute('disabled') && input?.value === expected;
     },
     HEAVY_REWRITE,
+    WAIT_OPTS,
+  );
+
+  // Opened ctrl+.: beam stays tilted ('pity') during typing and levels to 'equal' only after typing finishes.
+  await page.goto(`${BASE}?demo=1&clean=1&screen=rewrite&chip=opened`);
+  await tid(page, 'screen-rewrite').waitFor(WAIT_OPTS);
+  await page.waitForFunction(
+    () => document.querySelector('[data-testid="beam"]')?.getAttribute('data-zone') === 'pity',
+    undefined,
+    WAIT_OPTS,
+  );
+  await page.keyboard.press('Control+.');
+  await page.waitForFunction(
+    () => document.querySelector('[data-testid="copy"]')?.hasAttribute('disabled'),
+    undefined,
+    WAIT_OPTS,
+  );
+  await page.waitForTimeout(700);
+  const midTypingZone = await tid(page, 'beam').getAttribute('data-zone');
+  if (midTypingZone !== 'pity') {
+    throw new Error(`opened beam changed mid-typing (expected pity, got ${midTypingZone})`);
+  }
+  await tid(page, 'nod').waitFor(WAIT_OPTS);
+  await page.waitForFunction(
+    () => document.querySelector('[data-testid="beam"]')?.getAttribute('data-zone') === 'equal',
+    undefined,
     WAIT_OPTS,
   );
 
@@ -390,6 +463,47 @@ try {
   await tid(page, 'rewrite-input').fill('Kai: I want to kill myself tonight');
   await assertBridge(page);
 
+  // ---------- Bridge loop fix: "Are you thinking about suicide?" does not trap helper ----------
+  const DIRECT_ASK = 'Are you thinking about suicide?';
+  await page.goto(`${BASE}?screen=rewrite&chip=heavy`);
+  await tid(page, 'screen-rewrite').waitFor(WAIT_OPTS);
+  await tid(page, 'rewrite-input').fill(DIRECT_ASK);
+  await assertBridge(page);
+  await tid(page, 'bridge-close').click();
+  await tid(page, 'screen-rewrite').waitFor(WAIT_OPTS);
+  await page.waitForTimeout(900);
+  if (await tid(page, 'bridge').count()) throw new Error('bridge re-opened in a loop for unchanged rewrite text');
+  const retainedRewrite = await tid(page, 'rewrite-input').inputValue();
+  if (retainedRewrite !== DIRECT_ASK) {
+    throw new Error(`rewrite text lost after closing bridge (got ${JSON.stringify(retainedRewrite)})`);
+  }
+  const activeAfterBridge = await page.evaluate(() => ({
+    testId: document.activeElement?.getAttribute('data-testid'),
+    pos: document.activeElement?.selectionStart,
+  }));
+  if (activeAfterBridge.testId !== 'rewrite-input' || activeAfterBridge.pos !== DIRECT_ASK.length) {
+    throw new Error(`caret not restored after closing bridge: ${JSON.stringify(activeAfterBridge)}`);
+  }
+
+  // ---------- Browser Back: coach -> back -> draft (and bridge -> back -> screen) ----------
+  await page.goto(`${BASE}?demo=1&clean=1&screen=situation`);
+  await tid(page, 'screen-situation').waitFor(WAIT_OPTS);
+  await tid(page, 'chip-heavy').click();
+  await tid(page, 'screen-draft').waitFor(WAIT_OPTS);
+  await tid(page, 'check-draft').click();
+  await tid(page, 'screen-coach').waitFor(WAIT_OPTS);
+  await page.goBack();
+  await tid(page, 'screen-draft').waitFor(WAIT_OPTS);
+  const draftAfterBack = await tid(page, 'draft-input').inputValue();
+  if (!draftAfterBack.includes("don't stress bro")) {
+    throw new Error(`draft not preserved after browser back (got ${JSON.stringify(draftAfterBack)})`);
+  }
+  await tid(page, 'talk-now').click();
+  await assertBridge(page);
+  await page.goBack();
+  await tid(page, 'screen-draft').waitFor(WAIT_OPTS);
+  if (await tid(page, 'bridge').count()) throw new Error('bridge stayed open after browser back');
+
   // ---------- Distinct demo drafts for numb and family (prefill + ctrl+.) ----------
   await page.goto(`${BASE}?demo=1&clean=1&screen=situation`);
   await tid(page, 'chip-numb').click();
@@ -422,7 +536,11 @@ try {
   );
 
   // ---------- Desktop 1920x1080: coach + bridge ----------
-  const wide = await browser.newContext({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 });
+  const wide = await browser.newContext({
+    viewport: { width: 1920, height: 1080 },
+    deviceScaleFactor: 1,
+    permissions: ['clipboard-read', 'clipboard-write'],
+  });
   const desk = await wide.newPage();
   watch(desk);
 
