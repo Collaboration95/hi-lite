@@ -8,22 +8,12 @@
   gap: 0;
 }
 
-.coach-caption {
+.coach .coach-caption {
   align-self: flex-start;
   font-size: 14px;
   font-weight: 600;
   letter-spacing: 0.015em;
-  color: var(--ink-soft, #5d5680);
-}
-
-.coach-lead {
-  flex: 0.32;
-  min-height: 8px;
-}
-
-.coach-beam-mode .coach-lead {
-  flex: 0.14;
-  min-height: 6px;
+  color: var(--ink-soft, #524b73);
 }
 
 /* Chunky paper card for the user's draft (InkCard) */
@@ -36,34 +26,44 @@
   box-shadow: 0 6px 0 var(--ink, #2b2350);
 }
 
-.coach-paper {
-  margin-top: 74px;
+.coach .coach-paper {
+  margin-top: 66px;
 }
 
-.coach-beam-mode .coach-paper {
+.coach.coach-beam-mode .coach-paper {
   margin-top: 14px;
 }
 
-.coach-loading .coach-paper {
-  margin-top: 28px;
+.coach.coach-loading .coach-paper {
+  margin-top: 24px;
 }
 
 .coach-paper-text {
   position: relative;
-  z-index: 1;
+  z-index: 6;
   font-family: var(--ui, 'Fredoka', ui-rounded, system-ui, sans-serif);
   font-size: 26px;
   font-weight: 500;
-  line-height: 1.42;
+  line-height: 1.44;
   letter-spacing: -0.005em;
   color: var(--ink, #2b2350);
   white-space: pre-wrap;
   overflow-wrap: break-word;
 }
 
+/* Crisp paper knockout around non-highlighted letters during sweep so lower lines read cleanly above Nib. */
+.coach[data-phase='sweep'] .coach-paper-text {
+  paint-order: stroke fill;
+  -webkit-text-stroke: 4px var(--paper, #fffdf8);
+}
+
+.coach[data-phase='sweep'] .coach-hl-span {
+  -webkit-text-stroke: 0;
+}
+
 .coach-hl-bar {
   position: absolute;
-  z-index: 0;
+  z-index: 1;
   background: var(--hl, #e4ff3a);
   border-radius: 5px 9px 6px 10px;
   transform: rotate(-0.6deg);
@@ -81,10 +81,10 @@
 }
 
 .coach-sigh-span.is-dimmed {
-  color: var(--ink-soft, #5d5680);
+  color: var(--ink-soft, #524b73);
 }
 
-/* Floating Nib + sound callouts ("hff…", "squeak!") */
+/* Floating Nib during hop / sigh / sweep */
 .coach-flyer {
   position: absolute;
   left: 0;
@@ -94,41 +94,40 @@
   will-change: transform;
 }
 
-.coach-note {
-  position: absolute;
-  z-index: 21;
-  pointer-events: none;
-  font-family: var(--display, 'Titan One', 'Fredoka', system-ui, sans-serif);
-  font-size: 22px;
-  color: var(--ink, #2b2350);
-  white-space: nowrap;
-  animation: coach-float-note 0.92s ease-out both;
+/* During the sweep, keep Nib above the lime stroke & card chrome but strictly below the ink letters. */
+.coach-flyer.is-sweeping {
+  z-index: 3;
 }
 
 /* Heavy-text move card + Nib holding it up */
 .coach-card-stage {
   position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
-  margin-top: 24px;
+  margin-top: 20px;
+}
+
+.coach-card-stage.is-dismissed {
+  margin-top: 16px;
 }
 
 .coach-loading-stage {
   display: flex;
   justify-content: center;
-  margin-top: 40px;
+  margin-top: 32px;
 }
 
 .coach-loading-mascot {
-  width: 112px;
+  width: 104px;
 }
 
 .coach-move-card {
   position: relative;
   z-index: 1;
   width: 100%;
-  padding: 15px 52px 17px 20px;
+  padding: 16px 56px 18px 20px;
   background: var(--paper, #fffdf8);
   border: 3px solid var(--ink, #2b2350);
   border-radius: 22px;
@@ -141,23 +140,15 @@
 }
 
 .coach-move-card.is-pop {
-  animation: coach-card-pop 0.34s cubic-bezier(0.2, 1.35, 0.4, 1) both;
+  animation: coach-card-pop 0.34s cubic-bezier(0.2, 1.32, 0.4, 1) both;
 }
 
 .coach-beam-card {
   margin-top: 14px;
-  padding: 13px 44px 15px 18px;
-}
-
-.coach-move-kicker {
-  font-size: 13.5px;
-  font-weight: 600;
-  color: var(--ink-soft, #5d5680);
-  letter-spacing: 0.02em;
+  padding: 15px 54px 16px 18px;
 }
 
 .coach-move-title {
-  margin-top: 2px;
   font-family: var(--display, 'Titan One', 'Fredoka', system-ui, sans-serif);
   font-weight: 400;
   font-size: 27px;
@@ -166,48 +157,53 @@
 }
 
 .coach-beam-card .coach-move-title {
-  font-size: 22.5px;
+  font-size: 21.5px;
 }
 
 .coach-move-line {
-  margin-top: 5px;
-  font-size: 17px;
-  line-height: 1.3;
+  margin-top: 6px;
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1.28;
   color: var(--ink, #2b2350);
 }
 
 .coach-move-x {
   position: absolute;
-  top: 10px;
-  right: 10px;
-  width: 36px;
-  height: 36px;
+  top: 6px;
+  right: 6px;
+  width: 44px;
+  height: 44px;
   border-radius: 12px;
   display: grid;
   place-items: center;
-  color: var(--ink-soft, #5d5680);
+  color: var(--ink-soft, #524b73);
 }
 
 .coach-move-x svg {
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
 }
 
 .coach-move-x:hover {
   color: var(--ink, #2b2350);
-  background: var(--calm-2, #f6f5f9);
+  background: var(--calm-2, #f6f6f8);
 }
 
 .coach-slot {
   position: relative;
   z-index: 2;
-  width: 104px;
-  height: 112px;
-  margin-top: -17px;
+  width: 96px;
+  height: 104px;
+  margin-top: -16px;
+}
+
+.coach-card-stage.is-dismissed .coach-slot {
+  margin-top: 0;
 }
 
 .coach-slot-mascot {
-  width: 104px;
+  width: 96px;
 }
 
 .coach[data-phase='card'] .coach-slot-mascot {
@@ -216,15 +212,47 @@
 
 /* Opened-chip Balance Beam stage inside CoachScreen */
 .coach-beam-stage {
+  position: relative;
+  z-index: 1;
   margin-top: 10px;
 }
 
-/* Calm check-in line + footer */
+/* Nib line + CTA right under the content (no big void) */
+.coach-cta-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  margin-top: 8px;
+  position: relative;
+  z-index: 2;
+  visibility: hidden;
+}
+
+.coach-beam-mode .coach-cta-wrap {
+  margin-top: 14px;
+}
+
+.coach-cta-wrap.is-up {
+  visibility: visible;
+}
+
+.coach-cta-wrap.is-pop {
+  animation: coach-card-pop 0.34s cubic-bezier(0.2, 1.2, 0.4, 1) both;
+}
+
+.coach-nib-line {
+  text-align: center;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink-soft, #524b73);
+  letter-spacing: 0.01em;
+}
+
 .coach-checkin {
-  margin-bottom: 6px;
+  margin-top: 10px;
   padding: 9px 13px;
   border-radius: 14px;
-  background: var(--calm, #e9e7ef);
+  background: var(--calm, #e6e5ea);
   border: 2.5px solid var(--ink, #2b2350);
   font-size: 15px;
   font-weight: 600;
@@ -233,13 +261,24 @@
   color: var(--ink, #2b2350);
 }
 
-.coach-no-rewrite {
-  margin-bottom: 2px;
-  text-align: center;
-  font-size: 13.5px;
-  font-weight: 600;
-  color: var(--ink-soft, #5d5680);
-  letter-spacing: 0.01em;
+.coach-cta-btn {
+  margin-top: 20px;
+}
+
+.coach-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  z-index: 2;
+}
+
+.coach-footer .talk-now {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 16px;
 }
 
 /* ---------- Balance Beam (shared by CoachScreen & RewriteScreen) ---------- */
@@ -260,64 +299,92 @@
   justify-content: flex-end;
 }
 
-.beam-lg .beam-stage {
-  height: 112px;
-  padding-bottom: 12px;
+/* Fixed stage height for size='lg' so CoachScreen and RewriteScreen match with zero jump. */
+.beam.beam-lg .beam-stage {
+  height: 124px;
+  padding-bottom: 14px;
 }
 
-.beam-lg.beam-has-rider .beam-stage {
-  height: 198px;
-  padding-bottom: 12px;
+.beam.beam-lg.beam-has-rider .beam-stage {
+  height: 186px;
+  padding-bottom: 14px;
 }
 
-.beam-sm .beam-stage {
-  height: 88px;
+.beam.beam-sm .beam-stage {
+  height: 100px;
   padding-bottom: 10px;
 }
 
-.beam-sm.beam-has-rider .beam-stage {
-  height: 158px;
+.beam.beam-sm.beam-has-rider .beam-stage {
+  height: 154px;
   padding-bottom: 10px;
 }
 
-.beam-arm {
+.beam .beam-arm {
   position: absolute;
   left: 50%;
-  bottom: 39px;
-  width: 298px;
-  margin-left: -149px;
   display: flex;
   flex-direction: column;
   align-items: center;
+  transform-origin: 50% calc(100% - 4.5px);
+  transform: rotate(0deg);
+}
+
+.beam.beam-lg .beam-arm {
+  bottom: 44px;
+  width: 280px;
+  margin-left: -140px;
+}
+
+.beam.beam-sm .beam-arm {
+  bottom: 34px;
+  width: 252px;
+  margin-left: -126px;
+}
+
+.beam.beam-anim .beam-arm {
+  transition: transform 500ms cubic-bezier(0.22, 1.06, 0.36, 1);
+}
+
+.beam.beam-zone-neutral .beam-arm,
+.beam.beam-zone-equal .beam-arm {
+  transform: rotate(0deg);
+}
+
+.beam.beam-zone-avoid .beam-arm {
+  transform: rotate(-15deg);
+}
+
+.beam.beam-zone-pity .beam-arm {
+  transform: rotate(15deg);
+}
+
+/* Built-in 52 px Nib standing at the pivot */
+.beam-nib-wrap {
+  width: 52px;
+  margin-bottom: -4px;
+  display: flex;
+  justify-content: center;
+}
+
+.beam-nib {
+  width: 52px;
   transform-origin: 50% 100%;
-  transform: rotate(0deg);
 }
 
-.beam-sm .beam-arm {
-  bottom: 30px;
-  width: 258px;
-  margin-left: -129px;
+.beam-zone-avoid .beam-nib {
+  transform: scaleX(-1);
 }
 
-.beam-anim .beam-arm {
-  transition: transform 0.68s cubic-bezier(0.22, 1.32, 0.36, 1);
+.beam-nib.is-level-nod .m-body {
+  transform-origin: 70px 138px;
+  animation: beam-nib-nod 250ms ease-in-out 1;
 }
 
-.beam-zone-avoid .beam-arm {
-  transform: rotate(-14deg);
-}
-
-.beam-zone-equal .beam-arm {
-  transform: rotate(0deg);
-}
-
-.beam-zone-pity .beam-arm {
-  transform: rotate(14deg);
-}
-
+/* Optional custom children rider */
 .beam-rider {
-  width: 106px;
-  margin-bottom: -7px;
+  width: 96px;
+  margin-bottom: -6px;
   transform: translateX(0);
 }
 
@@ -327,27 +394,28 @@
 }
 
 .beam-sm .beam-rider {
-  width: 82px;
+  width: 78px;
   margin-bottom: -5px;
 }
 
 .beam-anim .beam-rider {
-  transition: transform 0.68s cubic-bezier(0.22, 1.24, 0.36, 1);
+  transition: transform 500ms cubic-bezier(0.22, 1.06, 0.36, 1);
 }
 
 .beam-zone-avoid .beam-rider {
-  transform: translateX(-22px);
+  transform: translateX(-20px);
 }
 
+.beam-zone-neutral .beam-rider,
 .beam-zone-equal .beam-rider {
   transform: translateX(0);
 }
 
 .beam-zone-pity .beam-rider {
-  transform: translateX(22px);
+  transform: translateX(20px);
 }
 
-.beam-plank {
+.beam .beam-plank {
   position: relative;
   width: 100%;
   height: 9px;
@@ -355,11 +423,11 @@
   background: var(--ink, #2b2350);
 }
 
-.beam-sm .beam-plank {
+.beam.beam-sm .beam-plank {
   height: 7px;
 }
 
-.beam-knob {
+.beam .beam-knob {
   position: absolute;
   top: 50%;
   width: 18px;
@@ -370,7 +438,7 @@
   transform: translateY(-50%);
 }
 
-.beam-sm .beam-knob {
+.beam.beam-sm .beam-knob {
   width: 14px;
   height: 14px;
   border-width: 2.5px;
@@ -384,7 +452,7 @@
   right: -4px;
 }
 
-.beam-knob.is-lit {
+.beam .beam-knob.is-lit {
   background: var(--hl, #e4ff3a);
 }
 
@@ -399,50 +467,64 @@
   transform: translate(-50%, -50%);
 }
 
-.beam-fulcrum {
-  width: 44px;
-  height: 32px;
+.beam .beam-fulcrum {
+  width: 42px;
+  height: 31px;
   margin-bottom: 0;
 }
 
-.beam-sm .beam-fulcrum {
+.beam.beam-sm .beam-fulcrum {
   width: 34px;
   height: 25px;
 }
 
-.beam-labels {
+/* 3-column grid keeps "← equal teammate →" dead-centre under the pivot and ends aligned under the knobs */
+.beam .beam-labels {
   width: 100%;
-  margin-top: 10px;
-  display: flex;
+  margin-top: 12px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
-  justify-content: space-between;
   gap: 4px;
 }
 
-.beam-sm .beam-labels {
+.beam.beam-sm .beam-labels {
   margin-top: 8px;
 }
 
-.beam-tag {
+.beam .beam-tag {
   padding: 4px 10px;
   border-radius: 11px;
   border: 2.5px solid transparent;
   font-family: var(--ui, 'Fredoka', ui-rounded, system-ui, sans-serif);
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 600;
   line-height: 1.15;
-  color: var(--ink-soft, #5d5680);
+  color: var(--ink-soft, #524b73);
   white-space: nowrap;
 }
 
-.beam-sm .beam-tag {
+.beam .beam-tag-left {
+  justify-self: start;
+}
+
+.beam .beam-tag-center {
+  justify-self: center;
+}
+
+.beam .beam-tag-right {
+  justify-self: end;
+  margin-right: 4px;
+}
+
+.beam.beam-sm .beam-tag {
   padding: 3px 8px;
   border-radius: 9px;
   border-width: 2px;
-  font-size: 12.5px;
+  font-size: 15px;
 }
 
-.beam-tag.is-active {
+.beam .beam-tag.is-active {
   background: var(--hl, #e4ff3a);
   color: var(--ink, #2b2350);
   border-color: var(--ink, #2b2350);
@@ -454,7 +536,7 @@
 .pose-sigh .m-puff {
   transform-box: fill-box;
   transform-origin: left center;
-  animation: coach-puff 0.78s ease-out both;
+  animation: coach-puff 0.64s ease-out both;
 }
 
 .pose-capped,
@@ -473,28 +555,9 @@
   }
 }
 
-@keyframes coach-float-note {
-  0% {
-    opacity: 0;
-    transform: translateY(8px) rotate(-6deg);
-  }
-  20% {
-    opacity: 1;
-    transform: translateY(0) rotate(-5deg);
-  }
-  75% {
-    opacity: 1;
-    transform: translateY(-6px) rotate(-4deg);
-  }
-  100% {
-    opacity: 0;
-    transform: translateY(-12px) rotate(-3deg);
-  }
-}
-
 @keyframes coach-card-pop {
   from {
-    transform: translateY(18px) scale(0.92);
+    transform: translateY(16px) scale(0.94);
     opacity: 0;
   }
   to {
@@ -527,17 +590,28 @@
   }
 }
 
+@keyframes beam-nib-nod {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  45% {
+    transform: translateY(4px) rotate(3deg);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .beam-anim .beam-arm,
-  .beam-anim .beam-rider,
+  .beam.beam-anim .beam-arm,
+  .beam.beam-anim .beam-rider,
   .coach-sigh-span {
     transition: none !important;
   }
   .coach-hl-bar.is-drawing,
-  .coach-note,
   .coach-move-card.is-pop,
+  .coach-cta-wrap.is-pop,
   .coach[data-phase='card'] .coach-slot-mascot,
-  .pose-sigh .m-puff {
+  .pose-sigh .m-puff,
+  .beam-nib.is-level-nod .m-body {
     animation: none !important;
   }
 }

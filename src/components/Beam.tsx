@@ -1,43 +1,73 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { BeamZone } from '../types';
 import { clack } from '../sound';
+import Mascot, { type Pose } from './Mascot';
 import '../styles/coach.css';
 
 export interface BeamProps {
-  zone: BeamZone;
+  zone: BeamZone | null;
   animate?: boolean;
   size?: 'lg' | 'sm';
-  /** Optional mascot riding on top of the pivoting plank. */
+  /** Renders a 52 px Nib standing at the pivot that leans with the plank and nods once on levelling to 'equal'. */
+  nib?: boolean;
+  /** Optional custom rider on top of the pivoting plank (overrides `nib`). */
   children?: ReactNode;
 }
 
+const LEVEL_MS = 500;
+const NOD_MS = 260;
+
 const ZONE_LABEL: Record<BeamZone, string> = {
-  avoid: 'Avoid',
-  equal: 'Equal teammate',
-  pity: 'Pity',
+  avoid: 'avoid',
+  equal: 'equal teammate',
+  pity: 'pity',
 };
 
-export default function Beam({ zone, animate = true, size = 'lg', children }: BeamProps) {
-  const prevZone = useRef<BeamZone>(zone);
+function prefersReducedMotion(): boolean {
+  return (
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  );
+}
+
+export default function Beam({ zone, animate = true, size = 'lg', nib = false, children }: BeamProps) {
+  const prevZone = useRef<BeamZone | null>(zone);
+  const [nodding, setNodding] = useState(false);
 
   useEffect(() => {
     const prev = prevZone.current;
     prevZone.current = zone;
-    if (prev !== 'equal' && zone === 'equal') {
-      const reduced =
-        typeof window !== 'undefined' &&
-        typeof window.matchMedia === 'function' &&
-        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (!reduced) clack();
+
+    if (zone !== 'equal') {
+      setNodding(false);
+      return;
     }
-  }, [zone]);
+
+    if (prev !== 'equal' && animate && !prefersReducedMotion()) {
+      let nodEnd: number | undefined;
+      const land = window.setTimeout(() => {
+        clack();
+        setNodding(true);
+        nodEnd = window.setTimeout(() => setNodding(false), NOD_MS);
+      }, LEVEL_MS);
+      return () => {
+        window.clearTimeout(land);
+        if (nodEnd !== undefined) window.clearTimeout(nodEnd);
+      };
+    }
+  }, [zone, animate]);
+
+  const zoneKey = zone ?? 'neutral';
+  const nibPose: Pose = zone === 'equal' ? 'nod' : zone === 'avoid' || zone === 'pity' ? 'tilt' : 'ready';
 
   const cls = [
     'beam',
     `beam-${size}`,
-    `beam-zone-${zone}`,
+    `beam-zone-${zoneKey}`,
     animate ? 'beam-anim' : 'beam-static',
     children ? 'beam-has-rider' : '',
+    !children && nib ? 'beam-has-nib' : '',
   ]
     .filter(Boolean)
     .join(' ');
@@ -46,13 +76,19 @@ export default function Beam({ zone, animate = true, size = 'lg', children }: Be
     <div
       className={cls}
       data-testid="beam"
-      data-zone={zone}
+      data-zone={zoneKey}
       role="img"
-      aria-label={`Balance beam: ${ZONE_LABEL[zone]}`}
+      aria-label={`Balance beam: ${zone ? ZONE_LABEL[zone] : 'neutral'}`}
     >
       <div className="beam-stage">
         <div className="beam-arm">
-          {children && <div className="beam-rider">{children}</div>}
+          {children ? (
+            <div className="beam-rider">{children}</div>
+          ) : nib ? (
+            <div className="beam-nib-wrap">
+              <Mascot pose={nibPose} className={`beam-nib${nodding ? ' is-level-nod' : ''}`} />
+            </div>
+          ) : null}
           <div className="beam-plank" aria-hidden="true">
             <span className={`beam-knob beam-knob-l${zone === 'avoid' ? ' is-lit' : ''}`} />
             <span className="beam-pivot-pin" />
@@ -68,11 +104,11 @@ export default function Beam({ zone, animate = true, size = 'lg', children }: Be
       </div>
 
       <div className="beam-labels" aria-hidden="true">
-        <span className={`beam-tag${zone === 'avoid' ? ' is-active' : ''}`}>Avoid</span>
+        <span className={`beam-tag beam-tag-left${zone === 'avoid' ? ' is-active' : ''}`}>avoid</span>
         <span className={`beam-tag beam-tag-center${zone === 'equal' ? ' is-active' : ''}`}>
-          ← Equal teammate →
+          ← equal teammate →
         </span>
-        <span className={`beam-tag${zone === 'pity' ? ' is-active' : ''}`}>Pity</span>
+        <span className={`beam-tag beam-tag-right${zone === 'pity' ? ' is-active' : ''}`}>pity</span>
       </div>
     </div>
   );

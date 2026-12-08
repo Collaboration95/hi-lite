@@ -12,10 +12,10 @@ const MITT_SHINE = '#5b4f8f';
 
 /** Body centre and nib tip in the upright drawing (viewBox units). */
 const C = { x: 70, y: 92 };
-const NIB_TIP = { x: 72, y: 15 };
-/** The sweep pose rotates the barrel so the nib points down-left onto the text. */
-const SWEEP_ANGLE = -122;
-export const SWEEP_BOX = { x: -14, y: 6, w: 168, h: 160 };
+const NIB_TIP = { x: 58, y: 16 };
+/** The sweep pose leans Nib forward below the text baseline so the nib tip leads at the top and the body stays below. */
+const SWEEP_ANGLE = 18;
+export const SWEEP_BOX = { x: -4, y: 12, w: 136, h: 144 };
 
 function rot(p: { x: number; y: number }, deg: number) {
   const a = (deg * Math.PI) / 180;
@@ -151,8 +151,8 @@ function Upright({ pose, clipId }: { pose: Exclude<Pose, 'sweep'>; clipId: strin
       mitts = (<><Mitt x={27} y={106} r={10} /><Mitt x={113} y={108} r={-10} /></>);
       break;
     case 'sigh':
-      eyes = (<><HalfEye x={55} y={88} /><HalfEye x={85} y={88} /></>);
-      mouth = <path d="M64 105 Q70 103 76 105" fill="none" stroke={INK} strokeWidth={3.5} strokeLinecap="round" />;
+      eyes = (<><HalfEye x={55} y={91} /><HalfEye x={85} y={91} /></>);
+      mouth = <path d="M64 107 Q70 105 76 107" fill="none" stroke={INK} strokeWidth={3.5} strokeLinecap="round" />;
       mitts = (<><Mitt x={26} y={110} r={8} /><Mitt x={113} y={114} r={-10} /></>);
       extra = (
         <g className="m-puff">
@@ -247,18 +247,18 @@ function Sweep({ clipId }: { clipId: string }) {
   const b = SWEEP_BOX;
   return (
     <svg viewBox={`${b.x} ${b.y} ${b.w} ${b.h}`} aria-hidden="true" focusable="false">
-      <path d="M128 112 H146 M132 126 H150 M124 98 H138" stroke={INK} strokeWidth={4} strokeLinecap="round" opacity={0.5} />
+      <path d="M2 88 H16 M0 104 H14 M4 120 H16" stroke={INK} strokeWidth={4} strokeLinecap="round" opacity={0.45} />
       <g transform={`rotate(${SWEEP_ANGLE} ${C.x} ${C.y})`}>
-        <Feet lift={3} />
+        <Feet lift={4} />
         <Barrel capped={false} clipId={clipId} />
+        <Blush />
+        <Eye x={55} y={86} dx={3} dy={-2.5} />
+        <Eye x={85} y={86} dx={3} dy={-2.5} />
+        <path d="M44 71 L60 75 M80 75 L96 71" fill="none" stroke={INK} strokeWidth={3.6} strokeLinecap="round" />
+        <path d="M62 102 Q70 109 78 102 Z" fill={INK} stroke={INK} strokeWidth={2.5} strokeLinejoin="round" />
+        <Mitt x={26} y={102} r={24} />
+        <Mitt x={114} y={92} r={-32} />
       </g>
-      <Blush />
-      <Eye x={56} y={90} dx={-3} dy={3} />
-      <Eye x={84} y={90} dx={-3} dy={3} />
-      <path d="M45 72 L61 77 M79 77 L95 72" fill="none" stroke={INK} strokeWidth={3.6} strokeLinecap="round" />
-      <path d="M62 104 Q70 111 78 104 Z" fill={INK} stroke={INK} strokeWidth={2.5} strokeLinejoin="round" />
-      <Mitt x={40} y={118} r={40} />
-      <Mitt x={108} y={60} r={-30} />
     </svg>
   );
 }

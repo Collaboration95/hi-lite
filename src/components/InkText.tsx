@@ -5,9 +5,10 @@ interface Props {
   onChange: (v: string) => void;
   testId: string;
   label: string;
-  /** Phrase to keep highlighted behind the text while it is still there. */
-  mark?: string | null;
+  /** Phrase(s) to keep highlighted behind the text while still present. */
+  mark?: string | ReadonlyArray<string | null | undefined> | null;
   placeholder?: string;
+  autoFocus?: boolean;
   onBlur?: () => void;
 }
 
@@ -25,21 +26,40 @@ export const InkCard = forwardRef<HTMLDivElement, CardProps>(function InkCard({ 
   );
 });
 
-function withMark(text: string, mark: string | null | undefined): ReactNode {
+function withMark(text: string, mark: Props['mark']): ReactNode {
   if (!mark) return text;
-  const i = text.toLowerCase().indexOf(mark.toLowerCase());
-  if (i < 0) return text;
-  return (
-    <>
-      {text.slice(0, i)}
-      <mark>{text.slice(i, i + mark.length)}</mark>
-      {text.slice(i + mark.length)}
-    </>
-  );
+  const list = (Array.isArray(mark) ? mark : [mark]).filter((m): m is string => Boolean(m));
+  if (!list.length) return text;
+
+  const lower = text.toLowerCase();
+  const ranges: Array<{ start: number; end: number }> = [];
+  for (const phrase of list) {
+    const i = lower.indexOf(phrase.toLowerCase());
+    if (i < 0) continue;
+    const end = i + phrase.length;
+    if (!ranges.some((r) => i < r.end && r.start < end)) {
+      ranges.push({ start: i, end });
+    }
+  }
+  if (!ranges.length) return text;
+  ranges.sort((a, b) => a.start - b.start);
+
+  const out: ReactNode[] = [];
+  let at = 0;
+  for (const r of ranges) {
+    if (r.start > at) out.push(text.slice(at, r.start));
+    out.push(<mark key={r.start}>{text.slice(r.start, r.end)}</mark>);
+    at = r.end;
+  }
+  if (at < text.length) out.push(text.slice(at));
+  return out;
 }
 
 /** A chunky textarea. A mirrored backdrop paints the highlight under the user's own words. */
-export default function InkText({ value, onChange, testId, label, mark, placeholder, onBlur }: Props) {
+const InkText = forwardRef<HTMLTextAreaElement, Props>(function InkText(
+  { value, onChange, testId, label, mark, placeholder, autoFocus, onBlur },
+  ref,
+) {
   const back = useRef<HTMLDivElement>(null);
   return (
     <div className="ink-text">
@@ -48,10 +68,12 @@ export default function InkText({ value, onChange, testId, label, mark, placehol
         {'\n'}
       </div>
       <textarea
+        ref={ref}
         data-testid={testId}
         aria-label={label}
         value={value}
         placeholder={placeholder}
+        autoFocus={autoFocus}
         spellCheck={false}
         autoCapitalize="off"
         rows={4}
@@ -63,4 +85,6 @@ export default function InkText({ value, onChange, testId, label, mark, placehol
       />
     </div>
   );
-}
+});
+
+export default InkText;
