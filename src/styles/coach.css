@@ -82,8 +82,8 @@
 .coach-lane-strut {
   display: inline-block;
   width: 0;
-  height: 44px;
-  vertical-align: -44px;
+  height: 0.42em;
+  vertical-align: -0.42em;
   pointer-events: none;
 }
 
