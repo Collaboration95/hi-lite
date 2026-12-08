@@ -1,5 +1,5 @@
 HI-LITE: 5-MINUTE PITCH SCRIPT
-Target 4:45, about 680 words. Read at a calm pace. Cues in brackets are for the presenter only.
+Target 4:30, about 650 words. Read at a calm pace. Cues in brackets are for the presenter only.
 
 (slide 0, press once to play the reveal while greeting)
 Hi, we're [team name], and this is Hi-Lite.
@@ -9,7 +9,7 @@ It's 1:14 am. Your friend Kai texts, "honestly I'm so done lol". You care, so yo
 Hi-Lite is a reply coach for the friend someone texts. It never writes the reply.
 
 (slide 2, done by 0:55)
-The problem statement says awareness isn't the gap. In the Beyond the Label FY2025 evaluation, 94.1% of participants were aware of support and resources, yet positive attitudes and willingness to seek help both fell. Stigma sits among friends: in a survey of 940 Singapore students aged 14 to 18, 35.1% expected most friends would see them as weak if they had a mental illness. And MOH reported this year that 70% of young people with symptoms did not seek professional support. So the moment that matters is the reply a friend writes.
+The problem statement says awareness isn't the gap. In the Beyond the Label FY2025 evaluation, 94.1% of participants were aware of support and resources, yet positive attitudes and willingness to seek help both fell. Stigma sits among friends: in a survey of 940 Singapore students aged 14 to 18, 35.1% expected most friends would see them as weak if they had a mental illness. So the moment that matters is the reply a friend writes.
 
 (slide 3, done by 1:15)
 Hi-Lite highlights one phrase in your own draft and holds up one move. There is no rewrite button. Everyday drafts are checked on your phone. In practice mode, your fictional draft goes to our server for one cue, so use made-up details. Hi-Lite doesn't import chats.
@@ -24,7 +24,7 @@ Now the groupmate. "Poor thing, we'll take your slides" tips the Balance Beam to
 If you're worried a friend may be unsafe, that's the first and biggest button, before any typing. Nib caps itself and goes still. The screen says: you're not their counsellor, bring in an adult with them. Danger now, call 995 first. Then SOS 1767 or mindline 1771. Use the call numbers or the separate WhatsApp numbers on screen. If you're the one struggling, these lines are for you too. "Talk to a person now" is on every screen.
 
 (slide 7, done by 3:05)
-Singapore has good help around this moment. Beyond the Label, peer support leaders and Kognito train people beforehand. Mindline, SOS and counsellors are there any time you're worried. Hi-Lite sits during the reply. And unlike a chat assistant, it never writes the message for you.
+Singapore has good help around this moment. Beyond the Label, peer support leaders and Kognito train people beforehand. Mindline, SOS and counsellors are there any time you're worried. Hi-Lite sits during the reply.
 
 (slide 8, done by 3:30)
 Why the moment? In Hart's teen Mental Health First Aid trial, students' intended responses improved, but measured peer helping didn't significantly improve at twelve months. In the HAILEY trial with 300 peer supporters, feedback on their own drafts was linked to 19.6% more empathy in replies. Our cue for young people is untested; the pilot checks it.
@@ -39,7 +39,7 @@ We start at a table, not alone at 1 am. A facilitator runs our Marker and Beam c
 In our demo, Kai asks for a call, and the groupmate chooses to keep Part B. Your words. Their choice. Scan to try Hi-Lite.
 
 IF YOU'RE RUNNING LONG
-Cut the 70% line on slide 2 and the chat-assistant line on slide 7. On slide 10, skip the HPB sentence. Never cut slide 6.
+On slide 10, skip the HPB sentence. The 70% figure on slide 2 is on screen, not spoken. Never cut slide 6.
 
 KEYS
 Click, right arrow or space: next. 0: empty intro. 1 to 9: jump to slides 1 to 9. Slides 10 and 11 and the appendix: arrow keys from 9. On the appendix, 1 to 9 and 0 open the cards; Esc closes; Home or left arrow leaves. n: notes. f: fullscreen.
