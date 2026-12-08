@@ -166,13 +166,32 @@ async function renderOverlayPills(specs, overlayDir) {
     box-shadow: 0 4px 0 rgba(18, 13, 42, 0.55);
   }
   .pill-callout {
-    font-size: 26px;
+    font-size: 30px;
     padding: 11px 22px;
     border-radius: 18px;
     background: #fffdf8;
     color: #2b2350;
     border: 3px solid #2b2350;
     box-shadow: 0 4px 0 #2b2350;
+  }
+  .pill-callout.has-subtext {
+    align-items: flex-start;
+    padding: 12px 24px;
+  }
+  .pill-callout.has-subtext .dot {
+    margin-top: 11px;
+  }
+  .pill-text-col {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .pill-subtext {
+    font-size: 22px;
+    font-weight: 500;
+    line-height: 1.2;
+    color: #463c6e;
+    white-space: nowrap;
   }
   .pill-callout.is-calm {
     background: #f6f6f8;
@@ -201,7 +220,7 @@ async function renderOverlayPills(specs, overlayDir) {
     for (const spec of specs) {
       const pngPath = path.join(overlayDir, `${spec.id}.png`);
       await page.evaluate(
-        ({ kind, text, fontSize, calm }) => {
+        ({ kind, text, subtext, fontSize, calm }) => {
           const mount = document.getElementById('mount');
           mount.innerHTML = '';
           const wrap = document.createElement('div');
@@ -210,20 +229,39 @@ async function renderOverlayPills(specs, overlayDir) {
           pill.className =
             kind === 'dramatised'
               ? 'pill pill-dramatised'
-              : `pill pill-callout${calm ? ' is-calm' : ''}`;
+              : `pill pill-callout${calm ? ' is-calm' : ''}${subtext ? ' has-subtext' : ''}`;
           if (fontSize) pill.style.fontSize = `${fontSize}px`;
           if (kind !== 'dramatised') {
             const dot = document.createElement('span');
             dot.className = 'dot';
             pill.appendChild(dot);
           }
-          const span = document.createElement('span');
-          span.textContent = text;
-          pill.appendChild(span);
+          if (subtext) {
+            const col = document.createElement('div');
+            col.className = 'pill-text-col';
+            const mainSpan = document.createElement('span');
+            mainSpan.textContent = text;
+            const subSpan = document.createElement('span');
+            subSpan.className = 'pill-subtext';
+            subSpan.textContent = subtext;
+            col.appendChild(mainSpan);
+            col.appendChild(subSpan);
+            pill.appendChild(col);
+          } else {
+            const span = document.createElement('span');
+            span.textContent = text;
+            pill.appendChild(span);
+          }
           wrap.appendChild(pill);
           mount.appendChild(wrap);
         },
-        { kind: spec.kind, text: spec.text, fontSize: spec.fontSize, calm: Boolean(spec.calm) },
+        {
+          kind: spec.kind,
+          text: spec.text,
+          subtext: spec.subtext || '',
+          fontSize: spec.fontSize,
+          calm: Boolean(spec.calm),
+        },
       );
 
       await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
@@ -563,7 +601,8 @@ async function composeVideo(videoKey, config, opts, useDrawtext) {
         id: `callout-${String(++calloutIdx).padStart(2, '0')}`,
         kind: 'callout',
         text: c.text,
-        fontSize: c.fontSize ?? labelDefaults.callout.fontSize ?? 26,
+        subtext: c.subtext || null,
+        fontSize: c.fontSize ?? labelDefaults.callout.fontSize ?? 30,
         calm: isCalm,
         start: gStart,
         end: gEnd,
@@ -654,8 +693,9 @@ async function composeVideo(videoKey, config, opts, useDrawtext) {
       const boxColor = isDrama ? '0x2b2350@0.94' : '0xfffdf8@0.95';
       const fontColor = isDrama ? '0xfff8ec' : '0x2b2350';
       const enable = buildEnableExpr(o.start, o.end, totalDurationSec);
+      const labelText = o.subtext ? `${o.text} — ${o.subtext}` : o.text;
       vFilters.push(
-        `[${curVideo}]drawtext=fontfile='${fontFile}':text='${escapeDrawtext(o.text)}':fontsize=${o.fontSize}:fontcolor=${fontColor}:box=1:boxcolor=${boxColor}:boxborderw=14:x=${xPos}:y=${yPos}${enable}[${outLabel}]`,
+        `[${curVideo}]drawtext=fontfile='${fontFile}':text='${escapeDrawtext(labelText)}':fontsize=${o.fontSize}:fontcolor=${fontColor}:box=1:boxcolor=${boxColor}:boxborderw=14:x=${xPos}:y=${yPos}${enable}[${outLabel}]`,
       );
       curVideo = outLabel;
     }
