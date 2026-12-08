@@ -1,12 +1,14 @@
 import type { Plugin } from 'vite';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { classify } from '../src/safety.ts';
-import { validatePractice } from '../src/llm.ts';
+import { normalizePractice } from '../src/llm.ts';
 import { getPracticeScenario } from '../src/practice.ts';
-import { buildPracticeUserMessage, PRACTICE_SYSTEM_PROMPT } from '../src/prompts.ts';
+import { buildPracticeSystemPrompt, buildPracticeUserMessage } from '../src/prompts.ts';
 
 const MAX_BODY_BYTES = 4096;
 const MAX_DRAFT_CHARS = 600;
+const SERVER_TIMEOUT_MS = 8000;
+const MAX_COMPLETION_TOKENS = 512;
 
 /** Prefer the newest numbered GPT family, then nano over mini, then the canonical ID. */
 export function pickModel(ids: string[]): string | null {
@@ -26,8 +28,44 @@ export function pickModel(ids: string[]): string | null {
   return candidates[0]?.id ?? null;
 }
 
+export function parseJsonObject(text: string): unknown {
+  const trimmed = text.trim();
+  if (!trimmed) return null;
+  try {
+    return JSON.parse(trimmed);
+  } catch {
+    // Fall through to fence/brace extraction.
+  }
+
+  const unfenced = trimmed
+    .replace(/^```(?:json)?\s*/i, '')
+    .replace(/\s*```$/, '')
+    .trim();
+  if (unfenced !== trimmed) {
+    try {
+      return JSON.parse(unfenced);
+    } catch {
+      // Fall through to brace extraction.
+    }
+  }
+
+  const start = trimmed.indexOf('{');
+  const end = trimmed.lastIndexOf('}');
+  if (start >= 0 && end > start) {
+    try {
+      return JSON.parse(trimmed.slice(start, end + 1));
+    } catch {
+      return null;
+    }
+  }
+  return null;
+}
+
 export function llmPlugin(apiKey: string, configuredModel = ''): Plugin {
   let modelPromise: Promise<string | null> | undefined;
+  const noReasoningEffort = new Set<string>();
+  const useLegacyMaxTokens = new Set<string>();
+
   const getModel = (signal: AbortSignal): Promise<string | null> => {
     if (configuredModel.trim()) return Promise.resolve(configuredModel.trim());
     return (modelPromise ??= (async () => {
@@ -44,7 +82,12 @@ export function llmPlugin(apiKey: string, configuredModel = ''): Plugin {
           : [],
       );
       return pickModel(ids);
-    })().catch(() => null));
+    })()
+      .catch(() => null)
+      .then((picked) => {
+        if (!picked) modelPromise = undefined;
+        return picked;
+      }));
   };
 
   const handler = async (req: IncomingMessage, res: ServerResponse) => {
@@ -91,19 +134,26 @@ export function llmPlugin(apiKey: string, configuredModel = ''): Plugin {
     }
 
     try {
-      const signal = AbortSignal.timeout(5000);
+      const signal = AbortSignal.timeout(SERVER_TIMEOUT_MS);
       const model = await getModel(signal);
       if (!model) return send(502, { error: 'upstream' });
 
-      const payload = {
+      const payload: Record<string, unknown> = {
         model,
         response_format: { type: 'json_object' },
-        max_completion_tokens: 120,
         messages: [
-          { role: 'system', content: PRACTICE_SYSTEM_PROMPT },
+          { role: 'system', content: buildPracticeSystemPrompt(scenario.situation) },
           { role: 'user', content: buildPracticeUserMessage(scenario, draft) },
         ],
       };
+      if (useLegacyMaxTokens.has(model)) {
+        payload.max_tokens = MAX_COMPLETION_TOKENS;
+      } else {
+        payload.max_completion_tokens = MAX_COMPLETION_TOKENS;
+      }
+      if (!noReasoningEffort.has(model)) {
+        payload.reasoning_effort = 'low';
+      }
 
       const request = (data: object) =>
         fetch('https://api.openai.com/v1/chat/completions', {
@@ -114,29 +164,51 @@ export function llmPlugin(apiKey: string, configuredModel = ''): Plugin {
         });
 
       let response = await request(payload);
-      if (!response.ok && response.status === 400) {
-        const error: unknown = await response.json();
+      for (let attempt = 0; attempt < 2 && !response.ok && response.status === 400; attempt++) {
+        let error: unknown;
+        try {
+          error = await response.json();
+        } catch {
+          break;
+        }
         const detail =
           error && typeof error === 'object'
-            ? (error as { error?: { param?: unknown; code?: unknown } }).error
+            ? (error as { error?: { param?: unknown; code?: unknown; message?: unknown } }).error
             : undefined;
+        const message = typeof detail?.message === 'string' ? detail.message : '';
         if (
+          'reasoning_effort' in payload &&
+          (detail?.param === 'reasoning_effort' || message.includes('reasoning_effort'))
+        ) {
+          noReasoningEffort.add(model);
+          delete payload.reasoning_effort;
+          response = await request(payload);
+          continue;
+        }
+        if (
+          'max_completion_tokens' in payload &&
           detail?.param === 'max_completion_tokens' &&
           (detail.code === 'unsupported_parameter' || detail.code === 'unknown_parameter')
         ) {
-          const { max_completion_tokens, ...rest } = payload;
-          response = await request({ ...rest, max_tokens: max_completion_tokens });
+          useLegacyMaxTokens.add(model);
+          delete payload.max_completion_tokens;
+          payload.max_tokens = MAX_COMPLETION_TOKENS;
+          response = await request(payload);
+          continue;
         }
+        break;
       }
 
       if (!response.ok) return send(502, { error: 'upstream' });
       const result: unknown = await response.json();
       const text = (result as { choices?: Array<{ message?: { content?: unknown } }> })?.choices?.[0]?.message
         ?.content;
-      if (typeof text !== 'string' || text.includes(apiKey)) return send(502, { error: 'upstream' });
+      if (typeof text !== 'string' || !text.trim() || text.includes(apiKey)) {
+        return send(502, { error: 'upstream' });
+      }
 
-      const value: unknown = JSON.parse(text);
-      const validated = validatePractice(value, draft, scenario.situation);
+      const value = parseJsonObject(text);
+      const validated = normalizePractice(value, draft, scenario.situation);
       if (!validated) return send(502, { error: 'upstream' });
 
       return send(200, {
