@@ -6,7 +6,7 @@
  *   1. Read media/raw/pres/vo-manifest.json (produced by vo.mjs)
  *   2. Rasterise needed media/deck.pdf pages via pdftoppm at >= 1920x1080
  *   3. Build exact slide timeline (letterboxed with deck cream #fff7ec if aspect
- *      differs; NO zoom, crop, pan, or Ken Burns), optional <= 6-frame crossfades
+ *      differs; NO zoom, crop, pan, or Ken Burns), hard cuts by default (optional <= 6-frame crossfades)
  *   4. Optional (--with-demo, off by default): splice media/raw/demo.mp4 [04..34s]
  *   5. Mix VO clips onto the exact timeline and 2-pass loudness-normalise to -16 LUFS
  *   6. Encode H.264 yuv420p 30 fps + AAC <= 50 MB -> media/raw/presentation.mp4
@@ -32,7 +32,7 @@ function parseArgs(argv) {
     deck: resolve(REPO_ROOT, 'media', 'deck.pdf'),
     workDir: resolve(REPO_ROOT, 'media', 'raw', 'pres'),
     output: resolve(REPO_ROOT, 'media', 'raw', 'presentation.mp4'),
-    fadeFrames: 5, // <= 6 frames (5/30 = 0.167s); 0 for hard cuts
+    fadeFrames: 0, // 0 for hard cuts (default); 1..6 for crossfades
     prePad: 0.4,
     postPad: 0.55,
     titlePrePad: 0.6,
@@ -74,7 +74,7 @@ Options:
   --deck <path>           PDF deck path (default: media/deck.pdf)
   --work-dir <path>       Working dir with vo-manifest.json (default: media/raw/pres)
   --output <path>         Output MP4 path (default: media/raw/presentation.mp4)
-  --fade-frames <0..6>    Crossfade length in frames at 30 fps (default: 5; 0 = hard cut)
+  --fade-frames <0..6>    Crossfade length in frames at 30 fps (default: 0 = hard cuts; 1..6 = crossfade)
   --pre-pad <sec>         Lead-in silence per slide (default: 0.40)
   --post-pad <sec>        Tail silence per slide (default: 0.55)
   --end-hold <sec>        Extra hold on final QR slide (default: 2.00)
