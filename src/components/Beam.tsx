@@ -1,48 +1,78 @@
-// STUB (shell slice)
+import { useEffect, useRef, type ReactNode } from 'react';
 import type { BeamZone } from '../types';
-import Mascot from './Mascot';
+import { clack } from '../sound';
+import '../styles/coach.css';
 
-interface Props {
+export interface BeamProps {
   zone: BeamZone;
   animate?: boolean;
   size?: 'lg' | 'sm';
+  /** Optional mascot riding on top of the pivoting plank. */
+  children?: ReactNode;
 }
 
-const ANGLE: Record<BeamZone, number> = {
-  avoid: -12,
-  equal: 0,
-  pity: 12,
+const ZONE_LABEL: Record<BeamZone, string> = {
+  avoid: 'Avoid',
+  equal: 'Equal teammate',
+  pity: 'Pity',
 };
 
-export default function Beam({ zone, animate = true, size = 'lg' }: Props) {
-  const angle = ANGLE[zone];
-  const pose = zone === 'equal' ? 'nod' : 'ready';
+export default function Beam({ zone, animate = true, size = 'lg', children }: BeamProps) {
+  const prevZone = useRef<BeamZone>(zone);
+
+  useEffect(() => {
+    const prev = prevZone.current;
+    prevZone.current = zone;
+    if (prev !== 'equal' && zone === 'equal') {
+      const reduced =
+        typeof window !== 'undefined' &&
+        typeof window.matchMedia === 'function' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!reduced) clack();
+    }
+  }, [zone]);
+
+  const cls = [
+    'beam',
+    `beam-${size}`,
+    `beam-zone-${zone}`,
+    animate ? 'beam-anim' : 'beam-static',
+    children ? 'beam-has-rider' : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
+
   return (
     <div
-      className={`beam beam-${size}${animate ? ' beam-anim' : ''}`}
+      className={cls}
       data-testid="beam"
       data-zone={zone}
-      aria-label={`Balance Beam: ${zone}`}
+      role="img"
+      aria-label={`Balance beam: ${ZONE_LABEL[zone]}`}
     >
       <div className="beam-stage">
-        <div className="beam-arm" style={{ transform: `rotate(${angle}deg)` }}>
-          <div className="beam-mascot">
-            <Mascot pose={pose} className={zone === 'equal' ? 'is-nodding' : undefined} />
-          </div>
+        <div className="beam-arm">
+          {children && <div className="beam-rider">{children}</div>}
           <div className="beam-plank" aria-hidden="true">
-            <span className="beam-cap beam-cap-l" />
-            <span className={`beam-cap beam-cap-r${zone === 'pity' ? ' is-hit' : ''}`} />
+            <span className={`beam-knob beam-knob-l${zone === 'avoid' ? ' is-lit' : ''}`} />
+            <span className="beam-pivot-pin" />
+            <span className={`beam-knob beam-knob-r${zone === 'pity' ? ' is-lit' : ''}`} />
           </div>
         </div>
-        <svg className="beam-fulcrum" viewBox="0 0 36 26" aria-hidden="true">
-          <polygon points="18,3 33,24 3,24" fill="#fffdf8" stroke="#2b2350" strokeWidth="3" strokeLinejoin="round" />
-          <circle cx="18" cy="6" r="2.8" fill="#2b2350" />
+
+        <svg className="beam-fulcrum" viewBox="0 0 46 34" aria-hidden="true" focusable="false">
+          <polygon points="23,7 41,32 5,32" fill="#2b2350" />
+          <polygon points="23,4 39,28 7,28" fill="#fffdf8" stroke="#2b2350" strokeWidth="3.2" strokeLinejoin="round" />
+          <circle cx="23" cy="9" r="3" fill="#2b2350" />
         </svg>
       </div>
-      <div className="beam-labels">
-        <span className={`beam-tag${zone === 'avoid' ? ' is-hit' : ''}`}>Avoid</span>
-        <span className={`beam-tag${zone === 'equal' ? ' is-hit' : ''}`}>Equal teammate</span>
-        <span className={`beam-tag${zone === 'pity' ? ' is-hit' : ''}`}>Pity</span>
+
+      <div className="beam-labels" aria-hidden="true">
+        <span className={`beam-tag${zone === 'avoid' ? ' is-active' : ''}`}>Avoid</span>
+        <span className={`beam-tag beam-tag-center${zone === 'equal' ? ' is-active' : ''}`}>
+          ← Equal teammate →
+        </span>
+        <span className={`beam-tag${zone === 'pity' ? ' is-active' : ''}`}>Pity</span>
       </div>
     </div>
   );

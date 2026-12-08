@@ -174,3 +174,20 @@ export function capClick(): void {
     playTone(ctx, 'sine', t0, 0.054, [[0, 1480], [0.036, 880]], [[0.004, 0.055 * v], [0.049, EPS]]);
   });
 }
+
+// Warm wooden balance-beam clack (~115 ms) when the beam levels to "equal teammate":
+// hardwood knock (band-passed transient + hollow 640 -> 390 Hz triangle + 1520 -> 1060 Hz wood overtone)
+// followed by a tiny 36 ms settle click.
+export function clack(): void {
+  withAudio((ctx, t, v) => {
+    const bp1 = makeFilter(ctx, 'bandpass', 3.0, t, [[0, 1350], [0.04, 720]]);
+    playNoise(ctx, t, 0.05, [bp1], [[0.003, 0.24 * v], [0.022, 0.08 * v], [0.046, EPS]]);
+    playTone(ctx, 'triangle', t, 0.07, [[0, 640], [0.028, 390]], [[0.003, 0.22 * v], [0.026, 0.08 * v], [0.065, EPS]]);
+    playTone(ctx, 'sine', t, 0.052, [[0, 1520], [0.025, 1060]], [[0.002, 0.1 * v], [0.048, EPS]]);
+
+    const t2 = t + 0.036;
+    const bp2 = makeFilter(ctx, 'bandpass', 2.8, t2, [[0, 1100], [0.038, 620]]);
+    playNoise(ctx, t2, 0.046, [bp2], [[0.003, 0.13 * v], [0.042, EPS]]);
+    playTone(ctx, 'sine', t2, 0.055, [[0, 480], [0.032, 340]], [[0.003, 0.11 * v], [0.05, EPS]]);
+  });
+}
