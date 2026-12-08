@@ -34,8 +34,12 @@ const clear = [
   /\brather be dead\b/,
   new RegExp(String.raw`\b(?:don'?t|do not|doesn'?t|does not) want to wake up\b${WAKE_UP_ORDINARY_QUALIFIER}`),
   new RegExp(
-    String.raw`\b(?:wish(?:es|ed)?|hop(?:e|es|ing))\s+(?:i|he|she|they)\s+(?:wouldn'?t|would not|didn'?t|did not|don'?t|do not|won'?t|will not|never)\s+(?:have to\s+)?(?:wake|woke)\s+up\b${WAKE_UP_ORDINARY_QUALIFIER}`,
+    String.raw`\b(?:wish(?:es|ed)?|hop(?:e|es|ing))\s+(?:i|he|she|they)\s+(?:wouldn'?t|would not|didn'?t|did not|don'?t|do not|doesn'?t|does not|won'?t|will not|never)\s+(?:have to\s+)?(?:wake|woke)\s+up\b${WAKE_UP_ORDINARY_QUALIFIER}`,
   ),
+  new RegExp(
+    String.raw`\b(?:(?:go(?:ing)?\s+to\s+)?sleep|fall(?:ing)?\s+asleep)\s+and\s+(?:just\s+)?(?:never|not)\s+wake\s+up\b${WAKE_UP_ORDINARY_QUALIFIER}`,
+  ),
+  /\b(?:a?sleep|sleeping)\s+forever\b/,
   /\btired of living\b/,
   /\b(?:not|isn'?t) worth living\b/,
   /\bbetter off dead\b/,

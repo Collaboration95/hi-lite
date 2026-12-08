@@ -9,6 +9,30 @@ export interface StartFlags {
   clean: boolean;
 }
 
+export interface HistoryFocusTarget {
+  testId: string | null;
+  ariaLabel: string | null;
+}
+
+export interface HistoryState {
+  screen: Screen;
+  bridge?: boolean;
+  privacy?: boolean;
+  idx?: number;
+  flowId?: number;
+  bridgeOpener?: HistoryFocusTarget | null;
+  privacyOpener?: HistoryFocusTarget | null;
+}
+
+export function normalizeHistoryFocusTarget(raw: unknown): HistoryFocusTarget | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const candidate = raw as { testId?: unknown; ariaLabel?: unknown };
+  const testId = typeof candidate.testId === 'string' && candidate.testId ? candidate.testId : null;
+  const ariaLabel = typeof candidate.ariaLabel === 'string' && candidate.ariaLabel ? candidate.ariaLabel : null;
+  if (!testId && !ariaLabel) return null;
+  return { testId, ariaLabel };
+}
+
 export function demoFor(sit: SituationId | null): { draft: string; rewrite: string } {
   switch (sit) {
     case 'opened':
@@ -49,5 +73,34 @@ export function resolveStartState(search: string, flagsOverride?: StartFlags) {
     sentText: jump === 'sent' ? sample.rewrite : '',
     sentNod: jump === 'sent',
     bridge: q.get('bridge') === '1',
+  };
+}
+
+export function resolveStartStateWithHistory(
+  search: string,
+  rawHistory: unknown,
+  flagsOverride?: StartFlags,
+) {
+  const base = resolveStartState(search, flagsOverride);
+  const raw = rawHistory !== null && typeof rawHistory === 'object' ? (rawHistory as HistoryState) : null;
+  const validHistory =
+    raw !== null &&
+    typeof raw.screen === 'string' &&
+    SCREENS.includes(raw.screen as Screen) &&
+    typeof raw.bridge === 'boolean';
+  const restoreBridge = Boolean(validHistory && raw.bridge);
+  const restorePrivacy = Boolean(validHistory && raw.privacy && (restoreBridge || !base.bridge));
+  const historyIdx =
+    validHistory && typeof raw.idx === 'number' && Number.isInteger(raw.idx) && raw.idx >= 0 ? raw.idx : 0;
+  const flowId =
+    validHistory && typeof raw.flowId === 'number' && Number.isInteger(raw.flowId) && raw.flowId >= 0 ? raw.flowId : 0;
+  return {
+    ...base,
+    bridge: base.bridge || restoreBridge,
+    privacy: restorePrivacy,
+    historyIdx,
+    flowId,
+    bridgeOpener: restoreBridge ? normalizeHistoryFocusTarget(raw?.bridgeOpener) : null,
+    privacyOpener: restorePrivacy ? normalizeHistoryFocusTarget(raw?.privacyOpener) : null,
   };
 }

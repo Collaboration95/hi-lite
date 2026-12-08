@@ -81,10 +81,16 @@
   border-radius: 8px;
 }
 
-/* Programmatic focus target (tabIndex -1, not a tab stop): no ring, so the filmed sentence stays clean. */
+/* Programmatic focus target (tabIndex -1, not a tab stop): hide ring on pointer/URL loads so filmed sentences stay clean,
+ * and show the ink focus ring when Check was activated by keyboard. */
 .coach-paper-text:focus,
 .coach-paper-text:focus-visible {
   outline: none;
+}
+
+.coach-paper-text[data-kbd='1']:focus {
+  outline: 3px solid var(--ink, #2b2350);
+  outline-offset: 3px;
 }
 
 .coach-base-probe {

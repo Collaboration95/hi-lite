@@ -1,3 +1,4 @@
+import { useRef, type KeyboardEvent, type MouseEvent } from 'react';
 import { classify } from '../engine';
 import { HEAVY_CUE, SITUATIONS } from '../moves';
 import { DIRECT_ASK_LINE, isDirectSafetyAsk } from '../safety';
@@ -11,12 +12,13 @@ interface Props {
   draft: string;
   pasted: boolean;
   onChange: (t: string) => void;
-  onSubmit: () => void;
+  onSubmit: (byKeyboard?: boolean) => void;
   onBack: () => void;
   onTalk: () => void;
 }
 
 export default function DraftScreen({ situation, draft, pasted, onChange, onSubmit, onBack, onTalk }: Props) {
+  const kbdSubmitRef = useRef(false);
   const label = SITUATIONS.find((s) => s.id === situation)?.label ?? '';
   const showHeavyCue = situation === 'heavy' || situation === 'numb' || situation === 'family';
   const trimmedDraft = draft.trim();
@@ -86,7 +88,22 @@ export default function DraftScreen({ situation, draft, pasted, onChange, onSubm
           type="button"
           className="btn btn-ink"
           data-testid="check-draft"
-          onClick={onSubmit}
+          onPointerDown={() => {
+            kbdSubmitRef.current = false;
+          }}
+          onBlur={() => {
+            kbdSubmitRef.current = false;
+          }}
+          onKeyDown={(e: KeyboardEvent<HTMLButtonElement>) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              kbdSubmitRef.current = true;
+            }
+          }}
+          onClick={(e: MouseEvent<HTMLButtonElement>) => {
+            const byKeyboard = e.detail === 0 || kbdSubmitRef.current;
+            kbdSubmitRef.current = false;
+            onSubmit(byKeyboard);
+          }}
           disabled={!draft.trim() || pasted}
         >
           check draft

@@ -2,7 +2,14 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { checkRewrite, classify, coachDraft, getFlags, logCopy, looksPasted, shouldOpenClearRiskBridge } from './engine';
 import { DEMO, DEMO_OPENED } from './moves';
 import { pop, stopAllSounds } from './sound';
-import { demoFor, resolveStartState, SCREENS } from './startState';
+import {
+  demoFor,
+  normalizeHistoryFocusTarget,
+  resolveStartStateWithHistory,
+  SCREENS,
+  type HistoryFocusTarget,
+  type HistoryState,
+} from './startState';
 import type { BeamZone, CoachResult, Screen, SituationId } from './types';
 import CrisisBridge from './components/CrisisBridge';
 import DemoTag from './components/DemoTag';
@@ -34,22 +41,8 @@ function isHostileDraft(text: string): boolean {
 }
 
 function startState() {
-  const base = resolveStartState(window.location.search, getFlags());
-  const raw = typeof window !== 'undefined' ? (window.history.state as HistoryState | null) : null;
-  const validHistory =
-    raw !== null &&
-    typeof raw === 'object' &&
-    typeof raw.screen === 'string' &&
-    SCREENS.includes(raw.screen as Screen) &&
-    typeof raw.bridge === 'boolean';
-  const restoreBridge = Boolean(validHistory && raw.bridge);
-  const restorePrivacy = Boolean(validHistory && raw.privacy && (restoreBridge || !base.bridge));
-  return {
-    ...base,
-    bridge: base.bridge || restoreBridge,
-    privacy: restorePrivacy,
-    historyIdx: validHistory && typeof raw.idx === 'number' ? raw.idx : 0,
-  };
+  const raw = typeof window !== 'undefined' ? window.history.state : null;
+  return resolveStartStateWithHistory(window.location.search, raw, getFlags());
 }
 
 interface RewriteVerdict {
@@ -67,12 +60,22 @@ interface FocusMemory {
   selectionDirection: 'forward' | 'backward' | 'none' | null;
 }
 
-interface HistoryState {
-  screen: Screen;
-  bridge?: boolean;
-  privacy?: boolean;
-  idx?: number;
-  flowId?: number;
+function toHistoryFocusTarget(mem: FocusMemory | null): HistoryFocusTarget | null {
+  if (!mem) return null;
+  return normalizeHistoryFocusTarget({ testId: mem.testId, ariaLabel: mem.ariaLabel });
+}
+
+function fromHistoryFocusTarget(raw: unknown): FocusMemory | null {
+  const target = normalizeHistoryFocusTarget(raw);
+  if (!target) return null;
+  return {
+    el: null,
+    testId: target.testId,
+    ariaLabel: target.ariaLabel,
+    selectionStart: null,
+    selectionEnd: null,
+    selectionDirection: null,
+  };
 }
 
 function captureFocus(): FocusMemory | null {
@@ -135,6 +138,7 @@ export default function App() {
   const [bridgeReturn, setBridgeReturn] = useState(false);
   const [privacy, setPrivacy] = useState(init.privacy);
   const [demoTyping, setDemoTyping] = useState(false);
+  const [coachKbdFocus, setCoachKbdFocus] = useState(false);
 
   const coachReq = useRef(0);
   const typing = useRef(0);
@@ -142,7 +146,7 @@ export default function App() {
   const copyTimer = useRef<number | null>(null);
   const copyInFlightRef = useRef(false);
   const lastCopyRef = useRef<{ text: string; at: number } | null>(null);
-  const flowIdRef = useRef(0);
+  const flowIdRef = useRef(init.flowId);
   const rewriteDirty = useRef(false);
   const bridgeSeenText = useRef<string | null>(null);
   const screenRef = useRef(screen);
@@ -162,9 +166,9 @@ export default function App() {
   sentTextRef.current = sentText;
   const rewriteVerdictRef = useRef(rewriteVerdict);
   rewriteVerdictRef.current = rewriteVerdict;
-  const bridgeOpener = useRef<FocusMemory | null>(null);
+  const bridgeOpener = useRef<FocusMemory | null>(fromHistoryFocusTarget(init.bridgeOpener));
   const wasBridgeOpen = useRef(init.bridge);
-  const privacyOpener = useRef<FocusMemory | null>(null);
+  const privacyOpener = useRef<FocusMemory | null>(fromHistoryFocusTarget(init.privacyOpener));
   const wasPrivacyOpen = useRef(init.privacy);
 
   const stopDemoTyping = useCallback(() => {
@@ -198,6 +202,8 @@ export default function App() {
       privacy: init.privacy,
       idx: init.historyIdx,
       flowId: flowIdRef.current,
+      bridgeOpener: init.bridge ? init.bridgeOpener : null,
+      privacyOpener: init.privacy ? init.privacyOpener : null,
     };
     window.history.replaceState(initial, '', window.location.href);
 
@@ -212,6 +218,7 @@ export default function App() {
         const entry: Screen = flags.demo ? 'lock' : 'situation';
         const staleFlow = typeof st.flowId === 'number' && st.flowId !== flowIdRef.current;
         if (staleFlow) {
+          setCoachKbdFocus(false);
           setBridge(false);
           setPrivacy(false);
           setScreen(entry);
@@ -235,6 +242,21 @@ export default function App() {
           window.history.back();
           return;
         }
+        if (nextBridge) {
+          const replayedBridgeOpener =
+            fromHistoryFocusTarget(st.bridgeOpener) ??
+            (nextPrivacy ? fromHistoryFocusTarget({ testId: 'talk-now', ariaLabel: null }) : null);
+          if (replayedBridgeOpener) {
+            bridgeOpener.current = replayedBridgeOpener;
+          }
+        }
+        if (nextPrivacy) {
+          const replayedPrivacyOpener = fromHistoryFocusTarget(st.privacyOpener);
+          if (replayedPrivacyOpener) {
+            privacyOpener.current = replayedPrivacyOpener;
+          }
+        }
+        setCoachKbdFocus(false);
         setBridgeReturn(bridgeRef.current && !nextBridge);
         setBridge(nextBridge);
         setPrivacy(nextPrivacy);
@@ -247,6 +269,8 @@ export default function App() {
               privacy: nextPrivacy,
               idx: nextIdx,
               flowId: flowIdRef.current,
+              bridgeOpener: nextBridge ? toHistoryFocusTarget(bridgeOpener.current) : null,
+              privacyOpener: nextPrivacy ? toHistoryFocusTarget(privacyOpener.current) : null,
             } satisfies HistoryState,
             '',
             window.location.href,
@@ -265,7 +289,17 @@ export default function App() {
 
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
-  }, [init.screen, init.bridge, init.privacy, init.historyIdx, flags.demo, stopDemoTyping, clearCopyTimer]);
+  }, [
+    init.screen,
+    init.bridge,
+    init.privacy,
+    init.historyIdx,
+    init.bridgeOpener,
+    init.privacyOpener,
+    flags.demo,
+    stopDemoTyping,
+    clearCopyTimer,
+  ]);
 
   // Crisis bridge is still and silent — no animation, no sound.
   // Remember what opened it (including textarea caret) so focus returns there when it closes.
@@ -273,7 +307,10 @@ export default function App() {
     stopAllSounds();
     stopDemoTyping();
     clearCopyTimer();
-    bridgeOpener.current = captureFocus();
+    const opener = captureFocus();
+    const openerTarget =
+      toHistoryFocusTarget(opener) ?? (privacyRef.current ? { testId: 'talk-now', ariaLabel: null } : null);
+    bridgeOpener.current = opener ?? fromHistoryFocusTarget(openerTarget);
     if (!bridgeRef.current) {
       const nextIdx = ++historyIdxRef.current;
       window.history.pushState(
@@ -283,6 +320,8 @@ export default function App() {
           privacy: privacyRef.current,
           idx: nextIdx,
           flowId: flowIdRef.current,
+          bridgeOpener: openerTarget,
+          privacyOpener: privacyRef.current ? toHistoryFocusTarget(privacyOpener.current) : null,
         } satisfies HistoryState,
         '',
         window.location.href,
@@ -296,6 +335,14 @@ export default function App() {
     setBridgeReturn(true);
     const st = window.history.state as HistoryState | null;
     const nextPrivacy = privacyRef.current || Boolean(st?.privacy);
+    if (!bridgeOpener.current) {
+      bridgeOpener.current =
+        fromHistoryFocusTarget(st?.bridgeOpener) ??
+        (nextPrivacy ? fromHistoryFocusTarget({ testId: 'talk-now', ariaLabel: null }) : null);
+    }
+    if (nextPrivacy && !privacyOpener.current && st?.privacyOpener) {
+      privacyOpener.current = fromHistoryFocusTarget(st.privacyOpener);
+    }
     setBridge(false);
     if (nextPrivacy !== privacyRef.current) {
       setPrivacy(nextPrivacy);
@@ -307,6 +354,7 @@ export default function App() {
         privacy: nextPrivacy,
         idx: historyIdxRef.current,
         flowId: flowIdRef.current,
+        privacyOpener: nextPrivacy ? toHistoryFocusTarget(privacyOpener.current) : null,
       } satisfies HistoryState,
       '',
       window.location.href,
@@ -316,11 +364,19 @@ export default function App() {
   const openPrivacy = useCallback(() => {
     stopDemoTyping();
     clearCopyTimer();
-    privacyOpener.current = captureFocus();
+    const opener = captureFocus();
+    privacyOpener.current = opener;
     if (!privacyRef.current) {
       const nextIdx = ++historyIdxRef.current;
       window.history.pushState(
-        { screen: screenRef.current, bridge: false, privacy: true, idx: nextIdx, flowId: flowIdRef.current } satisfies HistoryState,
+        {
+          screen: screenRef.current,
+          bridge: false,
+          privacy: true,
+          idx: nextIdx,
+          flowId: flowIdRef.current,
+          privacyOpener: toHistoryFocusTarget(opener),
+        } satisfies HistoryState,
         '',
         window.location.href,
       );
@@ -418,10 +474,11 @@ export default function App() {
     setDismissedDraft(null);
     setRewriteVerdict(null);
     setDemoHoldZone(null);
+    setCoachKbdFocus(false);
     go('draft');
   };
 
-  const submitDraft = () => {
+  const submitDraft = (byKeyboard = false) => {
     const trimmed = draft.trim();
     if (!trimmed) return;
     const safety = classify(draft);
@@ -437,6 +494,7 @@ export default function App() {
     rewriteDirty.current = false;
     setDismissedDraft(null);
     setCheckin(safety.level === 'ambiguous');
+    setCoachKbdFocus(byKeyboard);
     runCoach(situation ?? 'heavy', draft);
     go('coach');
   };
@@ -576,6 +634,7 @@ export default function App() {
     setDemoHoldZone(null);
     setCheckin(false);
     setPasted(false);
+    setCoachKbdFocus(false);
     go(flags.demo ? 'lock' : 'situation');
   };
 
@@ -693,7 +752,7 @@ export default function App() {
   if (bridge) {
     body = <CrisisBridge onClose={closeBridge} backLabel={screen === 'draft' || screen === 'rewrite' ? 'back to my reply' : 'back'} />;
   } else if (privacy) {
-    body = <PrivacySheet onClose={closePrivacy} onTalk={openBridge} />;
+    body = <PrivacySheet skipFocus={bridgeReturn} onClose={closePrivacy} onTalk={openBridge} />;
   } else {
     switch (screen) {
       case 'lock':
@@ -742,6 +801,7 @@ export default function App() {
             played={played}
             dismissed={dismissedDraft !== null && dismissedDraft === draft}
             demo={flags.demo}
+            keyboardFocus={coachKbdFocus}
             onPlayed={() => setPlayed(true)}
             onDismiss={dismissMove}
             onWrite={toRewrite}

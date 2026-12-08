@@ -1,4 +1,12 @@
-import { useCallback, useEffect, useRef, useState, type ClipboardEvent, type MouseEvent as ReactMouseEvent } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ClipboardEvent,
+  type KeyboardEvent as ReactKeyboardEvent,
+  type MouseEvent as ReactMouseEvent,
+} from 'react';
 import { checkRewrite, classify, coachDraft, getFlags, looksPasted, practiceCoach } from '../engine';
 import { resolvePracticeCheckin, resolvePracticeRetryFeedback } from '../feedbackState';
 import { PRACTICE, type PracticeScenario } from '../practice';
@@ -131,6 +139,8 @@ export default function PracticeScreen({
   const [coach, setCoach] = useState<CoachResult | null>(() => initial?.coach ?? null);
   const [coachPlayed, setCoachPlayed] = useState<boolean>(() => initial?.coachPlayed ?? false);
   const [coachDismissed, setCoachDismissed] = useState<boolean>(() => initial?.coachDismissed ?? false);
+  const [coachKbdFocus, setCoachKbdFocus] = useState(false);
+  const checkKbdRef = useRef(false);
   const [retryText, setRetryText] = useState<string>(() => initial?.retryText ?? '');
   const [retryPasted, setRetryPasted] = useState<boolean>(() => initial?.retryPasted ?? false);
   const [nod, setNod] = useState<boolean>(() => initial?.nod ?? false);
@@ -250,6 +260,7 @@ export default function PracticeScreen({
       clearPendingPaste();
       savedPracticeState = null;
       hasLoadedScenarioRef.current = false;
+      setCoachKbdFocus(false);
       setPastePrompt(false);
       setStep('pick');
     };
@@ -257,6 +268,7 @@ export default function PracticeScreen({
     const restoreStepForScenario = (targetIdx: number, nextStep: Exclude<Step, 'pick'>) => {
       clearPendingPaste();
       savedPracticeState = null;
+      setCoachKbdFocus(false);
 
       const sameScenario = targetIdx === scenarioIdxRef.current && hasLoadedScenarioRef.current;
       let resolvedCoach = coachRef.current;
@@ -483,6 +495,7 @@ export default function PracticeScreen({
     setCoach(null);
     setCoachPlayed(false);
     setCoachDismissed(false);
+    setCoachKbdFocus(false);
     setRetryText('');
     setRetryPasted(false);
     setNod(false);
@@ -542,7 +555,9 @@ export default function PracticeScreen({
     draftInputRef.current?.focus();
   };
 
-  const handleCheckDraft = () => {
+  const handleCheckDraft = (e?: ReactMouseEvent<HTMLButtonElement>) => {
+    const byKeyboard = Boolean((e && e.detail === 0) || checkKbdRef.current);
+    checkKbdRef.current = false;
     if (pastePrompt) return;
     const trimmed = draft.trim();
     if (!trimmed) return;
@@ -562,6 +577,7 @@ export default function PracticeScreen({
     setCoach(null);
     setCoachPlayed(false);
     setCoachDismissed(false);
+    setCoachKbdFocus(byKeyboard);
     pushPracticeStep('coach', scenario.id);
     setStep('coach');
 
@@ -918,6 +934,17 @@ export default function PracticeScreen({
                 className="btn btn-ink"
                 data-testid="check-draft"
                 disabled={!draft.trim() || pasted || pastePrompt}
+                onPointerDown={() => {
+                  checkKbdRef.current = false;
+                }}
+                onBlur={() => {
+                  checkKbdRef.current = false;
+                }}
+                onKeyDown={(e: ReactKeyboardEvent<HTMLButtonElement>) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    checkKbdRef.current = true;
+                  }
+                }}
                 onClick={handleCheckDraft}
               >
                 check draft
@@ -959,6 +986,7 @@ export default function PracticeScreen({
           checkin={classify(draft).level !== 'none'}
           played={coachPlayed}
           dismissed={coachDismissed}
+          keyboardFocus={coachKbdFocus}
           onPlayed={handleCoachPlayed}
           onDismiss={handleDismissMove}
           onWrite={handleStartRetry}

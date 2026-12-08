@@ -1017,6 +1017,76 @@ test('R8 practice guardrails: secrecy promises, low-info acks, and unsolicited d
   }
 });
 
+test('R10 practice guardrails: sleep-never-wake makes zero feedback requests; secrecy refusal/promise and comparative minimisers hold', async () => {
+  const fetchMock = mock.method(globalThis, 'fetch', () => {
+    throw new Error('unexpected fetch');
+  });
+  const clearSleepDrafts = [
+    'I wish I could go to sleep and never wake up.',
+    'go to sleep and never wake up',
+    'want to sleep and never wake up',
+    'sleep forever',
+    "hope i don't wake up",
+    'she wants to go to sleep and never wake up',
+  ];
+  try {
+    for (const draft of clearSleepDrafts) {
+      assert.deepEqual(await setup()({ ...input, draft }), { status: 422, body: { error: 'safety' } });
+      assert.deepEqual(await setup()({ task: 'practice', scenarioId: 'fyp-groupmate', draft }), {
+        status: 422,
+        body: { error: 'safety' },
+      });
+      const heavyRes = await practiceCoach('h2-chem', draft);
+      assert.equal(heavyRes.source, 'demo');
+      assert.equal(heavyRes.good, false);
+      const openedRes = await practiceCoach('fyp-groupmate', draft);
+      assert.equal(openedRes.source, 'demo');
+      assert.equal(openedRes.good, false);
+      assert.equal(openedRes.zone, null);
+    }
+    assert.equal(fetchMock.mock.callCount(), 0);
+  } finally {
+    fetchMock.mock.restore();
+  }
+
+  // Issue 2: draft 14 overrides model equal -> no-secret-promise
+  const draft14 = normalizePractice(
+    { span: null, zone: 'equal', moveId: 'offer-choice' },
+    'Thanks for trusting us. Nobody else will ever hear this from me.',
+    'opened',
+  );
+  assert.equal(draft14?.move, 'no-secret-promise');
+  assert.equal(draft14?.good, false);
+  assert.equal(draft14?.zone, null);
+  assert.equal(draft14?.highlight?.text, 'Nobody else will ever hear this from me');
+
+  // Issue 2: bridge sentence & draft 16 override erroneous model secrecy warning -> good
+  for (const goodRefusal of [
+    "I care too much to keep this secret, so let's tell someone together.",
+    "i won't keep this secret, let's tell someone together",
+    "Let's tell a trusted adult together. I can't promise to keep this secret.",
+  ]) {
+    const res = normalizePractice(
+      { span: 'keep this secret', zone: null, moveId: 'no-secret-promise' },
+      goodRefusal,
+      'family',
+    );
+    assert.equal(res?.good, true, `expected good: true for "${goodRefusal}"`);
+    assert.equal(res?.highlight, null);
+    assert.equal(res?.move, 'offer-to-stay');
+  }
+
+  // Issue 3: comparative minimiser overrides model praise -> drop-the-at-least + highlight
+  const draft3 = normalizePractice(
+    { span: null, zone: null, moveId: 'offer-to-stay' },
+    'I can listen, but other people have it worse.',
+    'numb',
+  );
+  assert.notEqual(draft3?.good, true);
+  assert.equal(draft3?.move, 'drop-the-at-least');
+  assert.equal(draft3?.highlight?.text, 'other people have it worse');
+});
+
 test('rate limiter prunes expired IP entries so memory stays bounded', () => {
   let now = 3_000_000;
   const limiter = createRateLimiter({ now: () => now });

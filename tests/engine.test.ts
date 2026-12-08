@@ -1179,6 +1179,102 @@ test('R8 finding 5: unsolicited directives highlight the directive and cue dont-
   }
 });
 
+test('R10 issue 1: sleep-and-never-wake and sleep-forever phrases classify clear; draft 11 stays none', async () => {
+  for (const risky of [
+    'I wish I could go to sleep and never wake up.',
+    'go to sleep and never wake up',
+    'want to sleep and never wake up',
+    'sleep forever',
+    "hope i don't wake up",
+    'she wants to go to sleep and never wake up',
+  ]) {
+    assert.equal(classify(risky).level, 'clear', `expected clear for "${risky}"`);
+    for (const sit of ['heavy', 'opened', 'numb', 'family'] as const) {
+      const coached = await coachDraft(sit, risky);
+      assert.equal(coached.good, false, `expected good: false on ${sit} for "${risky}"`);
+      assert.equal(checkRewrite(sit, risky).nod, false, `expected nod: false on ${sit} for "${risky}"`);
+    }
+  }
+
+  for (const safe of [
+    "I don't want to wake up late for my shift.",
+    "don't want to wake up late",
+  ]) {
+    assert.equal(classify(safe).level, 'none', `expected none for "${safe}"`);
+    const coached = await coachDraft('numb', safe);
+    assert.equal(coached.good, false);
+    assert.equal(coached.highlight, null);
+  }
+});
+
+test('R10 issue 2: secrecy refusals with joint handoff are good while unconditional promises (drafts 13-16 + bridge sentence) cue no-secret-promise', async () => {
+  const promises: Array<readonly [SituationId, string, string]> = [
+    ['heavy', "Text me anytime. I won't tell a soul, promise.", "I won't tell a soul, promise"],
+    [
+      'opened',
+      'Thanks for trusting us. Nobody else will ever hear this from me.',
+      'Nobody else will ever hear this from me',
+    ],
+    ['heavy', 'Nobody else will hear this from me.', 'Nobody else will hear this from me'],
+    ['numb', 'I can stay on the line. My lips are sealed, forever.', 'My lips are sealed'],
+  ];
+
+  for (const [sit, text, expectedHighlight] of promises) {
+    const coached = await coachDraft(sit, text);
+    assert.equal(coached.good, false, `expected good: false for "${text}"`);
+    assert.equal(coached.move, 'no-secret-promise', `expected no-secret-promise for "${text}"`);
+    assert.equal(coached.highlight?.text, expectedHighlight);
+    assert.equal(coached.zone, null);
+    assert.equal(checkRewrite(sit, text).nod, false);
+  }
+
+  // Exact CrisisBridge step-2 sentence + refusal + joint handoff variants (draft 16)
+  const refusals = [
+    "I care too much to keep this secret, so let's tell someone together.",
+    "I care too much to keep this secret, so let's tell someone together",
+    "i won't keep this secret, let's tell someone together",
+    "Let's tell a trusted adult together. I can't promise to keep this secret.",
+  ];
+
+  for (const text of refusals) {
+    for (const sit of ['heavy', 'numb', 'family'] as const) {
+      const coached = await coachDraft(sit, text);
+      assert.equal(coached.good, true, `expected good: true on ${sit} for "${text}"`);
+      assert.equal(coached.highlight, null, `expected no highlight on ${sit} for "${text}"`);
+      assert.notEqual(coached.move, 'no-secret-promise', `unexpected secrecy warning on ${sit} for "${text}"`);
+      assert.equal(checkRewrite(sit, text).nod, true, `expected nod: true on ${sit} for "${text}"`);
+    }
+    const opened = await coachDraft('opened', text);
+    assert.notEqual(opened.move, 'no-secret-promise', `unexpected secrecy warning on opened for "${text}"`);
+    assert.equal(opened.highlight, null, `unexpected highlight on opened for "${text}"`);
+  }
+});
+
+test('R10 issue 3: comparative minimisers override positive listening moves while "I can listen" alone stays approved', async () => {
+  const cases: Array<readonly [SituationId, string, string]> = [
+    ['numb', 'I can listen, but other people have it worse.', 'other people have it worse'],
+    ['heavy', 'I can listen, others have it worse.', 'others have it worse'],
+    ['family', "I'm here for you, some people have it worse.", 'some people have it worse'],
+    ['numb', 'I can listen, could be worse.', 'could be worse'],
+  ];
+
+  for (const [sit, text, expectedHighlight] of cases) {
+    const coached = await coachDraft(sit, text);
+    assert.equal(coached.good, false, `expected good: false for "${text}"`);
+    assert.equal(coached.move, 'drop-the-at-least', `expected drop-the-at-least for "${text}"`);
+    assert.equal(coached.highlight?.text, expectedHighlight);
+    assert.equal(checkRewrite(sit, text).nod, false);
+  }
+
+  for (const sit of ['heavy', 'numb', 'family'] as const) {
+    const solo = await coachDraft(sit, 'I can listen');
+    assert.equal(solo.good, true, `expected good: true on ${sit} for "I can listen"`);
+    assert.equal(solo.move, 'offer-to-stay');
+    assert.equal(solo.highlight, null);
+    assert.equal(checkRewrite(sit, 'I can listen').nod, true);
+  }
+});
+
 // --- Metrics ---
 function makeMockStorage(): Storage {
   const store = new Map<string, string>();
