@@ -80,3 +80,12 @@
 3. One-frame Nib size flash at sweep handoff; sent footer jumps; squeak keeps playing into the bridge.
 **Next:** R9a (Sol motion/audio) + R9b (Astra a11y/robustness) → merge → judges R10.
 **R9 shipped (main@a88af07, milestone deploy, live):** R9a motion/audio polish (no Nib size flash, sounds stop on bridge, stable chat footer + phone approval slot, wrapped sweep hop, still Situation on bridge return) + R9b a11y/robustness (scrolling short/zoomed screens, landscape bare layout, 995 focused first, label-in-name bridge links, Start over invalidates history, SW on prod loopback, phrase announced, copy debounce, practice forward restore, bridge history, lock badge contrast; 0 axe violations in 22 views). Opus removed a focus ring that R9b put on the programmatically focused coach sentence (would show in the filmed shot). 493 tests.
+
+## Round 10 · 02:00 SGT · audits on v2 local preview (main@a88af07 live)
+**Scores:** Neon judges 8.63 (PS 9.20; R8 8.48/9.06) · Astra 7.5/10 (regression + trust).
+**Top 3 weaknesses**
+1. Safety edges: "sleep and never wake up", "he said everyone is better off without him", unqualified "going to end it".
+2. Coach contradicts the bridge on secrecy; "others have it worse" praised.
+3. Needs criterion capped (8.10) without real student quotes — not fixable in code; never fabricate.
+**Decisions:** skip judges' "centre 1080p heavy-coach framing" (Sol rates the stage framing 9.0+ and filming is locked to it); skip consent "for pilot" copy (current copy is accurate).
+**Next:** R10a (Astra) → R10b (judges: safety edges, Rewrite back button, "their text stays out" on Situation, duplicate favicon).
