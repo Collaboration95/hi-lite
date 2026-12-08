@@ -25,7 +25,7 @@
         "position": "lower-left",
         "x": 72,
         "y": 920,
-        "fontSize": 26
+        "fontSize": 30
       }
     }
   },
@@ -42,7 +42,7 @@
       },
       "music": {
         "enabled": true,
-        "relativeDb": -26,
+        "relativeDb": -32,
         "muteWindows": []
       },
       "segments": [
@@ -135,25 +135,25 @@
           "durationSec": 21.0,
           "actions": [
             {
-              "at": 1.15,
+              "at": 0.9,
               "type": "click",
               "selector": "[data-testid='chip-opened']",
               "label": "they opened up"
             },
             {
-              "at": 1.65,
+              "at": 1.95,
               "type": "click",
               "selector": "[data-testid='check-draft']",
               "label": "Check draft"
             },
             {
-              "at": 5.0,
+              "at": 5.7,
               "type": "click",
               "selector": "[data-testid='write-reply']",
               "label": "Edit my reply"
             },
             {
-              "at": 5.25,
+              "at": 5.95,
               "type": "keypress",
               "key": "Control+.",
               "label": "Scripted Mei edit"
@@ -174,12 +174,12 @@
           "callouts": [
             {
               "start": 0.0,
-              "end": 5.0,
+              "end": 5.7,
               "text": "On-device rules · Let your teammate choose",
               "position": "lower-left"
             },
             {
-              "start": 5.0,
+              "start": 5.7,
               "end": 12.0,
               "text": "On-device rules · Scripted student typing",
               "position": "lower-left"
@@ -192,9 +192,9 @@
             }
           ],
           "expectedAudio": [
-            { "name": "squeak", "approxSec": 2.55 },
-            { "name": "cardSnap", "approxSec": 3.82 },
-            { "name": "clack", "approxSec": 8.08 }
+            { "name": "squeak", "approxSec": 2.99 },
+            { "name": "cardSnap", "approxSec": 4.13 },
+            { "name": "clack", "approxSec": 8.78 }
           ]
         }
       ]
@@ -211,7 +211,7 @@
       },
       "music": {
         "enabled": true,
-        "relativeDb": -26,
+        "relativeDb": -32,
         "muteWindows": [
           { "start": 5.7, "end": 18.3 }
         ]
@@ -300,8 +300,14 @@
             },
             {
               "start": 32.0,
+              "end": 37.9,
+              "text": "On-device rules · Scripted student typing",
+              "position": "lower-left"
+            },
+            {
+              "start": 37.9,
               "end": 42.0,
-              "text": "Scripted student typing → Copied into the demo chat",
+              "text": "Copied into the demo chat",
               "position": "lower-left"
             }
           ],
@@ -347,8 +353,14 @@
             },
             {
               "start": 8.0,
+              "end": 11.1,
+              "text": "On-device rules · Scripted student typing",
+              "position": "lower-left"
+            },
+            {
+              "start": 11.1,
               "end": 15.0,
-              "text": "Scripted student typing → Equal teammate",
+              "text": "On-device rules · Equal teammate",
               "position": "lower-left"
             }
           ],
@@ -402,8 +414,16 @@
           "callouts": [
             {
               "start": 0.0,
+              "end": 2.0,
+              "text": "Scripted practice · Fictional chats",
+              "position": "lower-left"
+            },
+            {
+              "start": 2.0,
               "end": 8.0,
               "text": "Scripted practice · Fictional chats",
+              "subtext": "Live practice sends fictional drafts to our server · use made-up details",
+              "y": 886,
               "position": "lower-left"
             },
             {
