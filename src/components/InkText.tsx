@@ -1,4 +1,4 @@
-import { useRef, type ReactNode } from 'react';
+import { forwardRef, useRef, type ReactNode } from 'react';
 
 interface Props {
   value: string;
@@ -10,6 +10,20 @@ interface Props {
   placeholder?: string;
   onBlur?: () => void;
 }
+
+interface CardProps {
+  children: ReactNode;
+  className?: string;
+}
+
+/** Read-only chunky paper card sharing InkText's visual language for coached drafts. */
+export const InkCard = forwardRef<HTMLDivElement, CardProps>(function InkCard({ children, className }, ref) {
+  return (
+    <div ref={ref} className={`ink-card${className ? ` ${className}` : ''}`}>
+      {children}
+    </div>
+  );
+});
 
 function withMark(text: string, mark: string | null | undefined): ReactNode {
   if (!mark) return text;

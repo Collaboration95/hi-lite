@@ -1,0 +1,543 @@
+/* CoachScreen (the wow moment) + Balance Beam + v2 mascot pose polish.
+ * Prompt Fu feel: cream paper, thick ink outlines, solid offset shadows, lime highlighter only.
+ * Zero gradients, zero glass, zero blur shadows, zero badges.
+ */
+
+/* ---------- coach screen ---------- */
+.coach {
+  gap: 0;
+}
+
+.coach-caption {
+  align-self: flex-start;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.015em;
+  color: var(--ink-soft, #5d5680);
+}
+
+.coach-lead {
+  flex: 0.32;
+  min-height: 8px;
+}
+
+.coach-beam-mode .coach-lead {
+  flex: 0.14;
+  min-height: 6px;
+}
+
+/* Chunky paper card for the user's draft (InkCard) */
+.ink-card {
+  position: relative;
+  padding: 18px 20px 20px;
+  background: var(--paper, #fffdf8);
+  border: 3px solid var(--ink, #2b2350);
+  border-radius: 22px;
+  box-shadow: 0 6px 0 var(--ink, #2b2350);
+}
+
+.coach-paper {
+  margin-top: 74px;
+}
+
+.coach-beam-mode .coach-paper {
+  margin-top: 14px;
+}
+
+.coach-loading .coach-paper {
+  margin-top: 28px;
+}
+
+.coach-paper-text {
+  position: relative;
+  z-index: 1;
+  font-family: var(--ui, 'Fredoka', ui-rounded, system-ui, sans-serif);
+  font-size: 26px;
+  font-weight: 500;
+  line-height: 1.42;
+  letter-spacing: -0.005em;
+  color: var(--ink, #2b2350);
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+
+.coach-hl-bar {
+  position: absolute;
+  z-index: 0;
+  background: var(--hl, #e4ff3a);
+  border-radius: 5px 9px 6px 10px;
+  transform: rotate(-0.6deg);
+  transform-origin: left center;
+}
+
+.coach-hl-bar.is-drawing {
+  animation-name: coach-hl-draw;
+  animation-timing-function: linear;
+  animation-fill-mode: both;
+}
+
+.coach-sigh-span {
+  transition: color 0.24s ease;
+}
+
+.coach-sigh-span.is-dimmed {
+  color: var(--ink-soft, #5d5680);
+}
+
+/* Floating Nib + sound callouts ("hff…", "squeak!") */
+.coach-flyer {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 20;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.coach-note {
+  position: absolute;
+  z-index: 21;
+  pointer-events: none;
+  font-family: var(--display, 'Titan One', 'Fredoka', system-ui, sans-serif);
+  font-size: 22px;
+  color: var(--ink, #2b2350);
+  white-space: nowrap;
+  animation: coach-float-note 0.92s ease-out both;
+}
+
+/* Heavy-text move card + Nib holding it up */
+.coach-card-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 24px;
+}
+
+.coach-loading-stage {
+  display: flex;
+  justify-content: center;
+  margin-top: 40px;
+}
+
+.coach-loading-mascot {
+  width: 112px;
+}
+
+.coach-move-card {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  padding: 15px 52px 17px 20px;
+  background: var(--paper, #fffdf8);
+  border: 3px solid var(--ink, #2b2350);
+  border-radius: 22px;
+  box-shadow: 0 6px 0 var(--ink, #2b2350);
+  visibility: hidden;
+}
+
+.coach-move-card.is-up {
+  visibility: visible;
+}
+
+.coach-move-card.is-pop {
+  animation: coach-card-pop 0.34s cubic-bezier(0.2, 1.35, 0.4, 1) both;
+}
+
+.coach-beam-card {
+  margin-top: 14px;
+  padding: 13px 44px 15px 18px;
+}
+
+.coach-move-kicker {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink-soft, #5d5680);
+  letter-spacing: 0.02em;
+}
+
+.coach-move-title {
+  margin-top: 2px;
+  font-family: var(--display, 'Titan One', 'Fredoka', system-ui, sans-serif);
+  font-weight: 400;
+  font-size: 27px;
+  line-height: 1.1;
+  color: var(--ink, #2b2350);
+}
+
+.coach-beam-card .coach-move-title {
+  font-size: 22.5px;
+}
+
+.coach-move-line {
+  margin-top: 5px;
+  font-size: 17px;
+  line-height: 1.3;
+  color: var(--ink, #2b2350);
+}
+
+.coach-move-x {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  color: var(--ink-soft, #5d5680);
+}
+
+.coach-move-x svg {
+  width: 18px;
+  height: 18px;
+}
+
+.coach-move-x:hover {
+  color: var(--ink, #2b2350);
+  background: var(--calm-2, #f6f5f9);
+}
+
+.coach-slot {
+  position: relative;
+  z-index: 2;
+  width: 104px;
+  height: 112px;
+  margin-top: -17px;
+}
+
+.coach-slot-mascot {
+  width: 104px;
+}
+
+.coach[data-phase='card'] .coach-slot-mascot {
+  animation: coach-slot-pop 0.32s cubic-bezier(0.2, 1.3, 0.4, 1) both;
+}
+
+/* Opened-chip Balance Beam stage inside CoachScreen */
+.coach-beam-stage {
+  margin-top: 10px;
+}
+
+/* Calm check-in line + footer */
+.coach-checkin {
+  margin-bottom: 6px;
+  padding: 9px 13px;
+  border-radius: 14px;
+  background: var(--calm, #e9e7ef);
+  border: 2.5px solid var(--ink, #2b2350);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
+  color: var(--ink, #2b2350);
+}
+
+.coach-no-rewrite {
+  margin-bottom: 2px;
+  text-align: center;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink-soft, #5d5680);
+  letter-spacing: 0.01em;
+}
+
+/* ---------- Balance Beam (shared by CoachScreen & RewriteScreen) ---------- */
+.beam {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  user-select: none;
+}
+
+.beam-stage {
+  position: relative;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.beam-lg .beam-stage {
+  height: 112px;
+  padding-bottom: 12px;
+}
+
+.beam-lg.beam-has-rider .beam-stage {
+  height: 198px;
+  padding-bottom: 12px;
+}
+
+.beam-sm .beam-stage {
+  height: 88px;
+  padding-bottom: 10px;
+}
+
+.beam-sm.beam-has-rider .beam-stage {
+  height: 158px;
+  padding-bottom: 10px;
+}
+
+.beam-arm {
+  position: absolute;
+  left: 50%;
+  bottom: 39px;
+  width: 298px;
+  margin-left: -149px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform-origin: 50% 100%;
+  transform: rotate(0deg);
+}
+
+.beam-sm .beam-arm {
+  bottom: 30px;
+  width: 258px;
+  margin-left: -129px;
+}
+
+.beam-anim .beam-arm {
+  transition: transform 0.68s cubic-bezier(0.22, 1.32, 0.36, 1);
+}
+
+.beam-zone-avoid .beam-arm {
+  transform: rotate(-14deg);
+}
+
+.beam-zone-equal .beam-arm {
+  transform: rotate(0deg);
+}
+
+.beam-zone-pity .beam-arm {
+  transform: rotate(14deg);
+}
+
+.beam-rider {
+  width: 106px;
+  margin-bottom: -7px;
+  transform: translateX(0);
+}
+
+.beam-rider-placeholder {
+  width: 100%;
+  aspect-ratio: 140 / 150;
+}
+
+.beam-sm .beam-rider {
+  width: 82px;
+  margin-bottom: -5px;
+}
+
+.beam-anim .beam-rider {
+  transition: transform 0.68s cubic-bezier(0.22, 1.24, 0.36, 1);
+}
+
+.beam-zone-avoid .beam-rider {
+  transform: translateX(-22px);
+}
+
+.beam-zone-equal .beam-rider {
+  transform: translateX(0);
+}
+
+.beam-zone-pity .beam-rider {
+  transform: translateX(22px);
+}
+
+.beam-plank {
+  position: relative;
+  width: 100%;
+  height: 9px;
+  border-radius: 999px;
+  background: var(--ink, #2b2350);
+}
+
+.beam-sm .beam-plank {
+  height: 7px;
+}
+
+.beam-knob {
+  position: absolute;
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 3px solid var(--ink, #2b2350);
+  background: var(--paper, #fffdf8);
+  transform: translateY(-50%);
+}
+
+.beam-sm .beam-knob {
+  width: 14px;
+  height: 14px;
+  border-width: 2.5px;
+}
+
+.beam-knob-l {
+  left: -4px;
+}
+
+.beam-knob-r {
+  right: -4px;
+}
+
+.beam-knob.is-lit {
+  background: var(--hl, #e4ff3a);
+}
+
+.beam-pivot-pin {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--paper, #fffdf8);
+  transform: translate(-50%, -50%);
+}
+
+.beam-fulcrum {
+  width: 44px;
+  height: 32px;
+  margin-bottom: 0;
+}
+
+.beam-sm .beam-fulcrum {
+  width: 34px;
+  height: 25px;
+}
+
+.beam-labels {
+  width: 100%;
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.beam-sm .beam-labels {
+  margin-top: 8px;
+}
+
+.beam-tag {
+  padding: 4px 10px;
+  border-radius: 11px;
+  border: 2.5px solid transparent;
+  font-family: var(--ui, 'Fredoka', ui-rounded, system-ui, sans-serif);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.15;
+  color: var(--ink-soft, #5d5680);
+  white-space: nowrap;
+}
+
+.beam-sm .beam-tag {
+  padding: 3px 8px;
+  border-radius: 9px;
+  border-width: 2px;
+  font-size: 12.5px;
+}
+
+.beam-tag.is-active {
+  background: var(--hl, #e4ff3a);
+  color: var(--ink, #2b2350);
+  border-color: var(--ink, #2b2350);
+  box-shadow: 0 3px 0 var(--ink, #2b2350);
+  font-weight: 700;
+}
+
+/* ---------- mascot v2 pose accents ---------- */
+.pose-sigh .m-puff {
+  transform-box: fill-box;
+  transform-origin: left center;
+  animation: coach-puff 0.78s ease-out both;
+}
+
+.pose-capped,
+.pose-capped * {
+  animation: none !important;
+  transition: none !important;
+}
+
+/* ---------- keyframes ---------- */
+@keyframes coach-hl-draw {
+  from {
+    transform: rotate(-0.6deg) scaleX(0);
+  }
+  to {
+    transform: rotate(-0.6deg) scaleX(1);
+  }
+}
+
+@keyframes coach-float-note {
+  0% {
+    opacity: 0;
+    transform: translateY(8px) rotate(-6deg);
+  }
+  20% {
+    opacity: 1;
+    transform: translateY(0) rotate(-5deg);
+  }
+  75% {
+    opacity: 1;
+    transform: translateY(-6px) rotate(-4deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-12px) rotate(-3deg);
+  }
+}
+
+@keyframes coach-card-pop {
+  from {
+    transform: translateY(18px) scale(0.92);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@keyframes coach-slot-pop {
+  from {
+    transform: translateY(10px) scale(0.92);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes coach-puff {
+  0% {
+    opacity: 0;
+    transform: translateX(-6px) scale(0.72);
+  }
+  30% {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(4px) scale(1.04);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .beam-anim .beam-arm,
+  .beam-anim .beam-rider,
+  .coach-sigh-span {
+    transition: none !important;
+  }
+  .coach-hl-bar.is-drawing,
+  .coach-note,
+  .coach-move-card.is-pop,
+  .coach[data-phase='card'] .coach-slot-mascot,
+  .pose-sigh .m-puff {
+    animation: none !important;
+  }
+}

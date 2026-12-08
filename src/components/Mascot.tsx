@@ -1,6 +1,6 @@
 import { useId, type ReactNode } from 'react';
 
-export type Pose = 'peek' | 'ready' | 'hop' | 'squint' | 'sweep' | 'card' | 'nod' | 'capped';
+export type Pose = 'peek' | 'ready' | 'hop' | 'squint' | 'sigh' | 'sweep' | 'card' | 'tilt' | 'nod' | 'capped';
 
 const INK = '#2b2350';
 const HL = '#e4ff3a';
@@ -126,10 +126,11 @@ function Blush({ strong = false }: { strong?: boolean }) {
 
 function Upright({ pose, clipId }: { pose: Exclude<Pose, 'sweep'>; clipId: string }) {
   const capped = pose === 'capped';
-  const shadow = pose !== 'peek' && <ellipse cx={70} cy={141} rx={36} ry={5.5} fill={INK} opacity={0.12} />;
+  const shadow = pose !== 'peek' && pose !== 'tilt' && <ellipse cx={70} cy={141} rx={36} ry={5.5} fill={INK} opacity={0.12} />;
   let eyes: ReactNode;
   let mouth: ReactNode;
   let extra: ReactNode = null;
+  let backExtra: ReactNode = null;
   let mitts: ReactNode;
 
   switch (pose) {
@@ -149,11 +150,44 @@ function Upright({ pose, clipId }: { pose: Exclude<Pose, 'sweep'>; clipId: strin
       mouth = <path d="M62 105 Q66 102.5 70 105 T78 105" fill="none" stroke={INK} strokeWidth={3.4} strokeLinecap="round" />;
       mitts = (<><Mitt x={27} y={106} r={10} /><Mitt x={113} y={108} r={-10} /></>);
       break;
+    case 'sigh':
+      eyes = (<><HalfEye x={55} y={88} /><HalfEye x={85} y={88} /></>);
+      mouth = <path d="M64 105 Q70 103 76 105" fill="none" stroke={INK} strokeWidth={3.5} strokeLinecap="round" />;
+      mitts = (<><Mitt x={26} y={110} r={8} /><Mitt x={113} y={114} r={-10} /></>);
+      extra = (
+        <g className="m-puff">
+          <path d="M84 103 Q91 101 96 99" fill="none" stroke={INK} strokeWidth={3} strokeLinecap="round" />
+          <path
+            d="M104 94 C104 86 114 84 120 89 C127 86 136 91 134 99 C136 106 127 110 119 107 C113 111 103 107 105 100 C102 98 102 96 104 94 Z"
+            fill={CREAM}
+            stroke={INK}
+            strokeWidth={3.2}
+            strokeLinejoin="round"
+          />
+          <path d="M112 96 Q118 94 124 97" fill="none" stroke={INK} strokeWidth={2.4} strokeLinecap="round" opacity={0.45} />
+        </g>
+      );
+      break;
     case 'card':
       eyes = (<><Eye x={55} y={86} dy={-2.5} /><Eye x={85} y={86} dy={-2.5} /></>);
       mouth = <path d="M62 101 Q70 110 78 101 Z" fill={INK} stroke={INK} strokeWidth={2.5} strokeLinejoin="round" />;
-      extra = <path d="M34 76 L22 16 M106 76 L118 16" stroke={INK} strokeWidth={7} strokeLinecap="round" />;
+      backExtra = <path d="M34 76 L22 16 M106 76 L118 16" stroke={INK} strokeWidth={7} strokeLinecap="round" />;
       mitts = (<><Mitt x={21} y={12} r={-6} /><Mitt x={119} y={12} r={6} /></>);
+      break;
+    case 'tilt':
+      eyes = (<><Eye x={55} y={86} dx={2.5} dy={1.5} /><Eye x={85} y={86} dx={2.5} dy={1.5} /></>);
+      extra = <path d="M44 72 Q52 67 60 71 M80 69 Q88 65 96 71" fill="none" stroke={INK} strokeWidth={3.4} strokeLinecap="round" />;
+      mouth = <ellipse cx={70} cy={104} rx={4.6} ry={3.8} fill="none" stroke={INK} strokeWidth={3.4} />;
+      backExtra = (
+        <path
+          d="M32 90 Q16 86 9 74 M108 92 Q124 96 131 106"
+          fill="none"
+          stroke={INK}
+          strokeWidth={6.5}
+          strokeLinecap="round"
+        />
+      );
+      mitts = (<><Mitt x={7} y={71} r={38} /><Mitt x={133} y={108} r={-42} /></>);
       break;
     case 'nod':
       eyes = (<><HappyEye x={55} y={88} /><HappyEye x={85} y={88} /></>);
@@ -172,6 +206,19 @@ function Upright({ pose, clipId }: { pose: Exclude<Pose, 'sweep'>; clipId: strin
   }
 
   const sticker = `${clipId}s`;
+  const inner = (
+    <>
+      {pose !== 'peek' && <Feet lift={pose === 'hop' ? 6 : 0} />}
+      {pose === 'tilt' && backExtra}
+      <Barrel capped={capped} clipId={clipId} />
+      {!capped && pose !== 'squint' && pose !== 'sigh' && <Blush strong={pose === 'nod'} />}
+      {extra}
+      {eyes}
+      {mouth}
+      {mitts}
+    </>
+  );
+
   return (
     <svg viewBox="0 0 140 150" aria-hidden="true" focusable="false">
       {pose === 'peek' && (
@@ -188,15 +235,9 @@ function Upright({ pose, clipId }: { pose: Exclude<Pose, 'sweep'>; clipId: strin
         </defs>
       )}
       {shadow}
-      {pose === 'card' && extra}
+      {pose === 'card' && backExtra}
       <g className="m-body" filter={pose === 'peek' ? `url(#${sticker})` : undefined}>
-        {pose !== 'peek' && <Feet lift={pose === 'hop' ? 6 : 0} />}
-        <Barrel capped={capped} clipId={clipId} />
-        {!capped && pose !== 'squint' && <Blush strong={pose === 'nod'} />}
-        {pose !== 'card' && extra}
-        {eyes}
-        {mouth}
-        {mitts}
+        {pose === 'tilt' ? <g transform="rotate(5 70 132)">{inner}</g> : inner}
       </g>
     </svg>
   );
