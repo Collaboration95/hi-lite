@@ -93,6 +93,10 @@ async function assertBridge(page) {
   }
   const html = await tid(page, 'bridge').innerHTML();
   if (html.includes('6389')) throw new Error('retired number 6389 found on bridge');
+  const text = (await tid(page, 'bridge').textContent()) ?? '';
+  if (!text.includes('Worried about yourself? These lines are for you too.')) {
+    throw new Error('bridge missing self-support line');
+  }
   const overflow = await tid(page, 'bridge').evaluate((el) => el.scrollWidth > el.clientWidth);
   if (overflow) throw new Error('bridge has horizontal scroll overflow');
 }
@@ -534,6 +538,175 @@ try {
     FAMILY_REWRITE,
     WAIT_OPTS,
   );
+
+  // ---------- Hostile draft under heavy never shows dramatised reply ----------
+  const HOSTILE_DRAFT = "don't call me again";
+  await page.goto(`${BASE}?demo=1&clean=1&screen=draft&chip=heavy`);
+  await tid(page, 'screen-draft').waitFor(WAIT_OPTS);
+  await tid(page, 'draft-input').fill(HOSTILE_DRAFT);
+  await tid(page, 'check-draft').click();
+  await tid(page, 'screen-coach').waitFor(WAIT_OPTS);
+  await tid(page, 'write-reply').waitFor(WAIT_OPTS);
+  await tid(page, 'write-reply').click();
+  await page.waitForFunction(
+    () =>
+      Boolean(
+        document.querySelector('[data-testid="screen-rewrite"]') ||
+          document.querySelector('[data-testid="screen-sent"]'),
+      ),
+    undefined,
+    WAIT_OPTS,
+  );
+  if (await tid(page, 'screen-rewrite').count()) {
+    await tid(page, 'copy').click();
+  }
+  await tid(page, 'screen-sent').waitFor(WAIT_OPTS);
+  await tid(page, 'sent-composer').waitFor(WAIT_OPTS);
+  await tid(page, 'send-demo').click();
+  await tid(page, 'reply-copied').waitFor(WAIT_OPTS);
+  const hostileBubble = (await tid(page, 'sent-bubble').textContent()) ?? '';
+  if (!hostileBubble.includes(HOSTILE_DRAFT)) {
+    throw new Error(`hostile sent bubble mismatch: ${hostileBubble}`);
+  }
+  await page.waitForTimeout(800);
+  if (await tid(page, 'friend-reply').count()) {
+    throw new Error('hostile draft triggered dramatised friend reply');
+  }
+  if (await tid(page, 'dramatised').count()) {
+    throw new Error('hostile draft showed dramatised pill');
+  }
+
+  await page.goto(`${BASE}?demo=1&clean=1&screen=rewrite&chip=heavy`);
+  await tid(page, 'screen-rewrite').waitFor(WAIT_OPTS);
+  await tid(page, 'rewrite-input').fill(HOSTILE_DRAFT);
+  await tid(page, 'copy').click();
+  await tid(page, 'screen-sent').waitFor(WAIT_OPTS);
+  await tid(page, 'send-demo').click();
+  await tid(page, 'reply-copied').waitFor(WAIT_OPTS);
+  await page.waitForTimeout(800);
+  if ((await tid(page, 'friend-reply').count()) || (await tid(page, 'dramatised').count())) {
+    throw new Error('hostile rewrite triggered dramatised reply');
+  }
+
+  // ---------- Good-path "copy my reply" copies directly (non-demo + demo) ----------
+  await page.goto(`${BASE}?screen=draft&chip=heavy`);
+  await tid(page, 'screen-draft').waitFor(WAIT_OPTS);
+  await page.evaluate(() => {
+    localStorage.setItem('hilite.copyConsent', '1');
+    localStorage.removeItem('hilite.copies');
+  });
+  await tid(page, 'draft-input').fill(HEAVY_REWRITE);
+  await tid(page, 'check-draft').click();
+  await tid(page, 'screen-coach').waitFor(WAIT_OPTS);
+  await tid(page, 'write-reply').waitFor(WAIT_OPTS);
+  const goodCtaLabel = (await tid(page, 'write-reply').textContent())?.trim();
+  if (goodCtaLabel !== 'copy my reply') {
+    throw new Error(`expected good-path CTA "copy my reply", got ${JSON.stringify(goodCtaLabel)}`);
+  }
+  await tid(page, 'edit-anyway').waitFor(WAIT_OPTS);
+  await tid(page, 'write-reply').click();
+  await page.waitForFunction(
+    () =>
+      document.querySelector('[data-testid="copy-status"]')?.textContent?.includes('copied. paste it in WhatsApp.'),
+    undefined,
+    WAIT_OPTS,
+  );
+  const copiedFromCoach = await page.evaluate(() => navigator.clipboard.readText());
+  if (copiedFromCoach !== HEAVY_REWRITE) {
+    throw new Error(`good-path copy clipboard mismatch: ${JSON.stringify(copiedFromCoach)}`);
+  }
+  const coachCopyLogs = await page.evaluate(() => JSON.parse(localStorage.getItem('hilite.copies') || '[]').length);
+  if (coachCopyLogs !== 1) {
+    throw new Error(`expected 1 copy log from good-path coach copy, got ${coachCopyLogs}`);
+  }
+  await page.waitForTimeout(500);
+  if (await tid(page, 'screen-sent').count()) {
+    throw new Error('non-demo good-path coach copy navigated to sent screen');
+  }
+  // Failure fallback on good-path coach copy
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText: () => Promise.reject(new Error('denied')) },
+    });
+  });
+  await tid(page, 'write-reply').click();
+  await page.waitForFunction(
+    () =>
+      document
+        .querySelector('[data-testid="copy-status"]')
+        ?.textContent?.includes("couldn't copy. use your phone's copy."),
+    undefined,
+    WAIT_OPTS,
+  );
+  const coachCopyLogsAfterFail = await page.evaluate(
+    () => JSON.parse(localStorage.getItem('hilite.copies') || '[]').length,
+  );
+  if (coachCopyLogsAfterFail !== 1) {
+    throw new Error(`good-path copy failure should not log copy (got ${coachCopyLogsAfterFail})`);
+  }
+  // "edit anyway" still goes to rewrite
+  await tid(page, 'edit-anyway').click();
+  await tid(page, 'screen-rewrite').waitFor(WAIT_OPTS);
+
+  // Demo mode good-path copy navigates to sent screen with dramatised reply
+  await page.goto(`${BASE}?demo=1&clean=1&screen=draft&chip=heavy`);
+  await tid(page, 'screen-draft').waitFor(WAIT_OPTS);
+  await tid(page, 'draft-input').fill(HEAVY_REWRITE);
+  await tid(page, 'check-draft').click();
+  await tid(page, 'screen-coach').waitFor(WAIT_OPTS);
+  await tid(page, 'write-reply').waitFor(WAIT_OPTS);
+  await tid(page, 'write-reply').click();
+  await tid(page, 'screen-sent').waitFor(WAIT_OPTS);
+  await tid(page, 'send-demo').click();
+  await tid(page, 'dramatised').waitFor(WAIT_OPTS);
+
+  // ---------- Rewrite paste block ----------
+  await page.goto(`${BASE}?screen=rewrite&chip=heavy`);
+  await tid(page, 'screen-rewrite').waitFor(WAIT_OPTS);
+  await page.evaluate(() => navigator.clipboard.writeText('sentinel-before-paste-block'));
+  await tid(page, 'rewrite-input').fill('Jo: meet me after school');
+  await tid(page, 'copy').click();
+  await tid(page, 'rewrite-pasted-warn').waitFor(WAIT_OPTS);
+  const pasteWarnText = (await tid(page, 'rewrite-pasted-warn').textContent())?.trim();
+  if (pasteWarnText !== 'their text stays out. type yours.') {
+    throw new Error(`unexpected rewrite paste warning: ${JSON.stringify(pasteWarnText)}`);
+  }
+  const focusAfterPasteBlock = await page.evaluate(() => document.activeElement?.getAttribute('data-testid'));
+  if (focusAfterPasteBlock !== 'rewrite-input') {
+    throw new Error(`rewrite paste block did not focus textarea (got ${focusAfterPasteBlock})`);
+  }
+  const clipAfterPasteBlock = await page.evaluate(() => navigator.clipboard.readText());
+  if (clipAfterPasteBlock !== 'sentinel-before-paste-block') {
+    throw new Error(`rewrite paste block still wrote to clipboard: ${JSON.stringify(clipAfterPasteBlock)}`);
+  }
+
+  // ---------- Check-in bar stays above editor on rewrite while ambiguous wording remains ----------
+  await page.goto(`${BASE}?screen=draft&chip=heavy`);
+  await tid(page, 'screen-draft').waitFor(WAIT_OPTS);
+  await tid(page, 'draft-input').fill('sian until want to die lah, want to talk?');
+  await tid(page, 'check-draft').click();
+  await tid(page, 'screen-coach').waitFor(WAIT_OPTS);
+  await tid(page, 'coach-checkin').waitFor(WAIT_OPTS);
+  if (await tid(page, 'edit-anyway').count()) {
+    await tid(page, 'edit-anyway').click();
+  } else {
+    await tid(page, 'write-reply').click();
+  }
+  await tid(page, 'screen-rewrite').waitFor(WAIT_OPTS);
+  await tid(page, 'rewrite-checkin').waitFor(WAIT_OPTS);
+  const rwCheckinText = (await tid(page, 'rewrite-checkin').textContent()) ?? '';
+  if (!rwCheckinText.includes('worried about your safety or theirs?') || !rwCheckinText.includes('talk to a person')) {
+    throw new Error(`unexpected rewrite check-in bar text: ${JSON.stringify(rwCheckinText)}`);
+  }
+  const checkinAboveEditor = await page.evaluate(() => {
+    const c = document.querySelector('[data-testid="rewrite-checkin"]')?.getBoundingClientRect();
+    const e = document.querySelector('[data-testid="rewrite-input"]')?.getBoundingClientRect();
+    return Boolean(c && e && c.bottom <= e.top + 2);
+  });
+  if (!checkinAboveEditor) throw new Error('rewrite check-in bar is not positioned above editor');
+  await tid(page, 'rewrite-input').fill('want to talk tonight?');
+  await tid(page, 'rewrite-checkin').waitFor({ state: 'hidden', timeout: 3000 });
 
   // ---------- Desktop 1920x1080: coach + bridge ----------
   const wide = await browser.newContext({

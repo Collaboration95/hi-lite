@@ -119,6 +119,10 @@ export default function CrisisBridge({
           </h1>
         </div>
 
+        <p className="bridge-adult bridge-self" data-testid="bridge-self">
+          Worried about yourself? These lines are for you too.
+        </p>
+
         <p className="bridge-adult">
           Worried they may be unsafe? Bring in a trusted adult now (parent, teacher, school counsellor), even if they say
           no.
