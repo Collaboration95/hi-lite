@@ -18,5 +18,5 @@ All media assets used by `scripts/media/` are either original to Hi-Lite v2 or o
   - Captured live per segment by `scripts/media/record.mjs` and muxed in frame-accurate sync.
 - **Optional Ambient Music Bed** (enabled by default in `scripts/media/compose.mjs`, disable with `--no-music`)
   - Source: Original procedural warm pad synthesised locally by FFmpeg `aevalsrc` (soft low-passed major-ninth sine harmonics, zero downloaded audio).
-  - Level: Mixed well below app sound effects (`-26 dB` relative gain, keeping the pad `≥20 dB` below app SFX peaks after final `-16 LUFS` loudness normalisation — exceeding the `≥18 dB` requirement). No voiceover ducking (these two videos contain no voiceover).
+  - Level: Mixed well below app sound effects (`-32 dB` relative gain, keeping the pad `≥26 dB` below app SFX peaks after final `-16 LUFS` loudness normalisation — exceeding the `≥18 dB` requirement). No voiceover ducking (these two videos contain no voiceover).
   - Safety rule: Automatically muted to full silence during the Crisis Bridge hold (`06.0–18.0 s` in the walkthrough) per `PACK.md` §2 and `docs/audits/r8-sol.md`.

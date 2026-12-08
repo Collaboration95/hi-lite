@@ -9,7 +9,10 @@
     "fps": 30,
     "crossfadeFrames": 0,
     "cursor": {
-      "rest": { "x": 1860, "y": 540 },
+      "rest": {
+        "x": 1860,
+        "y": 540
+      },
       "moveMs": 240,
       "returnDelayMs": 90
     },
@@ -121,10 +124,22 @@
             }
           ],
           "expectedAudio": [
-            { "name": "sigh", "approxSec": 3.46 },
-            { "name": "squeak", "approxSec": 4.26 },
-            { "name": "cardSnap", "approxSec": 5.06 },
-            { "name": "pop", "approxSec": 14.23 }
+            {
+              "name": "sigh",
+              "approxSec": 3.46
+            },
+            {
+              "name": "squeak",
+              "approxSec": 4.26
+            },
+            {
+              "name": "cardSnap",
+              "approxSec": 5.06
+            },
+            {
+              "name": "pop",
+              "approxSec": 14.23
+            }
           ]
         },
         {
@@ -180,8 +195,14 @@
             },
             {
               "start": 5.7,
-              "end": 12.0,
+              "end": 8.8,
               "text": "On-device rules · Scripted student typing",
+              "position": "lower-left"
+            },
+            {
+              "start": 8.8,
+              "end": 12.0,
+              "text": "On-device rules · Equal teammate",
               "position": "lower-left"
             },
             {
@@ -192,9 +213,18 @@
             }
           ],
           "expectedAudio": [
-            { "name": "squeak", "approxSec": 2.99 },
-            { "name": "cardSnap", "approxSec": 4.13 },
-            { "name": "clack", "approxSec": 8.78 }
+            {
+              "name": "squeak",
+              "approxSec": 2.99
+            },
+            {
+              "name": "cardSnap",
+              "approxSec": 4.13
+            },
+            {
+              "name": "clack",
+              "approxSec": 8.78
+            }
           ]
         }
       ]
@@ -213,7 +243,10 @@
         "enabled": true,
         "relativeDb": -32,
         "muteWindows": [
-          { "start": 5.7, "end": 18.3 }
+          {
+            "start": 5.7,
+            "end": 18.3
+          }
         ]
       },
       "segments": [
@@ -312,10 +345,22 @@
             }
           ],
           "expectedAudio": [
-            { "name": "sigh", "approxSec": 24.46 },
-            { "name": "squeak", "approxSec": 25.26 },
-            { "name": "cardSnap", "approxSec": 26.06 },
-            { "name": "pop", "approxSec": 35.23 }
+            {
+              "name": "sigh",
+              "approxSec": 24.46
+            },
+            {
+              "name": "squeak",
+              "approxSec": 25.26
+            },
+            {
+              "name": "cardSnap",
+              "approxSec": 26.06
+            },
+            {
+              "name": "pop",
+              "approxSec": 35.23
+            }
           ]
         },
         {
@@ -365,9 +410,18 @@
             }
           ],
           "expectedAudio": [
-            { "name": "squeak", "approxSec": 2.9 },
-            { "name": "cardSnap", "approxSec": 4.17 },
-            { "name": "clack", "approxSec": 11.08 }
+            {
+              "name": "squeak",
+              "approxSec": 2.9
+            },
+            {
+              "name": "cardSnap",
+              "approxSec": 4.17
+            },
+            {
+              "name": "clack",
+              "approxSec": 11.08
+            }
           ]
         },
         {
@@ -440,9 +494,18 @@
             }
           ],
           "expectedAudio": [
-            { "name": "squeak", "approxSec": 6.9 },
-            { "name": "cardSnap", "approxSec": 8.17 },
-            { "name": "clack", "approxSec": 20.8 }
+            {
+              "name": "squeak",
+              "approxSec": 6.9
+            },
+            {
+              "name": "cardSnap",
+              "approxSec": 8.17
+            },
+            {
+              "name": "clack",
+              "approxSec": 20.8
+            }
           ]
         }
       ]
