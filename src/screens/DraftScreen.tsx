@@ -22,7 +22,14 @@ export default function DraftScreen({ situation, draft, pasted, onChange, onSubm
     <section className="screen draft" data-testid="screen-draft" aria-label="your draft">
       <button type="button" className="back" onClick={onBack}>
         <svg viewBox="0 0 20 20" aria-hidden="true">
-          <path d="M12.5 4 6.5 10l6 6" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+          <path
+            d="M12.5 4 6.5 10l6 6"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.6"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
         </svg>
         {label}
       </button>
@@ -30,13 +37,16 @@ export default function DraftScreen({ situation, draft, pasted, onChange, onSubm
       <h1 className="display">your draft</h1>
 
       <div className="draft-box">
-        <Mascot pose="ready" className="draft-mascot enter-hop" />
+        <div className="draft-head">
+          <p className="draft-label">your reply only. leave their message out.</p>
+          <Mascot pose="ready" className="draft-mascot enter-hop" />
+        </div>
         <InkText
           value={draft}
           onChange={onChange}
           testId="draft-input"
-          label="your draft reply"
-          placeholder="type what you'd send"
+          label="your reply only. leave their message out."
+          placeholder="type only your reply"
         />
       </div>
 
@@ -44,12 +54,11 @@ export default function DraftScreen({ situation, draft, pasted, onChange, onSubm
 
       {pasted && (
         <p className="warn" role="alert">
-          type your own words. their text stays out.
+          their text stays out. type yours.
         </p>
       )}
 
-      <div className="grow" />
-      <div className="foot">
+      <div className="draft-action">
         <button
           type="button"
           className="btn btn-ink"
@@ -59,6 +68,10 @@ export default function DraftScreen({ situation, draft, pasted, onChange, onSubm
         >
           check draft
         </button>
+      </div>
+
+      <div className="grow" />
+      <div className="foot">
         <TalkNow onClick={onTalk} />
       </div>
     </section>
