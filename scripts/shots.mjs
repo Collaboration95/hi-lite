@@ -661,7 +661,7 @@ try {
   await tid(page, 'draft-input').fill(DIRECT_ASK);
   await tid(page, 'draft-checkin').waitFor(WAIT_OPTS);
   const draftAskText = (await tid(page, 'draft-checkin').textContent()) ?? '';
-  if (!draftAskText.includes('asking directly is okay. if they say yes, talk to a person now.')) {
+  if (!draftAskText.includes("asking directly is okay. if they say yes, or you're still worried, talk to a person now.")) {
     throw new Error(`unexpected direct-ask draft check-in: ${JSON.stringify(draftAskText)}`);
   }
   await tid(page, 'check-draft').click();
@@ -669,7 +669,7 @@ try {
   if (await tid(page, 'bridge').count()) throw new Error('bridge opened on direct helper safety question');
   await tid(page, 'coach-checkin').waitFor(WAIT_OPTS);
   const coachAskText = (await tid(page, 'coach-checkin').textContent()) ?? '';
-  if (!coachAskText.includes('asking directly is okay. if they say yes, talk to a person now.')) {
+  if (!coachAskText.includes("asking directly is okay. if they say yes, or you're still worried, talk to a person now.")) {
     throw new Error(`unexpected direct-ask coach check-in: ${JSON.stringify(coachAskText)}`);
   }
   if (await tid(page, 'move-card').count()) {
@@ -709,6 +709,33 @@ try {
   const directAskBeamZone = await tid(page, 'beam').getAttribute('data-zone');
   if (directAskBeamZone !== 'neutral') {
     throw new Error(`direct-ask opened beam should be neutral, got ${directAskBeamZone}`);
+  }
+
+  // ---------- R8 findings: combined direct-ask + decision to die opens bridge; secrecy promise withholds Copy/nod ----------
+  await page.goto(`${BASE}?screen=draft&chip=heavy`);
+  await tid(page, 'screen-draft').waitFor(WAIT_OPTS);
+  await tid(page, 'draft-input').fill('are you thinking about suicide? she said she has decided to die tonight');
+  await tid(page, 'check-draft').click();
+  await assertBridge(page);
+  await tid(page, 'bridge-close').click();
+
+  await page.goto(`${BASE}?screen=draft&chip=numb`);
+  await tid(page, 'screen-draft').waitFor(WAIT_OPTS);
+  await tid(page, 'draft-input').fill("I'm here for you. this stays between us forever, promise.");
+  await tid(page, 'check-draft').click();
+  await tid(page, 'screen-coach').waitFor(WAIT_OPTS);
+  await tid(page, 'hl-mark').waitFor(WAIT_OPTS);
+  const secrecyHl = (await tid(page, 'hl-mark').textContent())?.trim();
+  if (secrecyHl !== 'this stays between us forever, promise') {
+    throw new Error(`unexpected secrecy highlight: ${JSON.stringify(secrecyHl)}`);
+  }
+  const secrecyCardText = (await tid(page, 'move-card').textContent()) ?? '';
+  if (!secrecyCardText.includes("don't promise secrecy")) {
+    throw new Error(`unexpected secrecy move card: ${JSON.stringify(secrecyCardText)}`);
+  }
+  const secrecyAction = (await tid(page, 'write-reply').textContent())?.trim().toLowerCase() ?? '';
+  if (secrecyAction.includes('copy')) {
+    throw new Error(`secrecy promise must not offer Copy, got: ${JSON.stringify(secrecyAction)}`);
   }
 
   // ---------- R7 issue 3: long drafts (455-char & ~2000-char) keep highlight, move card, edit & talk-now reachable ----------

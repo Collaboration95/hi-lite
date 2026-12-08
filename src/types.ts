@@ -19,6 +19,7 @@ export type MoveId =
   | 'dont-fix-yet'
   | 'offer-to-stay'
   | 'drop-the-at-least'
+  | 'no-secret-promise'
   | 'offer-choice' // disclosure, pity zone
   | 'keep-them-in'; // disclosure, avoid zone
 

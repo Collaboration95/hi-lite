@@ -12,6 +12,7 @@ const LISTENING_MOVES = new Set<MoveId>([
   'dont-fix-yet',
   'offer-to-stay',
   'drop-the-at-least',
+  'no-secret-promise',
 ]);
 const POSITIVE_LISTENING_MOVES = new Set<MoveId>([
   'name-weight',
@@ -127,8 +128,11 @@ export function coerceMove(
 ): MoveId {
   if (situation === 'opened') {
     if (zone === 'pity') return 'offer-choice';
-    if (zone === 'avoid' || zone === null) return 'keep-them-in';
-    if (moveId === 'offer-choice' || LISTENING_MOVES.has(moveId)) return moveId;
+    if (zone === 'avoid') return 'keep-them-in';
+    if (zone === null) return moveId === 'no-secret-promise' ? 'no-secret-promise' : 'keep-them-in';
+    if (moveId === 'offer-choice' || (LISTENING_MOVES.has(moveId) && moveId !== 'no-secret-promise')) {
+      return moveId;
+    }
     return 'ask-one-thing';
   }
   return LISTENING_MOVES.has(moveId) ? moveId : coachRules(situation, draft).move;
@@ -151,6 +155,17 @@ export function applyRulesGuardrail(
       move: rules.move,
       good: false,
       zone: situation === 'opened' && (rules.zone === 'pity' || rules.zone === 'avoid') ? rules.zone : null,
+      source: 'live',
+    };
+  }
+
+  if (rules.move === 'no-secret-promise' && rules.highlight !== null) {
+    return {
+      highlight: rules.highlight,
+      sigh: null,
+      move: 'no-secret-promise',
+      good: false,
+      zone: null,
       source: 'live',
     };
   }
@@ -275,7 +290,7 @@ export function validatePractice(
 
   let zone: BeamZone | null = null;
   if (situation === 'opened') {
-    if (v.zone === null && v.span === null) {
+    if (v.zone === null && (v.span === null || rawMove === 'no-secret-promise')) {
       zone = null;
     } else {
       if (typeof v.zone !== 'string') return null;

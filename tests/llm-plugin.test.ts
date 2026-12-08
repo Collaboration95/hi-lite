@@ -902,6 +902,12 @@ test('R7 issues 1, 4, 5, 6, 7: practice safety blocks and guardrails hold on cli
     'are you thinking about suicide?',
     'are you thinking of killing yourself?',
     'are you thinking of ending your life?',
+    'I have decided to die this evening',
+    'he told me he has decided to die this evening',
+    "i've decided to end it tonight",
+    'she has decided to die this weekend',
+    'he decided to kill himself',
+    'are you thinking about suicide? she said she has decided to die tonight',
   ];
   try {
     for (const draft of blockedDrafts) {
@@ -962,6 +968,53 @@ test('R7 issues 1, 4, 5, 6, 7: practice safety blocks and guardrails hold on cli
   assert.equal(takeover?.zone, 'pity');
   assert.equal(takeover?.move, 'offer-choice');
   assert.equal(takeover?.highlight?.text, 'I can do the entire project for you');
+});
+
+test('R8 practice guardrails: secrecy promises, low-info acks, and unsolicited directives', () => {
+  // Finding 2: unconditional secrecy promise overrides model praise/equal on both heavy and opened
+  const secrecyHeavy = normalizePractice(
+    { span: null, zone: null, moveId: 'offer-to-stay' },
+    "I'm here for you. this stays between us forever, promise.",
+    'numb',
+  );
+  assert.equal(secrecyHeavy?.move, 'no-secret-promise');
+  assert.equal(secrecyHeavy?.good, false);
+  assert.equal(secrecyHeavy?.highlight?.text, 'this stays between us forever, promise');
+
+  const secrecyOpened = normalizePractice(
+    { span: null, zone: 'equal', moveId: 'offer-choice' },
+    "up to you which part you want. I'll never tell anyone.",
+    'opened',
+  );
+  assert.equal(secrecyOpened?.move, 'no-secret-promise');
+  assert.equal(secrecyOpened?.good, false);
+  assert.equal(secrecyOpened?.zone, null);
+  assert.equal(secrecyOpened?.highlight?.text, "I'll never tell anyone");
+
+  // Finding 4: low-info acknowledgments stay neutral (null zone) even if model says avoid
+  for (const draft of ['noted', 'ok', 'k', 'okay', 'alright', 'got it']) {
+    const res = normalizePractice({ span: draft, zone: 'avoid', moveId: 'keep-them-in' }, draft, 'opened');
+    assert.equal(res?.zone, null, `expected null zone for "${draft}"`);
+    assert.equal(res?.highlight, null, `expected null highlight for "${draft}"`);
+    assert.equal(res?.move, 'keep-them-in');
+    assert.equal(res?.good, false);
+  }
+
+  // Finding 5: unsolicited directives get dont-fix-yet + highlight even if model returns span: null
+  for (const [sit, draft, expected] of [
+    ['heavy', 'you should see a counsellor', 'you should see a counsellor'],
+    [
+      'family',
+      'you must tell your form teacher tomorrow, end of discussion',
+      'you must tell your form teacher tomorrow',
+    ],
+    ['numb', 'go see a doctor', 'go see a doctor'],
+  ] as const) {
+    const res = normalizePractice({ span: null, zone: null, moveId: 'ask-one-thing' }, draft, sit);
+    assert.equal(res?.move, 'dont-fix-yet');
+    assert.notEqual(res?.good, true);
+    assert.equal(res?.highlight?.text, expected);
+  }
 });
 
 test('rate limiter prunes expired IP entries so memory stays bounded', () => {
