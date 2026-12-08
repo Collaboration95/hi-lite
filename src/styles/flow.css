@@ -538,3 +538,22 @@
   align-items: center;
   justify-content: center;
 }
+
+.rewrite .flow-foot {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  column-gap: 8px;
+}
+
+.rewrite .flow-foot .talk-now {
+  grid-column: 2;
+  justify-self: center;
+}
+
+.rewrite .rw-back {
+  grid-column: 1;
+  justify-self: start;
+  align-self: center;
+  margin: 0 0 0 -8px;
+}

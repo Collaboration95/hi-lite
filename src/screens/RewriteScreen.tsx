@@ -22,6 +22,7 @@ interface Props {
   onChange: (t: string) => void;
   onJudge: (t: string) => Promise<void>;
   onCopy: () => Promise<'ok' | 'fail' | 'blocked' | 'pasted'>;
+  onBack?: () => void;
   onStartOver?: () => void;
   onTalk: () => void;
 }
@@ -64,6 +65,7 @@ export default function RewriteScreen({
   onChange,
   onJudge,
   onCopy,
+  onBack,
   onStartOver,
   onTalk,
 }: Props) {
@@ -304,6 +306,21 @@ export default function RewriteScreen({
 
       <div className="grow" />
       <div className="foot flow-foot">
+        {onBack && (
+          <button type="button" className="back rw-back" data-testid="rewrite-back" onClick={onBack}>
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <path
+                d="M12.5 4 6.5 10l6 6"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.6"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+            back
+          </button>
+        )}
         <TalkNow onClick={onTalk} />
       </div>
     </section>

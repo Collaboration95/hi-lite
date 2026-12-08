@@ -57,6 +57,10 @@ export default function SituationScreen({ skipEnter = false, onPick, onUnsafe, o
         ))}
       </div>
 
+      <p className="sit-caption" data-testid="sit-caption">
+        their text stays out
+      </p>
+
       <div className="grow" />
       <div className="foot">
         <div className="sit-links">

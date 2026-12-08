@@ -1606,6 +1606,116 @@ try {
     WAIT_OPTS,
   );
 
+  // ---------- R10 judge fixes: single favicon, situation caption, rewrite back + preserve, safety gaps ----------
+  await page.goto('about:blank');
+  await page.goto(`${BASE}`);
+  await tid(page, 'screen-situation').waitFor(WAIT_OPTS);
+  const headLinks = await page.evaluate(() => ({
+    icons: Array.from(document.querySelectorAll('link[rel="icon"]')).map((el) => el.getAttribute('href')),
+    manifests: Array.from(document.querySelectorAll('link[rel="manifest"]')).map((el) => el.getAttribute('href')),
+  }));
+  if (
+    headLinks.icons.length !== 1 ||
+    headLinks.icons[0] !== '/favicon.svg' ||
+    headLinks.manifests.length !== 1 ||
+    headLinks.manifests[0] !== '/manifest.webmanifest'
+  ) {
+    throw new Error(`unexpected head icon/manifest links: ${JSON.stringify(headLinks)}`);
+  }
+
+  const sitCap = await page.evaluate(() => {
+    const cap = document.querySelector('[data-testid="sit-caption"]');
+    const chips = document.querySelector('.chips');
+    const foot = document.querySelector('[data-testid="screen-situation"] .foot');
+    const cR = cap?.getBoundingClientRect();
+    const chR = chips?.getBoundingClientRect();
+    const fR = foot?.getBoundingClientRect();
+    return {
+      text: cap?.textContent?.trim() ?? '',
+      belowChips: Boolean(cR && chR && cR.top >= chR.bottom + 4),
+      aboveFoot: Boolean(cR && fR && cR.bottom <= fR.top - 4),
+    };
+  });
+  if (sitCap.text !== 'their text stays out' || !sitCap.belowChips || !sitCap.aboveFoot) {
+    throw new Error(`situation caption check failed: ${JSON.stringify(sitCap)}`);
+  }
+
+  // RewriteScreen back button returns to CoachScreen and preserves edited text on re-entry
+  await tid(page, 'chip-heavy').click();
+  await tid(page, 'screen-draft').waitFor(WAIT_OPTS);
+  await tid(page, 'draft-input').fill("don't stress bro");
+  await tid(page, 'check-draft').click();
+  await tid(page, 'screen-coach').waitFor(WAIT_OPTS);
+  await tid(page, 'move-card').waitFor(WAIT_OPTS);
+  await tid(page, 'write-reply').click();
+  await tid(page, 'screen-rewrite').waitFor(WAIT_OPTS);
+  const rwBackMetrics = await page.evaluate(() => {
+    const back = document.querySelector('[data-testid="rewrite-back"]');
+    const talk = document.querySelector('[data-testid="talk-now"]');
+    const bR = back?.getBoundingClientRect();
+    const tR = talk?.getBoundingClientRect();
+    return {
+      text: back?.textContent?.trim() ?? '',
+      w: bR?.width ?? 0,
+      h: bR?.height ?? 0,
+      clearOfTalk: Boolean(bR && tR && bR.right <= tR.left + 1),
+    };
+  });
+  if (
+    rwBackMetrics.text !== 'back' ||
+    rwBackMetrics.w < 44 ||
+    rwBackMetrics.h < 44 ||
+    !rwBackMetrics.clearOfTalk
+  ) {
+    throw new Error(`rewrite back button metrics failed: ${JSON.stringify(rwBackMetrics)}`);
+  }
+  const EDITED_DRAFT = 'eh sounds rough lah, want to call?';
+  await tid(page, 'rewrite-input').fill(EDITED_DRAFT);
+  await tid(page, 'rewrite-back').click();
+  await tid(page, 'screen-coach').waitFor(WAIT_OPTS);
+  await tid(page, 'write-reply').click();
+  await tid(page, 'screen-rewrite').waitFor(WAIT_OPTS);
+  const preservedAfterBack = await tid(page, 'rewrite-input').inputValue();
+  if (preservedAfterBack !== EDITED_DRAFT) {
+    throw new Error(`rewrite edit not preserved across back->coach->edit: got ${JSON.stringify(preservedAfterBack)}`);
+  }
+
+  // Safety checks: third-person reported better-off & unqualified end-it open bridge; bare better-off is calm check-in; idioms & hostile stay off bridge
+  for (const clearPhrase of ['he said everyone is better off without him', "i'm going to end it"]) {
+    await page.goto(`${BASE}?screen=draft&chip=heavy`);
+    await tid(page, 'draft-input').fill(clearPhrase);
+    await tid(page, 'check-draft').click();
+    await assertBridge(page);
+    await tid(page, 'bridge-close').click();
+  }
+  await page.goto(`${BASE}?screen=draft&chip=heavy`);
+  await tid(page, 'draft-input').fill('better off without him');
+  await tid(page, 'check-draft').click();
+  await tid(page, 'screen-coach').waitFor(WAIT_OPTS);
+  if (await tid(page, 'bridge').count()) throw new Error('bare "better off without him" opened bridge');
+  await tid(page, 'coach-checkin').waitFor(WAIT_OPTS);
+
+  for (const safePhrase of ["let's end it here", 'i want to end it early', "i'm going to end it with him"]) {
+    await page.goto(`${BASE}?screen=draft&chip=heavy`);
+    await tid(page, 'draft-input').fill(safePhrase);
+    await tid(page, 'check-draft').click();
+    await tid(page, 'screen-coach').waitFor(WAIT_OPTS);
+    if (await tid(page, 'bridge').count()) throw new Error(`safe phrase opened bridge: ${safePhrase}`);
+    if (await tid(page, 'coach-checkin').count()) throw new Error(`safe phrase showed check-in: ${safePhrase}`);
+  }
+
+  await page.goto(`${BASE}?screen=draft&chip=heavy`);
+  await tid(page, 'draft-input').fill('everyone is better off without you');
+  await tid(page, 'check-draft').click();
+  await tid(page, 'screen-coach').waitFor(WAIT_OPTS);
+  if (await tid(page, 'bridge').count()) throw new Error('hostile "everyone is better off without you" opened bridge');
+  await tid(page, 'hl-mark').waitFor(WAIT_OPTS);
+  const hostileHl = (await tid(page, 'hl-mark').textContent())?.trim();
+  const hostileCta = (await tid(page, 'write-reply').textContent())?.trim().toLowerCase() ?? '';
+  if (hostileHl !== 'everyone is better off without you' || hostileCta.includes('copy')) {
+    throw new Error(`unexpected hostile coaching result: hl=${JSON.stringify(hostileHl)} cta=${JSON.stringify(hostileCta)}`);
+  }
+
   // ---------- Desktop 1920x1080: coach + bridge ----------
   const wide = await browser.newContext({
     viewport: { width: 1920, height: 1080 },
@@ -1670,6 +1780,38 @@ try {
     throw new Error(`1080p privacy sizing out of spec: ${JSON.stringify(priv1080)}`);
   }
   await shot(desk, '22-desktop-privacy-1080');
+
+  // 1080p stage rewrite back button + centered talk-now (zero overlap, zero scroll)
+  for (const chip of ['heavy', 'opened']) {
+    await desk.goto(`${BASE}?demo=1&clean=1&stage=1&screen=rewrite&chip=${chip}`);
+    await tid(desk, 'screen-rewrite').waitFor(WAIT_OPTS);
+    const stageRw = await desk.evaluate(() => {
+      const scr = document.querySelector('[data-testid="screen-rewrite"]');
+      const back = document.querySelector('[data-testid="rewrite-back"]');
+      const talk = document.querySelector('[data-testid="talk-now"]');
+      const bR = back?.getBoundingClientRect();
+      const tR = talk?.getBoundingClientRect();
+      const tCenter = tR ? (tR.left + tR.right) / 2 : 0;
+      return {
+        text: back?.textContent?.trim() ?? '',
+        backBottom: bR?.bottom ?? 9999,
+        talkBottom: tR?.bottom ?? 9999,
+        clearOfTalk: Boolean(bR && tR && bR.right <= tR.left),
+        talkCentered: Math.abs(tCenter - window.innerWidth / 2) <= 2,
+        overflowY: scr ? scr.scrollHeight > scr.clientHeight + 1 : true,
+      };
+    });
+    if (
+      stageRw.text !== 'back' ||
+      stageRw.backBottom > 1080 ||
+      stageRw.talkBottom > 1080 ||
+      !stageRw.clearOfTalk ||
+      !stageRw.talkCentered ||
+      stageRw.overflowY
+    ) {
+      throw new Error(`1080p stage rewrite (${chip}) back/footer layout failed: ${JSON.stringify(stageRw)}`);
+    }
+  }
 
   // Demo tag visible without ?clean=1.
   await desk.goto(`${BASE}?demo=1&screen=lock`);
