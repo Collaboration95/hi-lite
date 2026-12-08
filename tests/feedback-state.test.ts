@@ -4,10 +4,13 @@ import {
   isHostileSentText,
   isScriptedStoryboardReply,
   resolveBeamDisplay,
+  resolvePracticeCheckin,
   resolvePracticeRetryFeedback,
   resolveSentOutcome,
+  SAFETY_CHECKIN_LINE,
 } from '../src/feedbackState.ts';
 import { DEMO, DEMO_OPENED } from '../src/moves.ts';
+import { DIRECT_ASK_LINE } from '../src/safety.ts';
 
 describe('Fix 1: Beam calm/ambiguous display and Practice retry immediate neutral state', () => {
   test('calm beam immediately renders level and unscored with no lime, no active tag, and no transition', () => {
@@ -308,5 +311,81 @@ describe('Fix 5: Sent screen status badge for non-storyboard vs storyboard sends
         statusBadge: 'sent in this demo',
       },
     );
+  });
+});
+
+describe('Practice direct safety ask check-in and unscored retry feedback', () => {
+  test('direct helper safety questions show DIRECT_ASK_LINE in Practice Draft and Retry', () => {
+    for (const text of [
+      'Are you thinking about suicide?',
+      'are you thinking of killing yourself?',
+      'r u feeling suicidal?',
+      'have you been thinking about hurting yourself?',
+      'do you want to end your life?',
+      'poor thing, are you thinking about suicide?',
+    ]) {
+      assert.deepEqual(resolvePracticeCheckin(text), {
+        show: true,
+        kind: 'direct-ask',
+        line: DIRECT_ASK_LINE,
+      });
+    }
+  });
+
+  test('non-direct ambiguous phrasing still shows the general safety check-in line', () => {
+    for (const text of [
+      'sian until want to die',
+      'want to die lah',
+      'so done',
+      "poor thing, we'll take your slides, sian until want to die",
+    ]) {
+      assert.deepEqual(resolvePracticeCheckin(text), {
+        show: true,
+        kind: 'ambiguous',
+        line: SAFETY_CHECKIN_LINE,
+      });
+    }
+  });
+
+  test('empty, safe, and clear-risk text (including mixed direct-ask + clear-risk) hide the inline check-in banner', () => {
+    for (const text of [
+      '',
+      '   ',
+      'still keen on Part B or want to split?',
+      'i might hurt myself tonight',
+      'are you thinking about suicide? i might hurt myself tonight',
+    ]) {
+      assert.deepEqual(resolvePracticeCheckin(text), {
+        show: false,
+        kind: null,
+        line: null,
+      });
+    }
+  });
+
+  test('direct helper safety questions keep Practice Retry beam neutral/unscored and suppress praise', () => {
+    for (const text of [
+      'Are you thinking about suicide?',
+      'r u feeling suicidal?',
+      'poor thing, are you thinking about suicide?',
+    ]) {
+      for (const showBeam of [true, false]) {
+        assert.deepEqual(
+          resolvePracticeRetryFeedback({
+            text,
+            showBeam,
+            nod: true,
+            retryZone: 'pity',
+            beamSettledZone: 'equal',
+          }),
+          {
+            isAmbiguous: true,
+            beamZone: null,
+            showApproval: false,
+            nextButtonClass: 'btn-ink',
+          },
+        );
+      }
+    }
   });
 });

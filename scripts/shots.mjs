@@ -758,6 +758,80 @@ try {
     if (!metrics.paperScrollable) {
       throw new Error(`long draft (${label}) quoted paper was not scrollable: ${JSON.stringify(metrics)}`);
     }
+    if (metrics.coachOverflowY !== 'auto') {
+      throw new Error(`long draft (${label}) coach outer overflow-y should be auto: ${JSON.stringify(metrics)}`);
+    }
+  }
+
+  // ---------- R8 fix 1: short phone 390x690 long disclosure draft keeps outer scroll for edit + talk-now ----------
+  const shortPhoneCtx = await browser.newContext({
+    viewport: { width: 390, height: 690 },
+    deviceScaleFactor: 2,
+    permissions: ['clipboard-read', 'clipboard-write'],
+  });
+  try {
+    const shortPage = await shortPhoneCtx.newPage();
+    watch(shortPage);
+    const LONG_OPENED_DRAFT = `${'thanks for telling us. '.repeat(26)}poor thing, we'll take your slides`;
+    await shortPage.goto(`${BASE}?screen=draft&chip=opened`);
+    await shortPage.evaluate(() => document.fonts.ready);
+    await tid(shortPage, 'screen-draft').waitFor(WAIT_OPTS);
+    await tid(shortPage, 'draft-input').fill(LONG_OPENED_DRAFT);
+    await tid(shortPage, 'check-draft').click();
+    await tid(shortPage, 'screen-coach').waitFor(WAIT_OPTS);
+    await tid(shortPage, 'move-card').waitFor(WAIT_OPTS);
+    await tid(shortPage, 'beam').waitFor(WAIT_OPTS);
+    await shortPage.waitForFunction(
+      () => document.querySelector('[data-testid="beam"]')?.getAttribute('data-zone') === 'pity',
+      undefined,
+      WAIT_OPTS,
+    );
+
+    const shortScrollMetrics = await shortPage.evaluate(() => {
+      const coach = document.querySelector('[data-testid="screen-coach"]');
+      const paper = document.querySelector('.coach-paper');
+      const edit = document.querySelector('[data-testid="write-reply"]');
+      const talk = document.querySelector('[data-testid="talk-now"]');
+      if (!coach || !paper || !edit || !talk) return null;
+      const cs = getComputedStyle(coach);
+      const paperScrollBefore = paper.scrollTop;
+      const outerOverflowing = coach.scrollHeight > coach.clientHeight;
+      coach.scrollTop = coach.scrollHeight;
+      const editRect = edit.getBoundingClientRect();
+      const talkRect = talk.getBoundingClientRect();
+      return {
+        vpH: window.innerHeight,
+        overflowY: cs.overflowY,
+        overflowX: cs.overflowX,
+        paperScrollable: paper.scrollHeight > paper.clientHeight,
+        paperScrollUnchanged: paper.scrollTop === paperScrollBefore,
+        outerOverflowing,
+        scrolledTop: coach.scrollTop,
+        editLabel: edit.textContent?.trim() ?? '',
+        talkLabel: talk.textContent?.trim() ?? '',
+        editRect: { top: Math.round(editRect.top), bottom: Math.round(editRect.bottom) },
+        talkRect: { top: Math.round(talkRect.top), bottom: Math.round(talkRect.bottom) },
+      };
+    });
+    if (
+      !shortScrollMetrics ||
+      shortScrollMetrics.overflowY !== 'auto' ||
+      shortScrollMetrics.overflowX !== 'hidden' ||
+      !shortScrollMetrics.paperScrollable ||
+      !shortScrollMetrics.paperScrollUnchanged ||
+      !shortScrollMetrics.outerOverflowing ||
+      shortScrollMetrics.scrolledTop <= 0 ||
+      shortScrollMetrics.editLabel !== 'edit my reply' ||
+      shortScrollMetrics.talkLabel !== 'talk to a person now' ||
+      shortScrollMetrics.editRect.top < 0 ||
+      shortScrollMetrics.editRect.bottom > shortScrollMetrics.vpH + 2 ||
+      shortScrollMetrics.talkRect.top < 0 ||
+      shortScrollMetrics.talkRect.bottom > shortScrollMetrics.vpH + 2
+    ) {
+      throw new Error(`390x690 long disclosure coach scroll check failed: ${JSON.stringify(shortScrollMetrics)}`);
+    }
+  } finally {
+    await shortPhoneCtx.close();
   }
 
   // ---------- Browser Back: coach -> back -> draft (and bridge -> back -> screen) ----------
@@ -1048,6 +1122,31 @@ try {
   // Pure ambiguous phrase: immediate (no 450 ms lag)
   await tid(page, 'rewrite-input').fill('sian until want to die');
   await assertPracticeBeamCalmUnscored('pure-ambiguous-immediate');
+  const ambiguousRetryText = (await tid(page, 'practice-retry-checkin').textContent()) ?? '';
+  if (!ambiguousRetryText.includes('worried about your safety or theirs?')) {
+    throw new Error(`expected general check-in line for ambiguous retry, got ${JSON.stringify(ambiguousRetryText)}`);
+  }
+
+  // R8 fix 2: direct helper safety ask in Practice Retry shows DIRECT_ASK_LINE, keeps help action, neutral beam, no praise
+  await tid(page, 'rewrite-input').fill(DIRECT_ASK);
+  await assertPracticeBeamCalmUnscored('direct-ask-retry-immediate');
+  const directAskRetryState = await page.evaluate(() => {
+    const checkin = document.querySelector('[data-testid="practice-retry-checkin"]');
+    return {
+      kind: checkin?.getAttribute('data-kind') ?? null,
+      text: checkin?.textContent?.trim() ?? '',
+    };
+  });
+  if (
+    directAskRetryState.kind !== 'direct-ask' ||
+    !directAskRetryState.text.includes('asking directly is okay. if they say yes, talk to a person now.') ||
+    directAskRetryState.text.includes('worried about your safety or theirs?')
+  ) {
+    throw new Error(`unexpected direct-ask practice retry check-in: ${JSON.stringify(directAskRetryState)}`);
+  }
+  await page.waitForTimeout(600);
+  await assertPracticeBeamCalmUnscored('direct-ask-retry-after-debounce');
+  if (await tid(page, 'bridge').count()) throw new Error('bridge opened on direct-ask practice retry');
 
   // Mixed ambiguous + pity phrase: immediate AND still calm/unscored after debounce
   await tid(page, 'rewrite-input').fill("poor thing, we'll take your slides, sian until want to die");
@@ -1106,6 +1205,50 @@ try {
   ) {
     throw new Error(`practice retry settled approval mismatch: ${JSON.stringify(settledState)}`);
   }
+
+  // R8 fix 2: direct helper safety ask in Practice Draft -> Coach -> Retry (help action + neutral beam, no praise)
+  await page.goto(`${BASE}?demo=1&clean=1&practice=1`);
+  await tid(page, 'practice-card-fyp-groupmate').click();
+  await tid(page, 'draft-input').fill(DIRECT_ASK);
+  await tid(page, 'practice-draft-checkin').waitFor(WAIT_OPTS);
+  const directAskDraftState = await page.evaluate(() => {
+    const checkin = document.querySelector('[data-testid="practice-draft-checkin"]');
+    const talk = document.querySelector('[data-testid="practice-draft-checkin-talk"]');
+    const mascot = document.querySelector('[data-testid="mascot"]');
+    return {
+      kind: checkin?.getAttribute('data-kind') ?? null,
+      text: checkin?.textContent?.trim() ?? '',
+      talkText: talk?.textContent?.trim() ?? '',
+      mascotPose: mascot?.getAttribute('data-pose') ?? null,
+    };
+  });
+  if (
+    directAskDraftState.kind !== 'direct-ask' ||
+    !directAskDraftState.text.includes('asking directly is okay. if they say yes, talk to a person now.') ||
+    directAskDraftState.text.includes('worried about your safety or theirs?') ||
+    directAskDraftState.talkText !== 'talk to a person' ||
+    directAskDraftState.mascotPose !== 'calm'
+  ) {
+    throw new Error(`unexpected direct-ask practice draft check-in: ${JSON.stringify(directAskDraftState)}`);
+  }
+  await tid(page, 'check-draft').click();
+  await tid(page, 'screen-coach').waitFor(WAIT_OPTS);
+  if (await tid(page, 'bridge').count()) throw new Error('bridge opened on direct-ask practice draft');
+  await tid(page, 'coach-checkin').waitFor(WAIT_OPTS);
+  await tid(page, 'write-reply').click();
+  await tid(page, 'practice-retry-checkin').waitFor(WAIT_OPTS);
+  await assertPracticeBeamCalmUnscored('direct-ask-from-draft');
+  const directAskCarryText = (await tid(page, 'practice-retry-checkin').textContent()) ?? '';
+  if (
+    !directAskCarryText.includes('asking directly is okay. if they say yes, talk to a person now.') ||
+    directAskCarryText.includes('worried about your safety or theirs?')
+  ) {
+    throw new Error(`unexpected carried direct-ask practice retry check-in: ${JSON.stringify(directAskCarryText)}`);
+  }
+  await tid(page, 'practice-retry-checkin-talk').click();
+  await assertBridge(page);
+  await tid(page, 'bridge-close').click();
+  await tid(page, 'practice-retry-checkin').waitFor(WAIT_OPTS);
 
   // ---------- Desktop 1920x1080: coach + bridge ----------
   const wide = await browser.newContext({
