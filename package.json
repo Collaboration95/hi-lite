@@ -8,7 +8,12 @@
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "test": "node --test --experimental-strip-types tests/*.test.ts",
-    "shots": "node scripts/shots.mjs"
+    "shots": "node scripts/shots.mjs",
+    "media:record": "node scripts/media/record.mjs",
+    "media:compose": "node scripts/media/compose.mjs",
+    "media:frames:demo": "bash scripts/media/frames.sh media/raw/demo.mp4 demo",
+    "media:frames:walkthrough": "bash scripts/media/frames.sh media/raw/walkthrough.mp4 walkthrough",
+    "media:all": "node scripts/media/record.mjs && node scripts/media/compose.mjs"
   },
   "dependencies": {
     "react": "19.3.1",
