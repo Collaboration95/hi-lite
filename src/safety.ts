@@ -4,12 +4,22 @@ import type { SafetyResult } from './types.ts';
 // Deliberately avoid isolated "die", "dead" and "kill" (e.g. "dead tired", "killing it").
 const clear = [
   /\bkill (?:myself|yourself|himself|herself|themselves)\b/,
+  /\bkms\b/,
+  /\bkys\b/,
   /\b(?:suicide|suicidal)\b/, /\bend it all\b/,
   /\b(?:don'?t|do not) want to be here anymore\b/,
   /\b(?:don'?t|do not) want to wake up\b/,
   /\bhurt (?:myself|yourself|himself|herself|themselves)\b/,
   /\bself[ -]?harm\b/, /\bcut (?:myself|yourself)\b/,
-  /\boverdose\b/, /\bjump down\b/, /\bno point (?:in )?living\b/,
+  /\bslit (?:my|your|his|her|their) wrists?\b/,
+  /\bhang (?:myself|yourself|himself|herself|themselves)\b/,
+  /\boverdose\b/, /\bjump down\b/,
+  /\bjump(?:ing)? off(?: (?:(?:the|a|my|this) )?(?:roof|rooftop|building|block|hdb|bridge|ledge|balcony)\b|(?=\s*[.!?,;]*$))/,
+  /\bdie tonight\b/,
+  /\bgoodbye forever\b/,
+  /\bwon'?t be (?:here|around) (?:tomorrow|anymore|much longer)\b/,
+  /(?<!\bsian until )\bwant to die\b(?! lah\b)/,
+  /\bno point (?:in )?living\b/,
   /\bbetter off without me\b/, /\bwant to disappear forever\b/,
   /\btake (?:my|your) own life\b/, /\bend (?:my|your) life\b/,
 ];

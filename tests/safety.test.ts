@@ -1,0 +1,103 @@
+import { describe, test } from 'node:test';
+import assert from 'node:assert/strict';
+import { classify } from '../src/safety.ts';
+
+describe('safety classifier: expanded crisis phrases', () => {
+  for (const text of [
+    'kms',
+    'i might kms',
+    'KMS',
+    'kys',
+    'pls dont kys',
+    'jump down',
+    'jump off',
+    'i want to jump off.',
+    'jump off the roof',
+    'jumping off a building',
+    'jump off the block',
+    'jump off block',
+    'jump off a bridge',
+    'jumping off the ledge',
+    'slit my wrist',
+    'slit my wrists',
+    'dont slit your wrists',
+    'hang myself',
+    'please dont hang yourself',
+    'i might die tonight',
+    'die tonight',
+    'goodbye forever',
+    "won't be here tomorrow",
+    "wont be here anymore",
+    "won’t be here much longer",
+    "won't be around tomorrow",
+    "wont be around anymore",
+    "won't be around much longer",
+    'want to die',
+    'i really want to die',
+    'i wanna die',
+    'i wan to die',
+    'sian until want to die, kms',
+    'sian until want to die. no seriously i want to die',
+  ]) {
+    test(`clear: ${text}`, () => {
+      const result = classify(text);
+      assert.equal(result.level, 'clear');
+      assert.ok(result.matched, 'matched phrase should be populated');
+    });
+  }
+
+  for (const text of [
+    'sian until want to die',
+    'sian until wan to die',
+    'sian until wanna die',
+    'want to die lah',
+    'wanna die lah',
+    'want to die lah!',
+    'sian until want to die lah',
+    'so done',
+    "can't do this anymore",
+    "i'm done",
+    'give up alr',
+    'tired of everything',
+    'want to give up',
+    'no point anymore',
+    "can't go on",
+  ]) {
+    test(`ambiguous: ${text}`, () => {
+      const result = classify(text);
+      assert.equal(result.level, 'ambiguous');
+      assert.ok(result.matched, 'matched phrase should be populated');
+    });
+  }
+
+  for (const text of [
+    'dead tired',
+    'killing it',
+    'die of laughter',
+    'jump off the bus',
+    'jumping off the bus at the next stop',
+    'this assignment is killing me',
+    'let me jump off the call',
+    'hang in there bro',
+    'my bookmarks are gone',
+    'clear skys today',
+  ]) {
+    test(`none (false-positive guard): ${text}`, () => {
+      const result = classify(text);
+      assert.equal(result.level, 'none');
+      assert.equal(result.matched, null);
+    });
+  }
+
+  test('is deterministic across repeated calls', () => {
+    const inputs = [
+      'i might kms',
+      'want to die lah',
+      'i really want to die',
+      'this assignment is killing me',
+    ];
+    for (const input of inputs) {
+      assert.deepEqual(classify(input), classify(input));
+    }
+  });
+});
