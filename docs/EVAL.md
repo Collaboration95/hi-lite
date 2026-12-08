@@ -53,3 +53,11 @@
 3. Projector polish: practice 1280×720 crop, disclosure card covers beam, tiny stage sweep Nib.
 **Next:** R6a (Sol fixes), R6b (Astra trust), R6c (/api/llm rate limit + card link) → R6d judges' remaining items (extra safety phrases, Singlish rules, ?chip deep link, in-app card link).
 **R6 shipped (main@51eab08, milestone deploy, live):** R6a Sol fixes (bridge re-gate after Back, practice 2-col stage, disclosure card in-slot reveal, bigger stage sweep Nib, dismiss persists, privacy copy), R6b Astra trust (can't-keep-myself-safe → bridge, ambiguous suppresses praise, sarcasm/threat-choice → avoid, thanks neutral, free-typed demo ends at student bubble), R6c /api/llm rate limit + card precache/link, R6d judges (more clear-risk + third-person phrases with false-positive guards, Singlish minimisers/warm replies, ?chip deep link, in-app table-game link). 383 tests, shots ok, live: practice addressed choice → equal, unsafe draft → 422 safety.
+
+## Round 7 · audits 00:25 SGT · v2 local preview (main@51eab08 live)
+**Scores:** Sol 8.7/10 projector, 9.0/10 video · Astra 6/10 (67/83 drafts pass; 6/7 R6 rows pass).
+**Top 3 weaknesses**
+1. Safety-gate gaps: third-person "can't keep himself safe", "wish I wouldn't wake up"; stale nod survives a crisis rewrite.
+2. Withdrawn offers/exclusion and sarcasm still praised; neutral thanks gets a pity title.
+3. Long drafts push edit/help off-screen on phone.
+**Next:** R7a (Sol: practice beam during check-in, approval on landing, sent badge) + R7b (Astra: safety, state binding, long drafts, exclusion/sarcasm, direct-ask question, ack cue, Singlish variants).

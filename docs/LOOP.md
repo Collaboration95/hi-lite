@@ -45,3 +45,4 @@ One line per round or heartbeat. Newest last. Times SGT.
 - 00:12 · Slides refreshed media/deck.pdf with R6d shots (5c93e9c); 23 pp, order/script unchanged.
 - 00:16 · R7 Sol: projector 8.7/10, video 9.0/10 (docs/audits/r7-sol.md + final filming timings). R7a Neon launched (practice beam unscored during check-in, practice approval on beam landing, 'sent in this demo' badge). Media notes for SHOTLIST: Copy reply → prefilled chat → Send in demo (not 'Copy to WhatsApp'); all projector/recording links carry &stage=1; label ctrl+. typing as scripted student typing. Astra R7 running.
 - 00:17 · heartbeat: R7a + Astra R7 running; not BLOCKED; nothing to start.
+- 00:18 · R7 Astra 6/10 (docs/audits/r7-astra.md; 67/83 drafts pass). R7b Neon launched on all 8 issues (owns safety/coach/App/Coach/Rewrite; R7a owns Practice/Sent/Beam). Decision: helper's direct question 'are you thinking about suicide?' is a recognised direct ask (no modal, calm help line), per our own HEAVY_CUE.
