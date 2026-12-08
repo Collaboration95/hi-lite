@@ -1,0 +1,8 @@
+# R4 Astra re-audit (local) — 7/10 (unchanged). Round-3: 4 fixed, 4 partly. [orchestrator verdicts]
+1. Hostile drafts praised: "don't call me again" → offer-to-stay + Kai's happy dramatised reply; "why are you like this?" approved. Good only for an affirmative offer or supportive question; hostile/dismissive → flag; unmatched → a cue, and the demo ends at the student's own bubble (no friend reply). [ACCEPT — rules + App]
+2. Beam: "thanks" / "thanks for trusting me with that" tip to pity; "want to keep doing the slides, or swap with me?" (implied you) → pity. Neutral without evidence; preserve on edit; implied-you choice → equal. [ACCEPT — rules]
+3. Check-in disappears on edit; bridge assumes the friend is at risk. Keep check-in above the editor while wording remains; bridge line for self: "worried about yourself? these lines are for you too." [ACCEPT — App/Rewrite + bridge]
+4. Paste check not applied on edit/copy ("Jo: meet me after school" copies). Run looksPasted before copy on rewrite; focus the text. [ACCEPT — App]
+5. "use my reply" opens the editor like "edit anyway". Make it "copy my reply" with the clipboard success/failure handling. [ACCEPT — Coach + App]
+6. Practice browser Back skips steps. Back: editor → coach → draft → list; separate "all chats". [ACCEPT — practice]
+7. Demo-mode practice says "cloud practice" but runs scripted. In demo show "scripted practice · use made-up details". [ACCEPT — practice]
