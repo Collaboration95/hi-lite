@@ -25,3 +25,4 @@ One line per round or heartbeat. Newest last. Times SGT.
 - 22:28 · Slides interim: pitch/v1/out/deck.pdf (13 pp), pitch/script.txt (630 words, 4:40, cues per slide). Final → media/deck.pdf by 09:30. Use for presentation-video planning. R4: rules, bridge/draft, practice merged (246 tests ✓).
 - 22:34 · R4 merged (rules trust, coach fidelity, App trust, bridge-first + draft help, practice guard; bridge 'back to my reply' wired). 246 tests ✓ · shots ✓ · secrets ✓ · v2@916db8f. R4b running (stage continuity + highlighter band). Milestone deploy after R4b.
 - 22:37 · heartbeat: R4b + R3 judge panel running; not BLOCKED; nothing to start.
+- 22:54 · R4b merged (felt-tip band, stage continuity, Nib holds card, bridge fits 1200×700) + line-gap fix (lane 44px → 0.42em, reported by slides). MILESTONE DEPLOY main@ed3e283 live ✓. Live practice AI judged 'you want to keep Part B or swap with me?' as avoid → R5 prompt fix. Slides pinged.
