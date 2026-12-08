@@ -91,16 +91,27 @@ describe('PRACTICE scenarios', () => {
     assert.ok(!PHONE_LIKE_DIGITS.test(rawSource), 'phone-like digits found in src/practice.ts source');
   });
 
-  it('builds situation-specific prompts with allowed moves per scenario', () => {
+  it('builds situation-specific prompts with allowed moves and labelled examples per scenario', () => {
     for (const s of PRACTICE.filter((item) => !item.safetyDrill)) {
       const prompt = buildPracticeSystemPrompt(s.situation);
       assert.match(prompt, /Never write or suggest a reply/i);
       if (s.situation === 'opened') {
         assert.match(prompt, /"zone": "pity", "moveId": "offer-choice"/);
         assert.match(prompt, /"zone": "avoid", "moveId": "keep-them-in"/);
+        assert.match(prompt, /poor thing, we'll take your slides/);
+        assert.match(prompt, /aiyo we do your part for you/);
+        assert.match(prompt, /maybe take MC and skip presenting/);
+        assert.match(prompt, /ok noted\. anyway…/);
+        assert.match(prompt, /I don't want to deal with this/);
+        assert.match(prompt, /don't tell the lecturer/);
+        assert.match(prompt, /you want to keep Part B or swap with me\?/);
+        assert.match(prompt, /thanks for telling us\. still keen on Part B or want to split\?/);
+        assert.match(prompt, /up to you which part you want/);
       } else {
         assert.match(prompt, /"zone" MUST ALWAYS be null/);
         assert.match(prompt, /never "offer-choice" or "keep-them-in"/);
+        assert.match(prompt, /don't stress lah, sleep early can already/);
+        assert.match(prompt, /"span":null,"zone":null/);
       }
     }
   });
