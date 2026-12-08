@@ -35,3 +35,4 @@ One line per round or heartbeat. Newest last. Times SGT.
 - 23:30 · R6 re-audits launched on local preview: Sol (projector+video+filming notes), Astra (trust/Singlish drafts), Neon 5-persona judges (→ docs/audits/r6-*.md). R3 judge panel still out.
 - 23:31 · Slides refreshed media/deck.pdf (d907081) with R5b screens; same 23 pp/order/script, video timing unchanged.
 - 23:37 · heartbeat: R6 audits (Sol, Astra, Neon judges) + R3 judge panel running; not BLOCKED; nothing to start.
+- 23:38 · R6 Sol: projector 8/10, video 8.5/10 (docs/audits/r6-sol.md, refreshed filming notes). R6a Neon slice launched on Sol's 7 fixes (bridge re-gate after Back, practice 1280×720, disclosure card reveal in slot, demo copy status, stage sweep Nib size, dismiss persists into edit, privacy copy). Astra + judges still running.
