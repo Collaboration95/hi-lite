@@ -151,3 +151,5 @@ Each number appears on one slide only (94.1 and 35.1 on 2, 19.6 on 8, 2,200 and 
 - 00:31 heartbeat: app R7a shots (389eafb) synced to shared/screens; deck screens (02/04/06/07/09/10/13/19) show no visible change, so the deck and media/deck.pdf stay as they are.
 - 00:52 heartbeat: R8 judge panel + loop note: appendix card 2 headline → 'Your real draft never leaves the phone' (practice drafts go to the server proxy). R8a shots synced (deck screens unchanged). media/deck.pdf refreshed. Judges' top remaining lift for Needs is real youth quotes from people who try the app; we won't make any up, so they have to come from the team.
 - 01:12 heartbeat: app R8c shots (68fefca) synced; deck 02/06/10/19 swapped (privacy screen now shows saved copy count); appendix card 2 body notes the count. Slides 4, 5, p15 checked. media/deck.pdf refreshed.
+- 01:31 heartbeat: R9 app polish merged (coach/sent/situation) but R9 shots not committed yet; deck unchanged, waiting for 'Shots after R9'.
+- 01:51 heartbeat: R9a/R9b shots (598e42d, a88af07) synced; the 8 deck screens are byte-identical, so the deck and media/deck.pdf stay as they are.
