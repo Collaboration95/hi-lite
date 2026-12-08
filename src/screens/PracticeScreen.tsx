@@ -11,9 +11,16 @@ import '../styles/practice.css';
 
 type Step = 'pick' | 'scenario' | 'coach' | 'retry';
 
-interface PracticeSnapshot {
-  step: Step;
-  scenarioIdx: number;
+interface PracticeHistoryState {
+  screen?: string;
+  bridge?: boolean;
+  privacy?: boolean;
+  practiceStep?: Step;
+  scenarioId?: string | null;
+  practiceDepth?: number;
+}
+
+interface ScenarioCache {
   safetyReturned: boolean;
   draft: string;
   pasted: boolean;
@@ -25,6 +32,20 @@ interface PracticeSnapshot {
   nod: boolean;
   retryZone: BeamZone | null;
   retryBridgeSuppressed: string | null;
+}
+
+interface PracticeSnapshot extends ScenarioCache {
+  step: Step;
+  scenarioIdx: number;
+  depth: number;
+}
+
+function isPracticeStep(value: unknown): value is Step {
+  return value === 'pick' || value === 'scenario' || value === 'coach' || value === 'retry';
+}
+
+function isPracticeStepState(state: unknown): state is PracticeHistoryState & { practiceStep: Step } {
+  return Boolean(state && typeof state === 'object' && isPracticeStep((state as PracticeHistoryState).practiceStep));
 }
 
 // Persists across App.tsx unmounting PracticeScreen while CrisisBridge is open.
@@ -96,19 +117,206 @@ export default function PracticeScreen({
   const coachReq = useRef(0);
   const retryReq = useRef(0);
   const draftInputRef = useRef<HTMLTextAreaElement>(null);
+  const stepRef = useRef(step);
+  stepRef.current = step;
+  const scenarioIdxRef = useRef(scenarioIdx);
+  scenarioIdxRef.current = scenarioIdx;
+  const safetyReturnedRef = useRef(safetyReturned);
+  safetyReturnedRef.current = safetyReturned;
   const draftRef = useRef(draft);
   draftRef.current = draft;
+  const pastedRef = useRef(pasted);
+  pastedRef.current = pasted;
+  const pastePromptRef = useRef(pastePrompt);
+  pastePromptRef.current = pastePrompt;
+  const coachRef = useRef(coach);
+  coachRef.current = coach;
+  const coachPlayedRef = useRef(coachPlayed);
+  coachPlayedRef.current = coachPlayed;
+  const retryTextRef = useRef(retryText);
+  retryTextRef.current = retryText;
+  const retryPastedRef = useRef(retryPasted);
+  retryPastedRef.current = retryPasted;
+  const nodRef = useRef(nod);
+  nodRef.current = nod;
+  const retryZoneRef = useRef(retryZone);
+  retryZoneRef.current = retryZone;
   const pastePendingRef = useRef(false);
   const pasteTimerRef = useRef<number | null>(null);
   const retryBridgeSuppressedRef = useRef<string | null>(initial?.retryBridgeSuppressed ?? null);
+  const scenarioCacheRef = useRef<Map<string, ScenarioCache>>(new Map());
+  const depthRef = useRef<number>(
+    initial?.depth ??
+      (isPracticeStepState(window.history.state) && typeof window.history.state.practiceDepth === 'number'
+        ? window.history.state.practiceDepth
+        : 0),
+  );
+  const bridgeReturnPoppedRef = useRef(false);
 
   const scenario = PRACTICE[scenarioIdx] ?? PRACTICE[0];
+
+  const clearPendingPaste = useCallback(() => {
+    pastePendingRef.current = false;
+    if (pasteTimerRef.current !== null) {
+      window.clearTimeout(pasteTimerRef.current);
+      pasteTimerRef.current = null;
+    }
+  }, []);
+
+  const saveCurrentToCache = useCallback(() => {
+    if (stepRef.current === 'pick') return;
+    const current = PRACTICE[scenarioIdxRef.current];
+    if (!current) return;
+    scenarioCacheRef.current.set(current.id, {
+      safetyReturned: safetyReturnedRef.current,
+      draft: draftRef.current,
+      pasted: pastedRef.current,
+      pastePrompt: pastePromptRef.current,
+      coach: coachRef.current,
+      coachPlayed: coachPlayedRef.current,
+      retryText: retryTextRef.current,
+      retryPasted: retryPastedRef.current,
+      nod: nodRef.current,
+      retryZone: retryZoneRef.current,
+      retryBridgeSuppressed: retryBridgeSuppressedRef.current,
+    });
+  }, []);
+
+  const pushPracticeStep = useCallback((nextStep: Step, scenarioId: string) => {
+    const nextDepth = depthRef.current + 1;
+    depthRef.current = nextDepth;
+    window.history.pushState(
+      {
+        screen: 'practice',
+        practiceStep: nextStep,
+        scenarioId,
+        practiceDepth: nextDepth,
+      } satisfies PracticeHistoryState,
+      '',
+      window.location.href,
+    );
+  }, []);
 
   useEffect(() => {
     if (savedPracticeState !== null) {
       savedPracticeState = null;
     }
+    // If CrisisBridge was closed via its back button (App.closeBridge replaceState), pop the extra
+    // duplicate bridge entry so the active history entry returns to our practice step entry.
+    if (
+      !bridgeReturnPoppedRef.current &&
+      initial !== null &&
+      initial.step !== 'pick' &&
+      initial.depth > 0 &&
+      !isPracticeStepState(window.history.state)
+    ) {
+      bridgeReturnPoppedRef.current = true;
+      window.history.back();
+    }
+
+    const applyPickState = () => {
+      saveCurrentToCache();
+      coachReq.current++;
+      retryReq.current++;
+      clearPendingPaste();
+      savedPracticeState = null;
+      setPastePrompt(false);
+      setStep('pick');
+    };
+
+    const restoreStepForScenario = (targetIdx: number, nextStep: Exclude<Step, 'pick'>) => {
+      clearPendingPaste();
+      savedPracticeState = null;
+
+      const sameScenario = targetIdx === scenarioIdxRef.current;
+      let resolvedCoach = coachRef.current;
+
+      if (!sameScenario) {
+        coachReq.current++;
+        retryReq.current++;
+        saveCurrentToCache();
+        const nextScenario = PRACTICE[targetIdx] ?? PRACTICE[0];
+        const cached = scenarioCacheRef.current.get(nextScenario.id);
+        setScenarioIdx(targetIdx);
+        if (cached) {
+          resolvedCoach = cached.coach;
+          retryBridgeSuppressedRef.current = cached.retryBridgeSuppressed;
+          setSafetyReturned(cached.safetyReturned);
+          setDraft(cached.draft);
+          setPasted(cached.pasted);
+          setPastePrompt(cached.pastePrompt);
+          setCoach(cached.coach);
+          setCoachPlayed(nextStep === 'coach' && cached.coach !== null ? true : cached.coachPlayed);
+          setRetryText(cached.retryText);
+          setRetryPasted(cached.retryPasted);
+          setNod(cached.nod);
+          setRetryZone(cached.retryZone);
+        } else {
+          resolvedCoach = null;
+          retryBridgeSuppressedRef.current = null;
+          setSafetyReturned(false);
+          setDraft('');
+          setPasted(false);
+          setPastePrompt(false);
+          setCoach(null);
+          setCoachPlayed(false);
+          setRetryText('');
+          setRetryPasted(false);
+          setNod(false);
+          setRetryZone(null);
+        }
+      } else {
+        if (nextStep !== 'coach') {
+          coachReq.current++;
+        }
+        if (nextStep !== 'retry') {
+          retryReq.current++;
+        }
+        if (nextStep === 'coach' && resolvedCoach !== null) {
+          setCoachPlayed(true);
+        }
+      }
+
+      if (nextStep === 'coach' && !resolvedCoach) {
+        setStep('scenario');
+        return;
+      }
+      setStep(nextStep);
+    };
+
+    const onPopState = (e: PopStateEvent) => {
+      const st = e.state as PracticeHistoryState | null;
+      if (!st) return;
+
+      // Let App handle bridge/privacy overlays or navigating away from practice.
+      if (st.bridge || st.privacy) return;
+      if (st.screen && st.screen !== 'practice') return;
+
+      if (isPracticeStep(st.practiceStep)) {
+        const nextStep = st.practiceStep;
+        depthRef.current = typeof st.practiceDepth === 'number' ? st.practiceDepth : nextStep === 'pick' ? 0 : 1;
+        if (nextStep === 'pick') {
+          applyPickState();
+          return;
+        }
+        const targetIdx = st.scenarioId ? PRACTICE.findIndex((s) => s.id === st.scenarioId) : -1;
+        const resolvedIdx = targetIdx >= 0 ? targetIdx : scenarioIdxRef.current;
+        restoreStepForScenario(resolvedIdx, nextStep);
+        return;
+      }
+
+      // App's base practice entry (no practiceStep) corresponds to the scenario list.
+      if (st.screen === 'practice') {
+        depthRef.current = 0;
+        if (stepRef.current !== 'pick') {
+          applyPickState();
+        }
+      }
+    };
+
+    window.addEventListener('popstate', onPopState);
     return () => {
+      window.removeEventListener('popstate', onPopState);
       coachReq.current++;
       retryReq.current++;
       if (pasteTimerRef.current !== null) {
@@ -116,15 +324,7 @@ export default function PracticeScreen({
         pasteTimerRef.current = null;
       }
     };
-  }, []);
-
-  const clearPendingPaste = () => {
-    pastePendingRef.current = false;
-    if (pasteTimerRef.current !== null) {
-      window.clearTimeout(pasteTimerRef.current);
-      pasteTimerRef.current = null;
-    }
-  };
+  }, [initial, clearPendingPaste, saveCurrentToCache]);
 
   const saveSnapshot = useCallback(
     (overrides?: Partial<PracticeSnapshot>) => {
@@ -135,6 +335,7 @@ export default function PracticeScreen({
       savedPracticeState = {
         step: resolvedStep,
         scenarioIdx: overrides?.scenarioIdx ?? scenarioIdx,
+        depth: overrides?.depth ?? depthRef.current,
         safetyReturned: overrides?.safetyReturned ?? safetyReturned,
         draft: overrides?.draft ?? draft,
         pasted: overrides?.pasted ?? pasted,
@@ -188,27 +389,50 @@ export default function PracticeScreen({
 
   const handleBackFromPractice = () => {
     clearPendingPaste();
+    scenarioCacheRef.current.clear();
     savedPracticeState = null;
+    depthRef.current = 0;
     onBack();
   };
 
   const handleBackToPick = () => {
+    saveCurrentToCache();
     coachReq.current++;
     retryReq.current++;
     clearPendingPaste();
     savedPracticeState = null;
     retryBridgeSuppressedRef.current = null;
+    depthRef.current = 0;
     setSafetyReturned(false);
     setPastePrompt(false);
     setStep('pick');
   };
 
+  const handleStepBack = () => {
+    if (depthRef.current > 0) {
+      window.history.back();
+      return;
+    }
+    handleBackToPick();
+  };
+
+  const handleAllChats = () => {
+    if (depthRef.current > 0) {
+      window.history.go(-depthRef.current);
+      return;
+    }
+    handleBackToPick();
+  };
+
   const openScenario = (index: number) => {
+    saveCurrentToCache();
     coachReq.current++;
     retryReq.current++;
     clearPendingPaste();
     savedPracticeState = null;
     retryBridgeSuppressedRef.current = null;
+    const nextScenario = PRACTICE[index] ?? PRACTICE[0];
+    pushPracticeStep('scenario', nextScenario.id);
     setScenarioIdx(index);
     setSafetyReturned(false);
     setDraft('');
@@ -293,6 +517,7 @@ export default function PracticeScreen({
     setPastePrompt(false);
     setCoach(null);
     setCoachPlayed(false);
+    pushPracticeStep('coach', scenario.id);
     setStep('coach');
 
     const reqId = ++coachReq.current;
@@ -324,10 +549,12 @@ export default function PracticeScreen({
   const handleStartRetry = () => {
     retryReq.current++;
     retryBridgeSuppressedRef.current = null;
+    setCoachPlayed(true);
     setRetryText(draft);
     setRetryPasted(false);
     setNod(false);
     setRetryZone(coach?.zone ?? (scenario.situation === 'opened' ? 'pity' : null));
+    pushPracticeStep('retry', scenario.id);
     setStep('retry');
   };
 
@@ -438,11 +665,14 @@ export default function PracticeScreen({
         aria-label={scenario.title}
       >
         <div className="pr-top">
-          <button type="button" className="back" data-testid="practice-back-pick" onClick={handleBackToPick}>
+          <button type="button" className="back" data-testid="practice-back-pick" onClick={handleStepBack}>
             <BackChevron />
             back
           </button>
           <span className="pr-ctx">{scenario.title}</span>
+          <button type="button" className="pr-all-chats" data-testid="practice-all-chats" onClick={handleAllChats}>
+            all chats
+          </button>
         </div>
 
         <div className="pr-bubble-wrap">
@@ -575,7 +805,9 @@ export default function PracticeScreen({
 
             <div className="pr-cta-block">
               <p className="pr-cloud-note" data-testid="practice-cloud-note">
-                cloud practice · use made-up details.
+                {getFlags().demo
+                  ? 'scripted practice · use made-up details.'
+                  : 'cloud practice · use made-up details.'}
               </p>
               <button
                 type="button"
@@ -605,18 +837,30 @@ export default function PracticeScreen({
           ? 'AI practice feedback'
           : 'scripted practice';
     return (
-      <CoachScreen
-        situation={scenario.situation}
-        draft={draft}
-        coach={coach}
-        checkin={false}
-        played={coachPlayed}
-        onPlayed={handleCoachPlayed}
-        onDismiss={handleDismissMove}
-        onWrite={handleStartRetry}
-        onTalk={handleTalk}
-        caption={caption}
-      />
+      <div className="pr-coach-shell" data-testid="screen-practice" data-step="coach">
+        <div className="pr-top pr-coach-top">
+          <button type="button" className="back" data-testid="practice-coach-back" onClick={handleStepBack}>
+            <BackChevron />
+            back
+          </button>
+          <span className="pr-ctx">{scenario.title}</span>
+          <button type="button" className="pr-all-chats" data-testid="practice-all-chats" onClick={handleAllChats}>
+            all chats
+          </button>
+        </div>
+        <CoachScreen
+          situation={scenario.situation}
+          draft={draft}
+          coach={coach}
+          checkin={false}
+          played={coachPlayed}
+          onPlayed={handleCoachPlayed}
+          onDismiss={handleDismissMove}
+          onWrite={handleStartRetry}
+          onTalk={handleTalk}
+          caption={caption}
+        />
+      </div>
     );
   }
 
@@ -633,6 +877,17 @@ export default function PracticeScreen({
 
   return (
     <section className="screen practice" data-testid="screen-practice" data-step="retry" aria-label="in your words">
+      <div className="pr-top">
+        <button type="button" className="back" data-testid="practice-retry-back" onClick={handleStepBack}>
+          <BackChevron />
+          back
+        </button>
+        <span className="pr-ctx">{scenario.title}</span>
+        <button type="button" className="pr-all-chats" data-testid="practice-all-chats" onClick={handleAllChats}>
+          all chats
+        </button>
+      </div>
+
       {showRetryBeam ? (
         <div className="pr-rw-beam-head">
           <div className="pr-rw-beam">
@@ -676,24 +931,14 @@ export default function PracticeScreen({
       )}
 
       <div className="pr-cta-block pr-retry-cta">
-        <div className="pr-retry-actions">
-          <button
-            type="button"
-            className="btn btn-plain"
-            data-testid="practice-retry-back"
-            onClick={handleBackToPick}
-          >
-            back
-          </button>
-          <button
-            type="button"
-            className={`btn ${nod ? 'btn-hl' : 'btn-ink'}`}
-            data-testid="practice-next"
-            onClick={handleNextScenario}
-          >
-            next chat
-          </button>
-        </div>
+        <button
+          type="button"
+          className={`btn ${nod ? 'btn-hl' : 'btn-ink'}`}
+          data-testid="practice-next"
+          onClick={handleNextScenario}
+        >
+          next chat
+        </button>
       </div>
 
       <div className="grow" />

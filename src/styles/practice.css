@@ -36,23 +36,111 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
   min-height: 44px;
   margin-bottom: 6px;
 }
 
 .pr-top .back {
+  flex: none;
   margin: 0 0 0 -6px;
 }
 
 .pr-ctx {
+  flex: 1;
+  min-width: 0;
   font-size: 14px;
   font-weight: 600;
   color: var(--ink-soft, #524b73);
-  text-align: right;
+  text-align: center;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.pr-all-chats {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex: none;
+  min-width: 44px;
+  min-height: 44px;
+  margin: 0 -8px 0 0;
+  padding: 6px 8px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--ink-soft, #524b73);
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
+  white-space: nowrap;
+}
+
+.pr-all-chats:hover {
+  color: var(--ink, #2b2350);
+}
+
+/* ---------- step 3: coach shell ---------- */
+.pr-coach-shell {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--cream, #fff8ec);
+  color: var(--ink, #2b2350);
+  overflow: hidden;
+}
+
+.pr-coach-top {
+  flex: none;
+  margin-bottom: 0;
+  padding: max(20px, env(safe-area-inset-top)) 22px 0;
+}
+
+.pr-coach-top .back {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 6px 10px 6px 4px;
+}
+
+.phone-framed .pr-coach-top {
+  padding-top: 50px;
+}
+
+.pr-coach-shell .screen.coach {
+  padding-top: 4px;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.pr-coach-shell .screen.coach .coach-paper {
+  margin-top: 48px;
+}
+
+.pr-coach-shell .screen.coach.coach-beam-mode .coach-paper,
+.pr-coach-shell .screen.coach.coach-calm .coach-paper {
+  margin-top: 12px;
+}
+
+.stage-wide .phone-stage .pr-coach-shell {
+  background: transparent;
+}
+
+.stage-wide .phone-stage .pr-coach-top {
+  padding: 20px 24px 0;
+}
+
+.stage-wide .phone-stage .pr-coach-shell .screen.coach {
+  padding-top: 0;
+}
+
+.stage-wide .phone-stage .pr-all-chats {
+  min-height: 48px;
+  padding: 8px 12px;
+  font-size: 20px;
 }
 
 /* ---------- step 1: pick ---------- */
@@ -449,17 +537,6 @@
 
 .pr-retry-cta {
   margin-top: 16px;
-}
-
-.pr-retry-actions {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 10px;
-}
-
-.pr-retry-actions .btn {
-  padding: 14px 18px;
-  font-size: 19px;
 }
 
 @keyframes pr-rise {
