@@ -365,6 +365,230 @@ function offersChoice(text: string): boolean {
   return offersImpliedYouChoice(text);
 }
 
+// --- Fail-closed whole-draft recognition ---
+// Whole-draft approval (good: true / nod: true / equal-approval) is permitted only when
+// every sentence/clause in the draft is accounted for by a recognised positive, warm-ack,
+// choice, protective-boundary, neutral-logistics, or greeting/filler pattern.
+
+const CLAUSE_CONJUNCTION_SPLIT =
+  /\s+(?:but|because|cos|cuz|though|although|however|whereas|yet)\s+|\s+and\s+(?=(?:i(?:['’](?:m|ll|ve|d))?|you(?:['’](?:re|ll|ve|d))?|u|we(?:['’](?:re|ll|ve|d))?|he(?:['’](?:s|ll|d))?|she(?:['’](?:s|ll|d))?|they(?:['’](?:re|ll|ve|d))?|it(?:['’](?:s|ll|d))?|there(?:['’]s)?|my|your|our|his|her|their|the|this|that|nobody|no\s+one|everyone|everybody|someone|somebody|nothing|everything|tomorrow|tonight|soon|maybe|honestly|actually|by\s+\w+|after\s+\w+|before\s+\w+|when\s+\w+|if\s+\w+)\b)/gi;
+
+function splitClauses(draft: string): string[] {
+  const normalized = draft.replace(/\s+-\s+/g, ' — ');
+  const rawParts = normalized.split(/(?<=\?)(?!\?)\s*|[.!…;,\r\n—–]+/g);
+  const clauses: string[] = [];
+  for (const part of rawParts) {
+    const trimmed = part.trim();
+    if (!trimmed) continue;
+    for (const sub of trimmed.split(CLAUSE_CONJUNCTION_SPLIT)) {
+      const clean = sub.trim();
+      if (clean) clauses.push(clean);
+    }
+  }
+  return clauses;
+}
+
+const GREETING_OR_FILLER_CLAUSE =
+  /^\s*(?:(?:hey+|hi+|hello+|yo+|eh+|oi|wei|bro|bruh|dude|sis|mate|friend|fam|guys|man|ok(?:ay)?|k+|alright|aight|sure|yeah|yea|yep|yup|ya|yah|yes|haha+|hehe+|lol+|lmao|wah+|aiyo+h?|aiya+|alamak|oof|ugh|aww+|aw|oh|ah|hmm+|hm|lah|la|leh|lor|hor|mah|meh|sia+h?|tbh|ngl|honestly|seriously|same|true|right|pls|plz|please|anytime|always|no\s+worries|all\s+good|it['’]?s\s+(?:ok|okay)|that['’]?s\s+(?:ok|okay)|no\s+prob(?:lem)?|np|nw|if\s+(?:you|u)\s+(?:want|need|like)|take\s+care(?:\s+of\s+(?:yourself|urself))?|sending\s+(?:you\s+)?(?:a\s+)?hugs?|big\s+hug)(?:\s+|$))+[?!.\s]*$/i;
+
+const WARM_ACKNOWLEDGMENT_CLAUSE = new RegExp(
+  [
+    String.raw`^\s*(?:(?:so\s+|really\s+)?(?:many\s+)?thanks|thank\s+(?:you|u)|thx|tq|ty|(?:i\s+)?(?:really\s+)?appreciate\s+(?:it|that|(?:you|u)))\b(?:\s+(?:so\s+much|a\s+lot|bro|man|lah|la|mei))?(?:\s+(?:for|4)\s+(?:choosing\s+to\s+)?(?:saying|say|telling|tell|trusting|trust|sharing|share|opening\s+up|reaching\s+out|letting|being\s+(?:so\s+)?(?:honest|open|real)|texting|messaging|calling|checking\s+in)(?:\s+(?:me|us|that|this|it|with\s+(?:me|us|that|this|it)|know|about\s+(?:this|that|it)))*)?(?:\s+(?:bro|man|lah|la|mei))?\s*[.!?]*\s*$`,
+    String.raw`^\s*(?:(?:i['’]?m|i\s+am)\s+)?(?:so\s+|really\s+)?(?:glad|happy)\s+(?:that\s+)?(?:you|u)\s+(?:told|shared|opened\s+up|reached\s+out|said|texted|messaged|called|trusted)(?:\s+(?:me|us|that|this|it|with\s+(?:me|us|that|this|it)|about\s+(?:this|that|it)))*(?:\s+(?:bro|man|lah|la|mei))?\s*[.!?]*\s*$`,
+  ].join('|'),
+  'i',
+);
+
+const BARE_WEIGHT_WORD = new RegExp(
+  [
+    String.raw`(?<!\b(?:not|never|barely|hardly|isn['’]?t|isnt|wasn['’]?t|wasnt)\s+)\b(?:heavy|tough|rough|painful|lonely|exhausted|exhausting|overwhelmed|overwhelming|drained|draining|sian|shag)\b`,
+    String.raw`(?<!\b(?:study|work|try|push|think|hit|not|never|barely|hardly|isn['’]?t|isnt|wasn['’]?t|wasnt)\s+)\bhard\b`,
+  ].join('|'),
+  'i',
+);
+
+const STRUCTURED_NAME_WEIGHT = new RegExp(
+  [
+    String.raw`\bsounds\s+(?:(?:really|so|damn|super|pretty|very|kinda|kind of|like it['’]?s|like a)\s+)?(?:heavy|tough|hard|rough|painful|lonely|exhausted|exhausting|overwhelmed|overwhelming|drained|draining|awful|terrible|stressful|tiring|brutal|horrible|sian|shag|lot|too much)\b`,
+    String.raw`\bsounds like (?:you['’]?re|you are|u['’]?re|u are)\s+(?:running on empty|carrying a lot|dealing with a lot|going through a lot|really tired|exhausted|overwhelmed|drained|stressed)\b`,
+    String.raw`\b(?:running on empty|carrying a lot|a lot to carry|a lot on your plate|dealing with a lot|going through a lot|must be (?:(?:so|really|damn|super|pretty|very)\s+)?(?:a lot|exhausted|exhausting|tiring|stressful|heavy|tough|hard|rough|overwhelming|sian|shag))\b`,
+    String.raw`\b(?:(?:that|this|it)\s+(?:really\s+|so\s+|seriously\s+|genuinely\s+)?sucks|sucks to hear)\b`,
+    String.raw`(?<!\b(?:can['’]?t|cant|don['’]?t|dont|didn['’]?t|didnt)\s+)\bhear you\b`,
+    String.raw`\bsorry to hear\b`,
+    String.raw`\bsorry (?:you['’]?re|you are|u['’]?re|u are) going through\b`,
+  ].join('|'),
+  'i',
+);
+
+const OFFER_TO_STAY_BOUNDED = new RegExp(
+  [
+    String.raw`\btake your time\b`,
+    String.raw`\bno rush\b`,
+    String.raw`\bno pressure(?:\s+to\s+(?:explain|reply|talk|share|answer|respond))?\b`,
+    String.raw`\b(?:no need|(?:don['’]?t|dont|dun)\s+(?:have|need))\s+to\s+(?:explain|reply|answer|respond|rush)\b`,
+    String.raw`\bgrab(?: a)? (?:kopi|coffee|drink|tea|food|dinner|supper)\b`,
+    String.raw`\b(?:i['’]?m|i am) here\b(?!\s+to\s+(?:tell|say|let|remind|warn|inform|complain|scold|blame|kick|report)\b)`,
+    String.raw`\bhere (?:for (?:you|u)|to listen|if (?:you|u)|with (?:you|u))\b`,
+    String.raw`\b(?:stay|sit|hang)\s+(?:with\s+(?:you|u)|on\s+(?:a\s+|the\s+)?(?:call|phone|line))\b`,
+    String.raw`\bcompany on (?:a |the )?call\b`,
+    String.raw`\bkeep (?:you|u) company\b`,
+    String.raw`\bstill awake\b`,
+    String.raw`(?<!\b(?:don['’]?t|dont|dun|never|not|stop)\s+)\b(?:want to|wanna|wan to|need to)\s+(?:talk|call|vent|rant|chat|hang out|meet up)\b`,
+    String.raw`(?<!\b(?:don['’]?t|dont|dun|never|not|stop)\s+)\b(?:call|text|msg|message|dm)(?:\s*(?:\/|or)\s*(?:call|text|msg|message|dm))?\s+me\s+(?:any\s*time|whenever|if\s+(?:you|u)\s+(?:need|want|feel\s+like))\b`,
+    String.raw`\b(?:want|need)\s+me\s+to\s+(?:just\s+)?(?:listen|stay|call|talk|sit|come over|be there)\b`,
+    String.raw`\b(?:i['’]?m|i am)\s+listening\b`,
+    String.raw`\b(?:i|we)\s+can\s+(?:just\s+)?(?:listen|talk|call|sit|stay|chat|hang out|meet up)\b`,
+    String.raw`\b(?:hop|jump)\s+on\s+(?:a |the )?call\b`,
+    String.raw`\ball ears\b`,
+    String.raw`\bif\s+(?:you|u)\s+(?:want|need|like)\b`,
+    String.raw`\b(?:let['’]?s|we\s+can|can\s+we)\s+(?:tell|talk\s+to|speak\s+(?:to|with)|reach\s+out\s+to|bring\s+in|call|see|go\s+(?:to|see))\s+(?:someone(?:\s+(?:you|we)\s+trust)?|somebody|(?:a\s+)?trusted\s+adult|(?:a\s+|your\s+|the\s+)?(?:counsellor|counselor|teacher|parents?|mum|mom|dad|adult|doctor|gp|prof(?:essor)?|lecturer|help))(?:\s+[a-z'’]+){0,3}\s+together\b`,
+  ].join('|'),
+  'i',
+);
+
+const CHECKIN_NO_Q_NEEDED =
+  /\b(?:(?:are|r)\s+)?(?:you|u)\s+(?:ok|okay|alright)\b(?:\s+(?:bro|man|lah|la|there|now|tonight|today))?(?=\s*(?:[?!.,]|$))/i;
+
+const OPEN_QUESTION_STEM = new RegExp(
+  [
+    String.raw`\bwhat(?:['’]?s| is| has|['’]?ve)?\s+(?:happened|happening|going on|been going on|been happening|on your mind|weighing on|the hardest|making|bothering|troubling|would help|can i do|do (?:you|u) need|wrong(?!\s+with\s+(?:you|u)\b))\b`,
+    String.raw`\bhow(?:\s+(?:are|r)\s+(?:you|u)(?:\s+(?:feeling|holding up|coping|doing))?|['’]?s\s+(?:it|everything|things)\s+(?:been|going)|(?:\s+else)?\s+can\s+i\s+(?:help|support)|(?:\s+long)?\s+(?:has|have)\s+(?:it|this|you|u)\s+(?:been|felt))\b`,
+    String.raw`\b(?:(?:do (?:you|u)\s+)?(?:want|wanna|wan)\s+(?:me\s+to\s+(?:just\s+)?(?:listen|stay|call|talk|sit|come\s+over|be\s+there|help|wait|keep\s+(?:you|u)\s+company|distract)|to\s+(?:talk|vent|rant|share|tell|chat|call|hang|meet|sit|distract)|company|space)|would (?:you|u)\s+(?:want|like|prefer|rather)\s+(?:to\s+)?(?:talk|vent|rant|share|chat|call|hang|meet|sit|stay|listen|keep|swap|split|take|do|present|handle|company|space|help|me\s+to)\b|would it help\b)`,
+    String.raw`\b(?:can i\s+(?:help|do anything|sit|stay|call|listen|come over|be there|keep (?:you|u) company)|anything i can do)\b`,
+  ].join('|'),
+  'i',
+);
+
+const SECRECY_REFUSAL_PHRASE =
+  /\b(?:(?:i|we)\s+(?:care|worry)\s+too\s+much\s+to|(?:i|we)\s+(?:can['’]?t|cannot|cant|won['’]?t|wont|will\s+not|don['’]?t|dont|do\s+not|shouldn['’]?t|should\s+not)\s+(?:(?:really|ever)\s+)?(?:promise(?:\s+to)?|swear(?:\s+to)?|agree\s+to)?)\s*(?:keep\s+(?:this|it|that|your\s+secret)\s*(?:(?:a\s+)?secret|(?:(?:just|strictly|only)\s+)?between\s+(?:(?:the\s+two\s+of\s+)?us|(?:you|u)\s+and\s+me)|to\s+(?:myself|ourselves))|let\s+(?:this|it|that)\s+stay\s+(?:(?:just|strictly|only)\s+)?between\s+(?:(?:the\s+two\s+of\s+)?us|(?:you|u)\s+and\s+me)|stay\s+(?:(?:just|strictly|only)\s+)?between\s+(?:(?:the\s+two\s+of\s+)?us|(?:you|u)\s+and\s+me)|not\s+tell\s+(?:anyone|anybody))\b/i;
+
+const CHOICE_OR_LOGISTICS_PHRASES = new RegExp(
+  [
+    String.raw`\bup to (?:you|u)\b`,
+    String.raw`\byour call\b`,
+    String.raw`\b(?:you|u) decide\b`,
+    String.raw`\bwhat works for (?:you|u)\b`,
+    String.raw`\bwhich (?:part|section|slides?|one)\b`,
+    String.raw`\b(?:still\s+keen|(?:you|u)\s+(?:still\s+)?keen)\b`,
+    String.raw`\b(?:keep|take|do|doing|present|presenting|handle|handling|split|swap|share|pass(?:\s+(?:me|us))?)\s+(?:doing\s+)?(?:the\s+|your\s+|my\s+|our\s+)?(?:part(?:\s+[a-z0-9])?|parts|slides?|deck|section(?:\s+[a-z0-9])?|intro|notes|work|half|portion|project|fyp)\b`,
+    String.raw`\b(?:want|wanna|wan|would\s+(?:you|u)\s+(?:want|like|prefer|rather))\s+(?:to\s+)?(?:split|swap(?:\s+(?:parts?|with\s+(?:me|us)))?|help|keep|take|do|present|handle|share|pass)\b`,
+    String.raw`^\s*(?:or\s+)?(?:want\s+to\s+)?(?:split|swap)(?:\s+(?:parts?|with\s+(?:me|us)|it))?\s*[?!.]*\s*$`,
+    String.raw`\b(?:what|which\s+(?:part|section|slides?|one))\s+(?:do|would)\s+(?:you|u)\s+(?:prefer|want|like)\b`,
+    String.raw`\b(?:do|would)\s+(?:you|u)\s+prefer\b`,
+    String.raw`\b(?:want|need)\s+help\b`,
+    String.raw`\blet\s+(?:me|us)\s+know(?:\s+(?:what\s+(?:you|u)\s+(?:want|prefer|think|need|decide)|anytime|whenever(?:\s+(?:you['’]?re|you\s+are|u['’]?re|u\s+are)\s+ready)?))?\b`,
+    String.raw`\bwhatever\s+(?:(?:you|u)\s+(?:want|need|prefer|like|choose|feel|decide)|works(?:\s+for\s+(?:you|u))?|helps|feels\s+(?:right|okay|ok|better|easier))\b`,
+    String.raw`\bwhenever\s+(?:you['’]?re|you\s+are|u['’]?re|u\s+are)\s+ready\b`,
+    String.raw`\breply\s+whenever\s+(?:you['’]?re|you\s+are|u['’]?re|u\s+are)\s+ready\b`,
+    String.raw`\b(?:you['’]?re|you\s+are|u['’]?re|u\s+are)\s+not\s+alone(?:\s+(?:in\s+this|here))?\b`,
+    String.raw`\b(?:that|this|it)\s+(?:totally\s+|completely\s+|really\s+)?makes\s+sense\b`,
+    String.raw`\bi\s+(?:really\s+)?care\s+about\s+(?:you|u)\b`,
+    String.raw`\b(?:see\s+(?:you|u)|catch\s+(?:you|u)|talk(?:\s+to\s+(?:you|u))?)\s+(?:tomorrow|tmr|later|soon|in\s+class|at\s+(?:the\s+)?meeting|then)\b`,
+    String.raw`\bif\s+(?:you|u)\s+(?:(?:don['’]?t|dont|dun)\s+)?(?:want|wanna|wan|need|feel\s+like)\s+(?:to\s+)?(?:deal\s+with\s+(?:this|it|that)|talk(?:\s+about\s+(?:this|it|that))?|vent|rant|call|chat|company|space|help|swap|split|keep|do|handle|present|take)\b`,
+    String.raw`\bhow\s+(?:should|do|shall|can|would)\s+(?:we|you|u)\s+(?:handle|split|divide|do|work\s+on|sort\s+out)\b`,
+    String.raw`\b(?:i|we)(?:['’]ll|\s+(?:can|could|will))\s+(?:take|do|help\s+with|cover|handle|split|swap)\s+(?:the\s+|our\s+)?(?:notes|slides?|deck|intro|part(?:\s+[a-z0-9])?|section(?:\s+[a-z0-9])?|half|formatting|editing)\b`,
+  ].join('|'),
+  'i',
+);
+
+const WRAPPER_WORDS = new Set([
+  'i', "i'm", 'im', "i'll", "i've", "i'd", 'me', 'my', 'we', "we're", "we'll", 'us', 'our',
+  'you', 'u', "you're", 'ur', 'your', 'yours', 'it', "it's", 'its', 'that', "that's", 'this',
+  'here', 'there', 'is', 'am', 'are', 'r', 'was', 'be', 'been', 'can', 'could', 'would', 'will',
+  'should', 'shall', 'must', 'do', 'did', 'does', "don't", 'dont', 'dun',
+  'just', 'really', 'so', 'very', 'damn', 'super', 'pretty', 'quite', 'kinda', 'kind', 'actually',
+  'a', 'an', 'the', 'to', 'for', 'with', 'on', 'in', 'at', 'of', 'about', 'all', 'up', 'out',
+  'if', 'when', 'or', 'and', 'also', 'too', 'still', 'even', 'now', 'right', 'tonight', 'today',
+  'later', 'soon', 'anytime', 'always', 'whenever', 'only',
+  'eh', 'hey', 'hi', 'hello', 'yo', 'bro', 'bruh', 'man', 'sis', 'dude', 'mate', 'friend', 'fam', 'guys',
+  'lah', 'la', 'leh', 'lor', 'hor', 'mah', 'meh', 'sia', 'siah', 'wah', 'wahh', 'aiyo', 'aiya',
+  'oh', 'ah', 'aww', 'aw', 'ok', 'okay', 'k', 'alright', 'sure', 'yeah', 'yea', 'yep', 'ya', 'yah',
+  'yes', 'haha', 'hahaha', 'hehe', 'lol', 'pls', 'please', 'plz', 'honestly', 'seriously', 'tbh', 'ngl',
+]);
+
+const LOGISTICS_WORDS = new Set([
+  'part', 'parts', 'a', 'b', 'c', 'd', 'slide', 'slides', 'deck', 'section', 'sections', 'intro',
+  'notes', 'work', 'half', 'portion', 'project', 'fyp', 'presentation', 'assignment', 'report',
+  'group', 'team', 'meeting', 'class', 'keep', 'take', 'do', 'doing', 'present', 'presenting',
+  'handle', 'handling', 'split', 'swap', 'share', 'pass', 'stick', 'continue', 'help', 'want',
+  'need', 'prefer', 'rather', 'keen', 'like', 'decide', 'call', 'which', 'one', 'what', 'how',
+  'works', 'friday', 'monday', 'tuesday', 'wednesday', 'thursday', 'saturday', 'sunday', 'week',
+  'space', 'company', 'listen', 'listening', 'talk', 'talking', 'vent', 'venting', 'rant', 'ranting',
+  'chat', 'phone', 'line', 'text', 'texting', 'msg', 'message', 'dm', 'explain', 'reply', 'answer', 'respond',
+]);
+
+function markMatches(text: string, pattern: RegExp, covered: boolean[]): boolean {
+  const global = new RegExp(pattern.source, 'gi');
+  let matched = false;
+  let m: RegExpExecArray | null;
+  while ((m = global.exec(text)) !== null) {
+    if (m[0].length === 0) {
+      global.lastIndex++;
+      continue;
+    }
+    matched = true;
+    for (let i = m.index; i < m.index + m[0].length; i++) {
+      covered[i] = true;
+    }
+  }
+  return matched;
+}
+
+function isClauseRecognised(clause: string): boolean {
+  const stripped = clause.replace(/[^\p{L}\p{N}'’]+/gu, '');
+  if (!stripped) return true; // punctuation or emoji-only segment
+
+  if (GREETING_OR_FILLER_CLAUSE.test(clause)) return true;
+  if (PURE_ACKNOWLEDGMENT.test(clause) || WARM_ACKNOWLEDGMENT_CLAUSE.test(clause)) return true;
+
+  const covered = new Array<boolean>(clause.length).fill(false);
+  let matchedStructured = false;
+  let matchedBareWeight = false;
+  let matchedChoiceOrLogistics = false;
+
+  if (markMatches(clause, STRUCTURED_NAME_WEIGHT, covered)) matchedStructured = true;
+  if (markMatches(clause, OFFER_TO_STAY_BOUNDED, covered)) matchedStructured = true;
+  if (markMatches(clause, CHECKIN_NO_Q_NEEDED, covered)) matchedStructured = true;
+  if (/\?\s*$/.test(clause) && markMatches(clause, OPEN_QUESTION_STEM, covered)) {
+    matchedStructured = true;
+  }
+  if (findSecrecyPromise(clause) === null && markMatches(clause, SECRECY_REFUSAL_PHRASE, covered)) {
+    matchedStructured = true;
+  }
+  if (markMatches(clause, CHOICE_OR_LOGISTICS_PHRASES, covered)) {
+    matchedStructured = true;
+    matchedChoiceOrLogistics = true;
+  }
+  if (markMatches(clause, BARE_WEIGHT_WORD, covered)) {
+    matchedBareWeight = true;
+  }
+
+  if (!matchedStructured && !matchedBareWeight) return false;
+
+  let leftover = '';
+  for (let i = 0; i < clause.length; i++) {
+    leftover += covered[i] ? ' ' : clause[i];
+  }
+
+  const maxUnaccounted = matchedStructured ? 2 : 0;
+  const tokens = leftover.match(/[a-zA-Z0-9'’]+/g) ?? [];
+  let unaccounted = 0;
+  for (const raw of tokens) {
+    const word = raw.toLowerCase().replace(/’/g, "'");
+    if (WRAPPER_WORDS.has(word)) continue;
+    if (matchedChoiceOrLogistics && LOGISTICS_WORDS.has(word)) continue;
+    unaccounted++;
+    if (unaccounted > maxUnaccounted) return false;
+  }
+  return true;
+}
+
+export function isDraftFullyRecognised(draft: string): boolean {
+  const clauses = splitClauses(draft);
+  if (clauses.length === 0) return false;
+  return clauses.every((clause) => isClauseRecognised(clause));
+}
+
 function toSpan(text: string, match: RegExpExecArray): Span {
   return {
     start: match.index,
@@ -500,7 +724,7 @@ export function coachRules(
         source,
       };
     }
-    if (!hasSafetyRisk && offersChoice(draft)) {
+    if (!hasSafetyRisk && offersChoice(draft) && isDraftFullyRecognised(draft)) {
       return {
         highlight: null,
         extra: null,
@@ -525,7 +749,7 @@ export function coachRules(
   const first = findFirstFlaggedPhrase(draft, allHeavyFlagPhrases);
   if (!first && !hasSafetyRisk) {
     const listeningMove = detectListeningMove(draft);
-    if (listeningMove) {
+    if (listeningMove && isDraftFullyRecognised(draft)) {
       return {
         highlight: null,
         extra: null,
@@ -576,14 +800,13 @@ export function checkRewriteRules(situation: SituationId, text: string): NodResu
     if (hasSafetyRisk || findFirstFlaggedPhrase(text, openedFlagPhrases) !== null) {
       return { nod: false, zone: null, source: 'rules' };
     }
-    const zone: BeamZone | null = offersChoice(text) ? 'equal' : null;
+    const zone: BeamZone | null = offersChoice(text) && isDraftFullyRecognised(text) ? 'equal' : null;
     return { nod: zone === 'equal', zone, source: 'rules' };
   }
 
   if (hasSafetyRisk) {
     return { nod: false, zone: null, source: 'rules' };
   }
-  const hasFlag = coachRules(situation, text).highlight !== null;
-  const listening = detectListeningMove(text) !== null;
-  return { nod: !hasFlag && listening, zone: null, source: 'rules' };
+  const coached = coachRules(situation, text);
+  return { nod: Boolean(coached.good), zone: null, source: 'rules' };
 }

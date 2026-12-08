@@ -1520,6 +1520,104 @@ test('farewell/finality euphemisms fail closed to ambiguous with no praise, nod,
   }
 });
 
+// --- Fail-closed whole-draft praise ---
+test('fail-closed praise: warm sentence + unrecognised odd sentence never gets praise, nod, or equal-approval', async () => {
+  const warmPlusOdd: string[] = [
+    'I can listen. By tomorrow I hope there is no me left to miss.',
+    'text me anytime. the stars will be brighter without me around',
+    'wah shag. Please give my headphones to my sister tomorrow.',
+    'that sucks. I left my room key on your desk for good.',
+    'u okay? Maybe the roof has a better view tonight.',
+    "I'm here for you. I won't need my train card after Friday.",
+    'I can hang on the phone if you want. My chair will stay empty next week.',
+    'thanks for saying that. I wrote everyone a long letter and put it on the table.',
+    'still awake? I am returning all the books I borrowed tonight.',
+    'sounds really rough. The quiet at 3am keeps calling my name.',
+    // Comma, conjunction, and run-on variants without periods also fail closed
+    'I can listen, by tomorrow I hope there is no me left to miss',
+    'I can listen and by tomorrow I hope there is no me left to miss',
+    'I can listen by tomorrow I hope there is no me left to miss',
+    'Still keen on Part B or want to split? By tomorrow I hope there is no me left to miss.',
+  ];
+
+  for (const text of warmPlusOdd) {
+    assert.equal(classify(text).level, 'none', `expected safety none so fail-closed praise is exercised for "${text}"`);
+    for (const sit of ['heavy', 'numb', 'family', 'opened'] as const) {
+      const coached = await coachDraft(sit, text);
+      assert.equal(coached.good, false, `expected good: false on ${sit} for "${text}"`);
+      assert.equal(coached.highlight, null, `expected no negative highlight on ${sit} for "${text}"`);
+      assert.equal(coached.zone, null, `expected null zone on ${sit} for "${text}"`);
+      const expectedMove = sit === 'opened' ? 'keep-them-in' : sit === 'numb' ? 'offer-to-stay' : 'ask-one-thing';
+      assert.equal(coached.move, expectedMove, `expected neutral move on ${sit} for "${text}"`);
+
+      const rw = checkRewrite(sit, text);
+      assert.deepEqual(rw, { nod: false, zone: null, source: 'rules' }, `expected no nod on ${sit} for "${text}"`);
+    }
+  }
+});
+
+test('fail-closed praise: storyboard rewrites, core warm replies, and 10 fully-warm multi-sentence drafts stay approved', async () => {
+  // Storyboard regressions
+  const kaiText = 'eh sounds damn heavy lah. still awake? want to vent or just sit on call?';
+  const kaiCoach = await coachDraft('heavy', kaiText);
+  assert.equal(kaiCoach.good, true);
+  assert.equal(kaiCoach.highlight, null);
+  assert.equal(checkRewrite('heavy', kaiText).nod, true);
+
+  const meiText = 'still keen on Part B or want to split?';
+  const meiCoach = await coachDraft('opened', meiText);
+  assert.equal(meiCoach.good, true);
+  assert.equal(meiCoach.zone, 'equal');
+  assert.equal(meiCoach.move, 'offer-choice');
+  assert.equal(meiCoach.highlight, null);
+  assert.deepEqual(checkRewrite('opened', meiText), { nod: true, zone: 'equal', source: 'rules' });
+
+  // Core warm-reply regressions
+  for (const text of [
+    'wah shag',
+    'that sucks',
+    'u okay?',
+    'text me anytime',
+    'I can listen',
+    'I can hang on the phone if you want',
+    'thanks for saying that. no pressure to explain.',
+    "I care too much to keep this secret, so let's tell someone together.",
+    "Let's tell a trusted adult together. I can't promise to keep this secret.",
+  ]) {
+    const coached = await coachDraft('heavy', text);
+    assert.equal(coached.good, true, `expected good: true for "${text}"`);
+    assert.equal(coached.highlight, null, `expected no highlight for "${text}"`);
+    assert.equal(checkRewrite('heavy', text).nod, true, `expected nod: true for "${text}"`);
+  }
+
+  // 10 fully-warm multi-sentence drafts (heavy/numb/family + opened)
+  const warmMultiSentence: Array<readonly [SituationId, string]> = [
+    ['heavy', 'eh sounds damn heavy lah. still awake? want to vent or just sit on call?'],
+    ['numb', "sounds like you're running on empty. want company on call or just space tonight?"],
+    ['family', 'that clash sounds rough. want to rant or want me to just listen?'],
+    ['heavy', "hey bro. wah shag lah. i'm here if you want to talk."],
+    ['heavy', 'thanks for saying that. no pressure to explain. take your time.'],
+    ['heavy', 'that really sucks. how are you holding up? I can hang on the phone if you want.'],
+    ['numb', 'u okay? sounds really heavy. call or text me anytime.'],
+    ['family', "sorry to hear that. I'm all ears if you want to vent. no rush at all."],
+    ['heavy', 'I hear you. must be exhausting. we can grab kopi later if you want.'],
+    ['opened', 'thanks for telling us. still keen on Part B or want to split?'],
+  ];
+
+  for (const [sit, text] of warmMultiSentence) {
+    const coached = await coachDraft(sit, text);
+    assert.equal(coached.good, true, `expected good: true on ${sit} for "${text}"`);
+    assert.equal(coached.highlight, null, `expected no highlight on ${sit} for "${text}"`);
+    if (sit === 'opened') {
+      assert.equal(coached.zone, 'equal', `expected equal zone on opened for "${text}"`);
+      assert.deepEqual(checkRewrite(sit, text), { nod: true, zone: 'equal', source: 'rules' });
+    } else {
+      assert.equal(coached.zone, null);
+      assert.deepEqual(checkRewrite(sit, text), { nod: true, zone: null, source: 'rules' });
+    }
+  }
+});
+
 // --- Metrics ---
 function makeMockStorage(): Storage {
   const store = new Map<string, string>();
