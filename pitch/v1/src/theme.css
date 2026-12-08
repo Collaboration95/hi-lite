@@ -1,9 +1,76 @@
-/* This deck's look. Loaded after base.css. Set the colour journey (one field per slide, each continuing from the
-   last), the accent, the fonts and any grain. Everything here comes from the product's own world: its brand colours,
-   art, characters, mascot, wordmark. Never the app's neutral UI background. See references/look.md. */
+/* v1 Highlighter · every slide is a page Nib is marking.
+   Journey: deep ink-violet night → grape → magenta-berry → (capped, slate: the crisis slide) → teal → highlighter-lime
+   daylight at the close. Fields never use the app's own backgrounds (#fff7ec cream, #241f48 lock navy, #e6e5ea grey).
+   Each field's top continues the previous field's bottom. */
+@font-face{font-family:"Titan One";src:url("assets/fonts/titan-one-latin-400-normal.woff2") format("woff2");font-weight:400;font-display:block}
+@font-face{font-family:Fredoka;src:url("assets/fonts/fredoka-latin-400-normal.woff2") format("woff2");font-weight:400;font-display:block}
+@font-face{font-family:Fredoka;src:url("assets/fonts/fredoka-latin-500-normal.woff2") format("woff2");font-weight:500;font-display:block}
+@font-face{font-family:Fredoka;src:url("assets/fonts/fredoka-latin-600-normal.woff2") format("woff2");font-weight:600;font-display:block}
+@font-face{font-family:Fredoka;src:url("assets/fonts/fredoka-latin-700-normal.woff2") format("woff2");font-weight:700;font-display:block}
+
 :root{
-  /* --f0 … --f9: the journey. Example: a dusk that deepens one step per slide. */
-  /* --accent: the one warm accent (the problem, the marker). */
-  /* --f: the display/body font stack; add @font-face with a local woff2 in src/assets/fonts/. */
-  /* --grain: url("assets/grain.svg"); */
+  --ink:#2b2350; --ink-2:#4a4170; --ink-3:#7a7299;
+  --lime:#e4ff3a; --lime-d:#bfd924; --lime-glow:rgba(228,255,58,.35);
+  --paper:#fdfcff;                    /* sticker face: a cool white, never the app's cream */
+  --accent:#e4ff3a; --marker:#e4ff3a;
+  --f:Fredoka,system-ui,sans-serif; --d:"Titan One",Fredoka,sans-serif;
+  --page:#120a26;
+
+  /* journey: one colour per slide, top = previous bottom */
+  --f0:linear-gradient(180deg,#160a33 0%,#24104f 100%);
+  --f1:linear-gradient(180deg,#24104f 0%,#33156a 100%);
+  --f2:linear-gradient(180deg,#33156a 0%,#47197f 100%);
+  --f3:linear-gradient(180deg,#47197f 0%,#5c1a88 100%);
+  --f4:linear-gradient(180deg,#5c1a88 0%,#7a1a87 100%);
+  --f5:linear-gradient(180deg,#7a1a87 0%,#96186f 100%);
+  --f6:linear-gradient(180deg,#5d4a6f 0%,#46506a 100%);
+  --f7:linear-gradient(180deg,#1d4f6a 0%,#126473 100%);
+  --f8:linear-gradient(180deg,#126473 0%,#0f7a7b 100%);
+  --f9:linear-gradient(180deg,#0f7a7b 0%,#16907d 100%);
+  --f10:linear-gradient(180deg,#16907d 0%,#3fa96f 100%);
+  --f11:linear-gradient(180deg,#c9ef3c 0%,#e4ff3a 100%);
+  --f12:linear-gradient(180deg,#d4f541 0%,#c2e63a 100%);
+
+  --t-h2:92px; --t-body:38px; --t-small:30px; --t-label:24px;
+  --stk:0 10px 0 0 #120a2a;           /* the product's chunky offset shadow, deepened for dark fields */
 }
+
+body{font-family:var(--f)}
+.slide{font-family:var(--f);color:var(--ink-auto,#fff)}
+.slide h2{font-family:var(--d);font-weight:400;font-size:var(--t-h2);letter-spacing:-.01em;line-height:1.06;text-align:center;text-wrap:balance}
+.num{font-family:var(--d);font-weight:400;letter-spacing:-.01em}
+
+/* sticker card: ink outline + solid offset shadow (the app's grammar) */
+.stk{position:relative;background:var(--paper);color:var(--ink);border:5px solid var(--ink);border-radius:30px;box-shadow:var(--stk)}
+.stk.lime{background:var(--lime)}
+.stk.ghosted{opacity:.55;filter:saturate(.4)}
+.bub{display:inline-block;font:600 34px/1.2 var(--f);padding:20px 28px;border:4px solid var(--ink);border-radius:28px;background:var(--paper);color:var(--ink);box-shadow:0 7px 0 0 #120a2a;white-space:nowrap}
+.bub.me{background:var(--lime)}
+.chip{display:inline-flex;align-items:center;gap:12px;font:600 28px/1 var(--f);padding:14px 22px;border:4px solid var(--ink);border-radius:999px;background:var(--paper);color:var(--ink);box-shadow:0 6px 0 0 #120a2a;white-space:nowrap}
+.arrow{flex:none;width:70px;height:28px}
+.arrow path{fill:none;stroke:currentColor;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+.dram{position:absolute;right:44px;bottom:36px;font:500 24px/1 var(--f);opacity:.62;letter-spacing:.01em}
+.nib{position:absolute;pointer-events:none}
+.nib img{display:block;width:100%}
+
+/* phone frame tinted to the ink world */
+.phone{background:#17112e;box-shadow:0 0 0 2px #3a3160 inset,0 14px 0 0 rgba(10,4,26,.55),0 40px 70px -30px rgba(0,0,0,.6)}
+.phone::before{background:#17112e}
+
+/* the highlighter stroke: the deck's one marker device (felt phrase) and its resting streak */
+.hl{position:relative;display:inline-block;white-space:nowrap;z-index:0}
+.hl::before{content:"";position:absolute;z-index:-1;left:-.12em;right:-.14em;top:.5em;bottom:-.02em;background:var(--lime);
+  border-radius:.08em .3em .12em .34em;transform:rotate(-1.2deg) skewX(-8deg);transform-origin:0 50%}
+.slide.play .hl::before{animation:hl-squeak .42s cubic-bezier(.5,0,.25,1) calc(var(--t,.55)*1s) backwards}
+@keyframes hl-squeak{from{transform:rotate(-1.2deg) skewX(-8deg) scaleX(0)}}
+.streak{position:absolute;z-index:3;height:18px;width:240px;pointer-events:none;background:var(--lime);border-radius:4px 14px 6px 16px;
+  transform:rotate(var(--a,-4deg));transform-origin:0 50%;box-shadow:0 0 22px var(--lime-glow);opacity:.95}
+.streak::after{content:"";position:absolute;left:8%;right:18%;top:62%;height:3px;border-radius:2px;background:var(--lime-d);opacity:.7}
+.slide.play .streak{animation:hl-streak .38s cubic-bezier(.5,0,.25,1) calc(var(--t,.55)*1s) backwards}
+@keyframes hl-streak{from{transform:rotate(var(--a,-4deg)) scaleX(0)}}
+
+/* travelling stroke overlay (lib/hl.js): lives above the slides, never printed */
+#hl-travel{position:absolute;inset:0;width:1920px;height:1080px;z-index:8;pointer-events:none;overflow:visible}
+#hl-travel path{fill:none;stroke:var(--lime);stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 10px rgba(228,255,58,.45))}
+html.print #hl-travel{display:none}
+@media print{#hl-travel{display:none}}

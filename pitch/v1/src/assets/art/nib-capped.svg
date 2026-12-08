@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="512" height="512" role="img" aria-label="Nib the highlighter capped in calm grey">
+  <defs>
+    <clipPath id="nib-capped-barrel">
+      <rect x="30" y="52" width="80" height="80" rx="30" />
+    </clipPath>
+  </defs>
+  <g transform="translate(10 6)">
+    <ellipse cx="70" cy="141" rx="36" ry="5.5" fill="#2b2350" opacity="0.12" />
+    <g>
+      <rect x="47" y="126" width="17" height="13" rx="5.5" fill="#2b2350" />
+      <rect x="76" y="126" width="17" height="13" rx="5.5" fill="#2b2350" />
+    </g>
+    <g>
+      <path d="M44 60 V26 Q44 12 58 12 H82 Q96 12 96 26 V60 Z" fill="#bdb8cb" stroke="#2b2350" stroke-width="4" stroke-linejoin="round" />
+      <path d="M46 26 Q47 17 56 16" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" opacity="0.6" />
+      <rect x="92" y="18" width="10" height="30" rx="5" fill="#d6d3de" stroke="#2b2350" stroke-width="3.5" />
+      <rect x="30" y="52" width="80" height="80" rx="30" fill="#d6d3de" />
+      <g clip-path="url(#nib-capped-barrel)">
+        <path d="M95 48 Q106 92 93 136 L118 136 L118 48 Z" fill="#bdb8cb" />
+      </g>
+      <rect x="30" y="52" width="80" height="80" rx="30" fill="none" stroke="#2b2350" stroke-width="4" />
+      <path d="M40 78 Q40 66 48 61" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity="0.75" />
+    </g>
+    <g>
+      <ellipse cx="56" cy="88" rx="7.5" ry="8.5" fill="#2b2350" />
+      <circle cx="53.6" cy="84.77" r="2.8" fill="#fff" />
+    </g>
+    <g>
+      <ellipse cx="84" cy="88" rx="7.5" ry="8.5" fill="#2b2350" />
+      <circle cx="81.6" cy="84.77" r="2.8" fill="#fff" />
+    </g>
+    <path d="M64 104 L76 104" stroke="#2b2350" stroke-width="3.6" stroke-linecap="round" />
+    <g transform="translate(29 110) rotate(4)">
+      <rect x="-8.5" y="-10" width="17" height="20" rx="7" fill="#2b2350" />
+      <rect x="-4.5" y="-6.5" width="6" height="5" rx="2.5" fill="#5b4f8f" />
+    </g>
+    <g transform="translate(111 110) rotate(-4)">
+      <rect x="-8.5" y="-10" width="17" height="20" rx="7" fill="#2b2350" />
+      <rect x="-4.5" y="-6.5" width="6" height="5" rx="2.5" fill="#5b4f8f" />
+    </g>
+  </g>
+</svg>
