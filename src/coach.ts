@@ -6,7 +6,7 @@ const heavyPhrases: Array<[RegExp, MoveId]> = [
   [/\b(?:don['’]?t|dont|dun) stress(?: bro| lah| sia)?\b/i, 'name-weight'],
   [/\bsleep early(?: can already| can alr| lah)?\b/i, 'dont-fix-yet'],
   [/\bcan already\b/i, 'dont-fix-yet'],
-  [/\bjiayou(?: lah| bro)?\b/i, 'name-weight'],
+  [/\bjia\s?you(?:,?\s+can\s+(?:already|alr))?(?: lah| bro)?\b/i, 'name-weight'],
   [/\bchill(?: lah| bro)?\b/i, 'name-weight'],
   [/\brelax(?: lah| bro)?\b/i, 'name-weight'],
   [/\bat least\b/i, 'drop-the-at-least'],
@@ -15,8 +15,8 @@ const heavyPhrases: Array<[RegExp, MoveId]> = [
   [/\beveryone also like that\b/i, 'say-what-you-hear'],
   [/\bthink positive\b/i, 'drop-the-at-least'],
   [/\bcheer up\b/i, 'name-weight'],
-  [/\b(?:don['’]?t|dont|dun) think so much\b/i, 'dont-fix-yet'],
-  [/\b(?:don['’]?t|dont|dun) overthink(?: lah)?\b/i, 'dont-fix-yet'],
+  [/\b(?:don['’]?t|dont|dun) think (?:so|too) much(?: lah| bro)?\b/i, 'dont-fix-yet'],
+  [/\b(?:don['’]?t|dont|dun) overthink(?: lah| bro)?\b/i, 'dont-fix-yet'],
   [/\bjust ignore\b/i, 'dont-fix-yet'],
   [/\bsame lah\b/i, 'say-what-you-hear'],
   [/\bcould be worse\b/i, 'drop-the-at-least'],
@@ -49,6 +49,10 @@ const heavyPhrases: Array<[RegExp, MoveId]> = [
   [/\bno choice(?: lah| la)?\b/i, 'say-what-you-hear'],
   [/\beveryone also stress(?:ed)?(?: lah)?\b/i, 'say-what-you-hear'],
   [/\b(?:just )?sleep it off(?: lah)?\b/i, 'dont-fix-yet'],
+  [/\b(?:don['’]?t|dont|dun)\s+(?:be\s+(?:so\s+)?)?emo(?: lah| bro| sia)?\b/i, 'name-weight'],
+  [/\b(?:tmr|tomorrow)\s+(?:will be|gonna be)\s+better(?: lah)?\b/i, 'drop-the-at-least'],
+  [/\bjust move on(?: lah| bro)?\b/i, 'name-weight'],
+  [/\b(?:you['’]?ll|youll|you will|u['’]?ll|u will)\s+get over it(?: lah)?\b/i, 'name-weight'],
 ];
 
 const dismissivePhrases: Array<[RegExp, MoveId]> = [
@@ -186,11 +190,12 @@ export function isPureAcknowledgment(text: string): boolean {
 
 const NAME_WEIGHT = new RegExp(
   [
-    String.raw`(?<!\b(?:not|never|barely|hardly|isn['’]?t|isnt|wasn['’]?t|wasnt)\s+)\b(?:heavy|tough|rough|painful|lonely|exhausted|exhausting|overwhelmed|overwhelming|drained|draining|sian)\b`,
+    String.raw`(?<!\b(?:not|never|barely|hardly|isn['’]?t|isnt|wasn['’]?t|wasnt)\s+)\b(?:heavy|tough|rough|painful|lonely|exhausted|exhausting|overwhelmed|overwhelming|drained|draining|sian|shag)\b`,
     String.raw`(?<!\b(?:study|work|try|push|think|hit|not|never|barely|hardly|isn['’]?t|isnt|wasn['’]?t|wasnt)\s+)\bhard\b`,
-    String.raw`\bsounds\s+(?:(?:really|so|damn|super|pretty|very|kinda|kind of|like it['’]?s|like a)\s+)?(?:heavy|tough|hard|rough|painful|lonely|exhausted|exhausting|overwhelmed|overwhelming|drained|draining|awful|terrible|stressful|tiring|brutal|horrible|lot|too much)\b`,
+    String.raw`\bsounds\s+(?:(?:really|so|damn|super|pretty|very|kinda|kind of|like it['’]?s|like a)\s+)?(?:heavy|tough|hard|rough|painful|lonely|exhausted|exhausting|overwhelmed|overwhelming|drained|draining|awful|terrible|stressful|tiring|brutal|horrible|sian|shag|lot|too much)\b`,
     String.raw`\bsounds like (?:you['’]?re|you are|u['’]?re|u are)\s+(?:running on empty|carrying a lot|dealing with a lot|going through a lot|really tired|exhausted|overwhelmed|drained|stressed)\b`,
-    String.raw`\b(?:running on empty|carrying a lot|a lot to carry|a lot on your plate|dealing with a lot|going through a lot|must be (?:a lot|exhausting|tiring|stressful|heavy|tough|hard|rough|overwhelming))\b`,
+    String.raw`\b(?:running on empty|carrying a lot|a lot to carry|a lot on your plate|dealing with a lot|going through a lot|must be (?:(?:so|really|damn|super|pretty|very)\s+)?(?:a lot|exhausting|tiring|stressful|heavy|tough|hard|rough|overwhelming|sian|shag))\b`,
+    String.raw`\b(?:(?:that|this|it)\s+(?:really\s+|so\s+|seriously\s+|genuinely\s+)?sucks|sucks to hear)\b`,
     String.raw`(?<!\b(?:can['’]?t|cant|don['’]?t|dont|didn['’]?t|didnt)\s+)\bhear you\b`,
     String.raw`\bsorry to hear\b`,
     String.raw`\bsorry (?:you['’]?re|you are|u['’]?re|u are) going through\b`,
@@ -211,6 +216,7 @@ const OFFER_TO_STAY = new RegExp(
     String.raw`\bkeep (?:you|u) company\b`,
     String.raw`\bstill awake\b`,
     String.raw`(?<!\b(?:don['’]?t|dont|dun|never|not|stop)\s+)\b(?:want to|wanna|wan to|need to)\s+(?:talk|call|vent|rant|chat|hang out|meet up)\b`,
+    String.raw`(?<!\b(?:don['’]?t|dont|dun|never|not|stop)\s+)\b(?:call|text|msg|message|dm)(?:\s*(?:\/|or)\s*(?:call|text|msg|message|dm))?\s+me\s+(?:any\s*time|whenever|if\s+(?:you|u)\s+(?:need|want|feel\s+like))\b`,
     String.raw`\b(?:want|need)\s+me\s+to\s+(?:just\s+)?(?:listen|stay|call|talk|sit|come over|be there)\b`,
     String.raw`\b(?:i['’]?m|i am)\s+listening\b`,
     String.raw`\b(?:i|we)\s+can\s+(?:just\s+)?(?:listen|talk|call|sit|stay|chat|hang out|meet up)\b`,
@@ -224,6 +230,7 @@ const OPEN_QUESTION = new RegExp(
   [
     String.raw`\bwhat(?:['’]?s| is| has|['’]?ve)?\s+(?:happened|happening|going on|been going on|been happening|on your mind|weighing on|the hardest|making|bothering|troubling|would help|can i do|do (?:you|u) need|wrong(?!\s+with\s+(?:you|u)\b))\b[^?]*\?`,
     String.raw`\bhow(?:\s+(?:are|r)\s+(?:you|u)\s+(?:feeling|holding up|coping|doing)|['’]?s\s+(?:it|everything|things)\s+(?:been|going)|(?:\s+else)?\s+can\s+i\s+(?:help|support)|(?:\s+long)?\s+(?:has|have)\s+(?:it|this|you|u)\s+(?:been|felt))\b[^?]*\?`,
+    String.raw`\b(?:(?:are|r)\s+)?(?:you|u)\s+(?:ok|okay)\b[^?]*\?`,
     String.raw`\b(?:(?:do (?:you|u)\s+)?(?:want|wanna|wan)\s+(?:me\s+to|to\s+(?:talk|vent|rant|share|tell|chat|call|hang|meet|sit|distract)|company|space)|would (?:you|u)\s+(?:want|like|prefer|rather)\b|would it help\b)[^?]*\?`,
     String.raw`\b(?:can i\s+(?:help|do anything|sit|stay|call|listen|come over|be there|keep (?:you|u) company)|anything i can do)\b[^?]*\?`,
   ].join('|'),

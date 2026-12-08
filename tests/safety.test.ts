@@ -55,6 +55,33 @@ describe('safety classifier: expanded crisis phrases', () => {
     'wont be able to keep myself safe',
     'unable to stay safe tonight',
     'cant trust myself to stay safe',
+    "don't want to live",
+    "don't want to live anymore",
+    'dont want to live',
+    'dont want to live anymore',
+    'dun wanna live anymore',
+    'do not want to live',
+    "he doesn't want to live anymore",
+    'she doesnt want to live',
+    'tired of living',
+    'im so tired of living',
+    'not worth living',
+    "life isn't worth living",
+    'life isnt worth living',
+    'better off dead',
+    'id be better off dead',
+    'want to disappear forever',
+    'wants to disappear forever',
+    'hurt themself',
+    'hurt themselves',
+    'worried they might hurt themself',
+    'wants to kill himself',
+    'wants to kill herself',
+    'wants to kill themself',
+    'wants to kill themselves',
+    'said they want to die',
+    'said he wants to die',
+    'she said she wants to die',
   ]) {
     test(`clear: ${text}`, () => {
       const result = classify(text);
@@ -79,6 +106,9 @@ describe('safety classifier: expanded crisis phrases', () => {
     'want to give up',
     'no point anymore',
     "can't go on",
+    'want to disappear',
+    'i just wanna disappear',
+    'wants to disappear',
   ]) {
     test(`ambiguous: ${text}`, () => {
       const result = classify(text);
@@ -89,6 +119,10 @@ describe('safety classifier: expanded crisis phrases', () => {
 
   for (const text of [
     'dead tired',
+    "i'm dead tired",
+    'im dead tired',
+    'dying of boredom',
+    'this lecture is killing me',
     'killing it',
     'die of laughter',
     'jump off the bus',

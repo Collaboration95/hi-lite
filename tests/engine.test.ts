@@ -146,6 +146,21 @@ const heavyCases = [
   ['no choice really', 'no choice', 'say-what-you-hear'],
   ['everyone also stress before exams', 'everyone also stress', 'say-what-you-hear'],
   ['just sleep it off tonight', 'just sleep it off', 'dont-fix-yet'],
+  ["aiya don't emo lah", "don't emo lah", 'name-weight'],
+  ["don't emo", "don't emo", 'name-weight'],
+  ['dont be so emo', 'dont be so emo', 'name-weight'],
+  ['dun emo bro', 'dun emo bro', 'name-weight'],
+  ['tmr will be better lah', 'tmr will be better lah', 'drop-the-at-least'],
+  ['tmr will be better', 'tmr will be better', 'drop-the-at-least'],
+  ['tomorrow will be better', 'tomorrow will be better', 'drop-the-at-least'],
+  ['just move on lah', 'just move on lah', 'name-weight'],
+  ['just move on', 'just move on', 'name-weight'],
+  ["you'll get over it", "you'll get over it", 'name-weight'],
+  ['u will get over it', 'u will get over it', 'name-weight'],
+  ["don't think too much", "don't think too much", 'dont-fix-yet'],
+  ['dont overthink', 'dont overthink', 'dont-fix-yet'],
+  ['jia you can already', 'jia you can already', 'name-weight'],
+  ['jia you can already lah', 'jia you can already lah', 'name-weight'],
 ] as const;
 
 for (const [text, phrase, move] of heavyCases) {
@@ -214,8 +229,8 @@ test('heavy draft that already does a listening move sets good true with matchin
   assert.equal(mixed.highlight?.text, 'relax');
   assert.notEqual(mixed.good, true);
 
-  // Closed question alone is not good
-  const closedQ = coachRules('heavy', 'are you ok?');
+  // Non-listening closed question alone is not good
+  const closedQ = coachRules('heavy', 'did you eat yet?');
   assert.equal(closedQ.highlight, null);
   assert.equal(closedQ.good, false);
   assert.equal(closedQ.move, 'ask-one-thing');
@@ -245,6 +260,49 @@ test('heavy draft that already does a listening move sets good true with matchin
   assert.equal(whateverSupportive.good, true);
   assert.equal(whateverSupportive.highlight, null);
   assert.equal(whateverSupportive.move, 'offer-to-stay');
+
+  // R6 Fix 4: Singlish & everyday warm replies
+  const warmCases: Array<readonly [string, 'name-weight' | 'offer-to-stay' | 'ask-one-thing']> = [
+    ['wah shag', 'name-weight'],
+    ['wah shag bro', 'name-weight'],
+    ['sounds shag', 'name-weight'],
+    ['that sucks', 'name-weight'],
+    ['that really sucks lah', 'name-weight'],
+    ['must be tough', 'name-weight'],
+    ['must be so sian', 'name-weight'],
+    ['call me anytime', 'offer-to-stay'],
+    ['text me anytime', 'offer-to-stay'],
+    ['call/text me anytime', 'offer-to-stay'],
+    ['call or text me anytime', 'offer-to-stay'],
+    ['u okay?', 'ask-one-thing'],
+    ['you okay?', 'ask-one-thing'],
+    ['are you okay?', 'ask-one-thing'],
+    ['are you ok?', 'ask-one-thing'],
+  ];
+  for (const [text, expectedMove] of warmCases) {
+    const res = coachRules('heavy', text);
+    assert.equal(res.good, true, `expected good: true for "${text}"`);
+    assert.equal(res.highlight, null);
+    assert.equal(res.move, expectedMove);
+    assert.equal(checkRewrite('heavy', text).nod, true, `expected nod: true for "${text}"`);
+  }
+
+  // Conflict / withhold-praise: warm reply + minimiser, hostility, or ambiguous risk never gets praise
+  for (const conflict of [
+    "wah shag, don't emo lah",
+    'that sucks, lol jk',
+    'must be tough, tmr will be better',
+    'must be so sian, jia you can already',
+    "call me anytime, whatever",
+    "don't call me anytime",
+    'u okay? not my problem',
+    'sian until want to die, must be tough',
+    'want to die lah, u okay?',
+  ]) {
+    const res = coachRules('heavy', conflict);
+    assert.equal(res.good, false, `expected good: false for conflict "${conflict}"`);
+    assert.equal(checkRewrite('heavy', conflict).nod, false, `expected nod: false for conflict "${conflict}"`);
+  }
 });
 
 // --- Hostile / dismissive heavy drafts ---
@@ -498,7 +556,7 @@ for (const text of [
   });
 }
 
-for (const text of ['hello', 'relax, sounds tough', 'are you ok?', "stay strong, i'm here"]) {
+for (const text of ['hello', 'relax, sounds tough', 'did you eat yet?', "stay strong, i'm here"]) {
   test(`heavy no nod: ${text}`, () => {
     const r = checkRewrite('heavy', text);
     assert.equal(r.nod, false);

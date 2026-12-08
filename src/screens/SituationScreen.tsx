@@ -65,6 +65,18 @@ export default function SituationScreen({ onPick, onUnsafe, onPractice, onPrivac
           <span className="sit-links-dot" aria-hidden="true">
             ·
           </span>
+          <a
+            href="/card.html"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="link sit-privacy"
+            data-testid="table-game-link"
+          >
+            table game
+          </a>
+          <span className="sit-links-dot" aria-hidden="true">
+            ·
+          </span>
           <button type="button" className="link sit-privacy" data-testid="privacy-entry" onClick={onPrivacy}>
             privacy
           </button>

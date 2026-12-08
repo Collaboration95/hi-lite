@@ -23,6 +23,10 @@
   padding: 10px 16px;
 }
 
+.pr-pick-foot {
+  gap: 0;
+}
+
 .pr-cta-block {
   margin-top: 22px;
   display: flex;

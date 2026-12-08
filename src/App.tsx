@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { checkRewrite, classify, coachDraft, getFlags, logCopy, looksPasted, shouldOpenClearRiskBridge } from './engine';
-import { DEMO, DEMO_FAMILY, DEMO_NUMB, DEMO_OPENED } from './moves';
+import { DEMO, DEMO_OPENED } from './moves';
 import { pop } from './sound';
+import { demoFor, resolveStartState, SCREENS } from './startState';
 import type { BeamZone, CoachResult, Screen, SituationId } from './types';
 import CrisisBridge from './components/CrisisBridge';
 import DemoTag from './components/DemoTag';
@@ -14,9 +15,6 @@ import PracticeScreen from './screens/PracticeScreen';
 import RewriteScreen from './screens/RewriteScreen';
 import SentScreen from './screens/SentScreen';
 import SituationScreen from './screens/SituationScreen';
-
-const SCREENS: Screen[] = ['lock', 'situation', 'draft', 'coach', 'rewrite', 'sent', 'practice'];
-const CHIPS: SituationId[] = ['heavy', 'opened', 'numb', 'family'];
 
 // Defense-in-depth guard: hostile or dismissive text must never trigger Nib's nod or a happy friend reply.
 const HOSTILE_PATTERNS: RegExp[] = [
@@ -35,41 +33,8 @@ function isHostileDraft(text: string): boolean {
   return HOSTILE_PATTERNS.some((p) => p.test(text));
 }
 
-function demoFor(sit: SituationId | null): { draft: string; rewrite: string } {
-  switch (sit) {
-    case 'opened':
-      return DEMO_OPENED;
-    case 'numb':
-      return DEMO_NUMB;
-    case 'family':
-      return DEMO_FAMILY;
-    default:
-      return DEMO;
-  }
-}
-
 function startState() {
-  const q = new URLSearchParams(window.location.search);
-  const flags = getFlags();
-  const asked = q.get('screen') as Screen | null;
-  const jump = asked && SCREENS.includes(asked) ? asked : null;
-  const askedChip = q.get('chip') as SituationId | null;
-  const chip = askedChip && CHIPS.includes(askedChip) ? askedChip : null;
-  const screen: Screen = q.get('practice') === '1' ? 'practice' : (jump ?? (flags.demo ? 'lock' : 'situation'));
-  const deep = jump !== null && ['draft', 'coach', 'rewrite', 'sent'].includes(jump);
-  const situation: SituationId | null = chip ?? (deep ? 'heavy' : null);
-  const sample = demoFor(situation);
-  const initialRewrite = jump === 'sent' ? sample.rewrite : jump === 'rewrite' ? sample.draft : '';
-  return {
-    flags,
-    screen,
-    situation,
-    draft: deep || flags.demo ? sample.draft : '',
-    rewrite: initialRewrite,
-    sentText: jump === 'sent' ? sample.rewrite : '',
-    sentNod: jump === 'sent',
-    bridge: q.get('bridge') === '1',
-  };
+  return resolveStartState(window.location.search, getFlags());
 }
 
 interface FocusMemory {
