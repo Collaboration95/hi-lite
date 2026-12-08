@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
-    "test": "node --test --experimental-strip-types tests/",
+    "test": "node --test --experimental-strip-types tests/*.test.ts",
     "shots": "node scripts/shots.mjs"
   },
   "dependencies": {
