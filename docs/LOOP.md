@@ -59,3 +59,4 @@ One line per round or heartbeat. Newest last. Times SGT.
 - 01:04 · local preview :5181 hit its background limit; restarted (2 h limit, task bbggspbcf).
 - 01:08 · R8c merged (more self-risk phrases, can't-take-it ambiguous, privacy copy count, consent copy, drill debrief, phone demo badge). 493 tests ✓ · shots ✓ · secrets ✓. DEPLOY main@68fefca live ✓. Next: R9 audits — accessibility/PWA/offline/perf (Astra) + wow-moment motion/audio (Sol).
 - 01:12 · Slides refreshed deck with R8c screens (c865d1b); privacy count on appendix p.15; 23 pp, script unchanged.
+- 01:14 · R9 Sol (motion/audio frame audit): video 8.6/10 (docs/audits/r9-sol.md, updated filming cues). R9a Neon launched (Nib size flash at sweep handoff, stop squeak on bridge open, stable sent footer, phone approval slot, wrapped sweep hop, Situation still on bridge return). Filming step: warm tabs + document.fonts.ready before rolling. Astra R9 (a11y/PWA) running.
