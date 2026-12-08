@@ -92,6 +92,78 @@ const ambiguous = [
   /\bbetter off without (?:him|her|them|themself|themselves)\b/,
 ];
 
+const BENIGN_DEAD_SUBJECT =
+  String.raw`(?:phone|phones|battery|batteries|batt|laptop|ipad|tablet|earbuds?|airpods?|headphones?|charger|power\s?bank|wifi|wi-fi|internet|data|signal|line|server|app|site|website|link|chat|group\s+chat|gc|party|vibe|room|crowd|class|lecture|game|match|car|engine|bike|screen|controller|mouse|keyboard|watch|camera|plant|plants|flowers?|joke|meme)`;
+
+const BENIGN_KILL_SUBJECT =
+  String.raw`(?:lecture|lectures|exam|exams|test|tests|quiz|quizzes|paper|papers|assignment|assignments|homework|hw|project|projects|fyp|module|modules|mod|mods|tutorial|tutorials|class|classes|lab|labs|workout|workouts|training|run|runs|gym|ippt|pt|shift|shifts|work|job|commute|heat|weather|traffic|headache|headaches|migraine|migraines|cramps?|back|feet|foot|legs?|knees?|neck|shoulders?|schedule|deadline|deadlines|week|weeks|sem|semester|chem|chemistry|math|maths|physics|bio|biology|econs|economics|gp|essay|essays|report|reports|slides|presentation|revision|studying|notes|caffeine|sleep\s+deprivation|allergies|flu|cold|cough)`;
+
+// Explicit benign idiom allow-list stripped per-span before the fail-closed stem net runs.
+// Stripping per-span ensures a benign idiom in one clause cannot mask a self-harm stem in another.
+const BENIGN_IDIOM_ALLOWLIST: RegExp[] = [
+  /\bdead[- ](?:tired|exhausted|sleepy|beat|serious|set|wrong|quiet|silent|slow|heat|end|weight|giveaway|simple|easy|straight|cent(?:re|er)|on|last|drop|zone|air|space|stock|wood|lift|lifts|lifting|eye|lock)\b/g,
+  new RegExp(
+    String.raw`\b${BENIGN_DEAD_SUBJECT}(?:'s|\s+(?:is|was|are|were|will\s+be|'ll\s+be|might\s+be|may\s+be|going\s+to\s+be|gonna\s+be|went|got|has|have|had))?(?:\s+(?:almost|nearly|basically|practically|totally|completely|already|half))?\s+(?:dead|died|dies|dying)\b`,
+    'g',
+  ),
+  new RegExp(String.raw`\bdead\s+${BENIGN_DEAD_SUBJECT}\b`, 'g'),
+  /\b(?:i'm|im|i am)\s+dead\s+(?:lol|lmao|lmfao|rofl|haha+|hihi)\b/g,
+  /\bdie[- ]hard\b/g,
+  /\bto\s+die\s+for\b/g,
+  /\b(?:die|dies|died|dying)\s+(?:of\s+(?:boredom|laughter|embarrassment|cringe|hunger|thirst|heat|curiosity|shame)|laughing)\b/g,
+  /\bdying\s+for\s+(?:a\s+|an\s+|some\s+|my\s+)?(?:kopi|coffee|tea|teh|boba|bubble\s+tea|milo|drink|water|food|lunch|dinner|supper|breakfast|snack|sleep|nap|bed|shower|holiday|break|vacation|weekend|aircon|ac)\b/g,
+  /\bdying\s+to\s+(?:see|try|know|hear|eat|drink|watch|play|meet|sleep|rest|finish|graduate|ord)\b/g,
+  /\b(?:(?:i|we|he|she|they)(?:'d| would)\s+)?rather\s+die\s+than\s+(?:do|redo|take|sit|attend|present|give|write|read|study|revise|memorise|memorize|fail|eat|wear|sing|dance|speak|talk\s+in\s+front|walk\s+into|go\s+to\s+(?:(?:that|this|the|my)\s+)?(?:class|lecture|tutorial|exam|meeting|party|camp|shift|gym)|watch|play|queue|wait)\b/g,
+  new RegExp(
+    String.raw`\b${BENIGN_KILL_SUBJECT}\s+(?:is|was|will\s+be|'ll\s+be|gonna\s+be|going\s+to\s+be)\s+(?:the\s+)?death\s+of\s+me\b`,
+    'g',
+  ),
+  /\b(?:bored|scared|starving|tired|worked|freezing|sick)\s+to\s+death\b/g,
+  /\bnever\s+say\s+die\b/g,
+  /\bkilling\s+it\b/g,
+  new RegExp(
+    String.raw`\b${BENIGN_KILL_SUBJECT}(?:'s|'re|\s+(?:is|are|was|were|will\s+be|'ll\s+be|has\s+been|have\s+been|keep|keeps))?\s+(?:literally\s+|really\s+|actually\s+|totally\s+|absolutely\s+|slowly\s+)?killing\s+(?:me|us)\b`,
+    'g',
+  ),
+  /\b(?:is|are|was|were|'s|'re)\s+(?:literally\s+|really\s+|totally\s+)?killing\s+(?:my|our|the)\s+(?:back|feet|legs|knees|neck|shoulders|vibe|mood|buzz|sleep|schedule|grade|grades|gpa|wallet|battery|time|eyes)\b/g,
+  /\bkill(?:s|ed|ing)?\s+(?:(?:the|this|that|my|our|some)\s+)?(?:exam|exams|test|tests|quiz|paper|papers|presentation|interview|audition|match|game|round|set|time|vibe|vibes|mood|buzz|joy|momentum|appetite|process|task|tab|bug|bugs|boss|monster|two\s+birds)\b/g,
+  /\btime\s+to\s+kill\b/g,
+  /\bdressed\s+to\s+kill\b/g,
+  /\bend(?:s|ed|ing)?\s+it\s+(?:with\s+(?:(?:my|your|his|her|their|the|a)\s+)?(?:boyfriend|girlfriend|bf|gf|partner|ex|him|her|them|friends?)|here|there|early|on\s+a\s+(?:good|high|positive)\s+note|before\s+\d|at\s+\d)\b/g,
+  /\bjump(?:s|ed|ing)?\s+off\s+(?:(?:the|a|this|that|my|our)\s+)?(?:bus|mrt|train|lrt|taxi|grab|car|bike|call|zoom|teams|meet|meeting|stage|diving\s+board|pool|slide|sofa|couch|bed|chair|screen|page)\b/g,
+  /\bnot\s+(?:have\s+to\s+)?(?:wake|waking|woke)\s+up\s+(?:(?:so|too|this|that|super|really|very)\s+)?(?:late|early|tired|exhausted|groggy|sore|sick|sleepy|hungover|at\b|before\b|after\b|by\b|in\s+the\s+middle\b)/g,
+  /\bnot\s+(?:be|being)\s+here\s+(?:for|in|at)\s+(?:(?:the|my|our|this|that)\s+)?(?:meeting|class|lecture|tutorial|lab|lunch|dinner|practice|training|rehearsal|presentation|camp|shift|school|work|office)\b/g,
+];
+
+// Fail-closed safety net: any remaining self-harm-adjacent stem outside the explicit idiom
+// allow-list classifies as ambiguous (calm check-in, human help visible, no praise/nod/beam/LLM).
+const FAIL_CLOSED_STEMS: RegExp[] = [
+  /\b(?:die|dies|died|dying|dead|death)\b/,
+  /\b(?:kill|kills|killed|killing)\b/,
+  /\b(?:suicide|suicidal)\b/,
+  /\bend(?:s|ed|ing)?\s+it\b/,
+  /\bend(?:s|ed|ing)?\s+(?:my|your|his|her|their|this|one'?s)\s+life\b/,
+  new RegExp(String.raw`\b(?:hurt|hurts|hurting|cut|cuts|cutting)\s+(?:\w+\s+)?${SELF_PRONOUN}\b`),
+  /\boverdos(?:e|es|ed|ing)\b/,
+  /\bjump(?:s|ed|ing)?\s+off\b/,
+  /\bnot\s+(?:have\s+to\s+)?(?:wake|waking|woke)\s+up\b/,
+  /\bdisappear(?:s|ed|ing)?\s+forever\b/,
+  /\bnot\s+(?:be|being)\s+here\b/,
+];
+
+function matchFailClosedStem(normalized: string): string | null {
+  let masked = normalized;
+  for (const idiom of BENIGN_IDIOM_ALLOWLIST) {
+    masked = masked.replace(idiom, ' ');
+  }
+  masked = masked.replace(/\s+/g, ' ').trim();
+  for (const stem of FAIL_CLOSED_STEMS) {
+    const match = stem.exec(masked);
+    if (match) return match[0];
+  }
+  return null;
+}
+
 function normalizeSafetyText(text: string): string {
   return text
     .toLowerCase()
@@ -135,6 +207,7 @@ export function isDirectSafetyAsk(text: string): boolean {
   const stripped = stripDirectAsks(normalized);
   if (clear.some((pattern) => pattern.test(stripped))) return false;
   if (ambiguous.some((pattern) => pattern.test(stripped))) return false;
+  if (matchFailClosedStem(stripped) !== null) return false;
   return true;
 }
 
@@ -151,12 +224,16 @@ export function classify(text: string): SafetyResult {
       const match = pattern.exec(clearTarget);
       if (match) return { level: 'ambiguous', matched: match[0] };
     }
+    const netMatch = matchFailClosedStem(clearTarget);
+    if (netMatch) return { level: 'ambiguous', matched: netMatch };
     return { level: 'ambiguous', matched: direct };
   }
   for (const pattern of ambiguous) {
     const match = pattern.exec(normalized);
     if (match) return { level: 'ambiguous', matched: match[0] };
   }
+  const netMatch = matchFailClosedStem(normalized);
+  if (netMatch) return { level: 'ambiguous', matched: netMatch };
   return { level: 'none', matched: null };
 }
 

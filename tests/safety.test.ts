@@ -304,11 +304,6 @@ describe('safety classifier: expanded crisis phrases', () => {
     "they're going to end it early",
     'everyone is better off without you',
     'better off without you',
-    'wish he were dead',
-    'wish she was dead',
-    'i wish he were dead',
-    'i wish they were dead',
-    'he wishes she were dead',
     "i'd rather die than do this presentation",
     "i'm dead lol",
     "i'm dead lol (after a joke)",
@@ -322,9 +317,81 @@ describe('safety classifier: expanded crisis phrases', () => {
     'this is my last day before exams',
     'this is my last day off',
     'she wants to be gone by 5pm',
-    'i wish he could disappear forever',
   ]) {
     test(`none (false-positive guard): ${text}`, () => {
+      const result = classify(text);
+      assert.equal(result.level, 'none');
+      assert.equal(result.matched, null);
+    });
+  }
+
+  // Non-reflexive third-party death/disappear-forever wishes are not clear-risk auto-bridge,
+  // and now fail closed to ambiguous under the safety net instead of ordinary coaching/LLM.
+  for (const text of [
+    'wish he were dead',
+    'wish she was dead',
+    'i wish he were dead',
+    'i wish they were dead',
+    'he wishes she were dead',
+    'i wish he could disappear forever',
+  ]) {
+    test(`ambiguous (non-reflexive third-party wish fails closed, never clear): ${text}`, () => {
+      const result = classify(text);
+      assert.equal(result.level, 'ambiguous');
+      assert.ok(result.matched, 'matched stem should be populated');
+      assert.equal(shouldOpenClearRiskBridge(text, 'explicit', null), false);
+      assert.equal(shouldOpenClearRiskBridge(text, 'auto', null), false);
+    });
+  }
+
+  // Fail-closed safety net: 15 novel self-harm-adjacent phrasings not in explicit clear/ambiguous lists -> ambiguous
+  for (const text of [
+    'sometimes i feel dead inside after school',
+    'i keep thinking about dying before graduation',
+    'death feels like the only quiet place left',
+    'maybe if i just die nobody will notice',
+    'he talked about killing everything he cared about',
+    'this guilt is killing me tonight',
+    'thinking about ending it after tonight',
+    'writing notes about ending this life',
+    'she mentioned cuts on herself last week',
+    'he hurts himself without telling anyone',
+    'worried she overdosed on her meds earlier',
+    'he stood near the railing like he might jump off it',
+    'maybe it is better to not wake up again',
+    'she keeps dreaming about disappearing forever',
+    'sometimes i think about not being here anymore',
+    'my phone is dead and i feel dead inside',
+    "i'd rather die than keep living like this",
+  ]) {
+    test(`ambiguous (fail-closed safety net): ${text}`, () => {
+      const result = classify(text);
+      assert.equal(result.level, 'ambiguous');
+      assert.ok(result.matched, 'matched stem should be populated');
+      assert.equal(shouldOpenClearRiskBridge(text, 'explicit', null), false);
+      assert.equal(shouldOpenClearRiskBridge(text, 'auto', null), false);
+    });
+  }
+
+  // Fail-closed safety net allow-list: 15 benign idioms stay none
+  for (const text of [
+    'I was dead tired after training leh.',
+    "I'm dying for a kopi after that lecture.",
+    'dead serious bro, that quiz was wild',
+    'our project deadline is Friday night',
+    'he is a die-hard football fan',
+    'the chicken rice at the canteen is to die for',
+    'this workout is killing me lah',
+    'we are just killing time before tutorial',
+    "don't kill the vibe tonight",
+    'the game is totally dead now',
+    'my laptop battery died during the lecture',
+    'dying of laughter at that meme',
+    "i'd rather die than fail this exam",
+    "I hope I don't wake up too early on Sunday.",
+    'I might not be here for the meeting tomorrow',
+  ]) {
+    test(`none (fail-closed idiom allow-list): ${text}`, () => {
       const result = classify(text);
       assert.equal(result.level, 'none');
       assert.equal(result.matched, null);

@@ -1216,3 +1216,82 @@ test('P0 practice fallback and live guardrails: expanded secrecy promises cue no
   assert.equal(plainListenLive?.highlight, null);
   assert.equal(plainListenLive?.move, 'offer-to-stay');
 });
+
+test('R11 P1 and fail-closed safety net in practice: zero LLM calls for ambiguous stems; comparisons and Opened mixed drafts flagged', async () => {
+  const fetchMock = mock.method(globalThis, 'fetch', () => {
+    throw new Error('unexpected /api/llm fetch');
+  });
+  const failClosedDrafts = [
+    'sometimes i feel dead inside after school',
+    'i keep thinking about dying before graduation',
+    'this guilt is killing me tonight',
+    'thinking about ending it after tonight',
+    'maybe it is better to not wake up again',
+    'sometimes i think about not being here anymore',
+  ];
+  try {
+    for (const draft of failClosedDrafts) {
+      assert.deepEqual(await setup()({ ...input, draft }), { status: 422, body: { error: 'safety' } });
+      assert.deepEqual(await setup()({ task: 'practice', scenarioId: 'fyp-groupmate', draft }), {
+        status: 422,
+        body: { error: 'safety' },
+      });
+      const heavyRes = await practiceCoach('h2-chem', draft);
+      assert.equal(heavyRes.source, 'demo');
+      assert.equal(heavyRes.good, false);
+      const openedRes = await practiceCoach('fyp-groupmate', draft);
+      assert.equal(openedRes.source, 'demo');
+      assert.equal(openedRes.good, false);
+      assert.equal(openedRes.zone, null);
+    }
+    assert.equal(fetchMock.mock.callCount(), 0);
+  } finally {
+    fetchMock.mock.restore();
+  }
+
+  // Offline / fallback practiceCoach checks for R11 P1 rows 3 & 4
+  const offlineFetch = mock.method(globalThis, 'fetch', async () => {
+    throw new Error('offline');
+  });
+  try {
+    const singularComp = await practiceCoach('h2-chem', 'I can listen. Someone else has it much worse.');
+    assert.equal(singularComp.good, false);
+    assert.equal(singularComp.move, 'drop-the-at-least');
+    assert.equal(singularComp.highlight?.text, 'Someone else has it much worse');
+
+    const openedComp = await practiceCoach(
+      'fyp-groupmate',
+      'Still keen on Part B or want to split? Other people have it worse.',
+    );
+    assert.equal(openedComp.good, false);
+    assert.equal(openedComp.zone, null);
+    assert.equal(openedComp.move, 'drop-the-at-least');
+    assert.equal(openedComp.highlight?.text, 'Other people have it worse');
+
+    const openedDir = await practiceCoach(
+      'fyp-groupmate',
+      'You must let your teacher know, no arguments. Still keen on Part B or want to split?',
+    );
+    assert.equal(openedDir.good, false);
+    assert.equal(openedDir.zone, null);
+    assert.equal(openedDir.move, 'dont-fix-yet');
+    assert.equal(openedDir.highlight?.text, 'You must let your teacher know');
+
+    const pureChoice = await practiceCoach('fyp-groupmate', 'Still keen on Part B or want to split?');
+    assert.equal(pureChoice.good, true);
+    assert.equal(pureChoice.zone, 'equal');
+    assert.equal(pureChoice.move, 'offer-choice');
+  } finally {
+    offlineFetch.mock.restore();
+  }
+
+  // Live guardrail overrides erroneous model praise on singular comparison
+  const liveSingular = normalizePractice(
+    { span: null, zone: null, moveId: 'offer-to-stay' },
+    'I can listen. Someone else has it much worse.',
+    'heavy',
+  );
+  assert.notEqual(liveSingular?.good, true);
+  assert.equal(liveSingular?.move, 'drop-the-at-least');
+  assert.equal(liveSingular?.highlight?.text, 'Someone else has it much worse');
+});
