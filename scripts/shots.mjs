@@ -1166,7 +1166,7 @@ try {
   });
   if (
     directAskRetryState.kind !== 'direct-ask' ||
-    !directAskRetryState.text.includes('asking directly is okay. if they say yes, talk to a person now.') ||
+    !directAskRetryState.text.includes("asking directly is okay. if they say yes, or you're still worried, talk to a person now.") ||
     directAskRetryState.text.includes('worried about your safety or theirs?')
   ) {
     throw new Error(`unexpected direct-ask practice retry check-in: ${JSON.stringify(directAskRetryState)}`);
@@ -1251,7 +1251,7 @@ try {
   });
   if (
     directAskDraftState.kind !== 'direct-ask' ||
-    !directAskDraftState.text.includes('asking directly is okay. if they say yes, talk to a person now.') ||
+    !directAskDraftState.text.includes("asking directly is okay. if they say yes, or you're still worried, talk to a person now.") ||
     directAskDraftState.text.includes('worried about your safety or theirs?') ||
     directAskDraftState.talkText !== 'talk to a person' ||
     directAskDraftState.mascotPose !== 'calm'
@@ -1267,7 +1267,7 @@ try {
   await assertPracticeBeamCalmUnscored('direct-ask-from-draft');
   const directAskCarryText = (await tid(page, 'practice-retry-checkin').textContent()) ?? '';
   if (
-    !directAskCarryText.includes('asking directly is okay. if they say yes, talk to a person now.') ||
+    !directAskCarryText.includes("asking directly is okay. if they say yes, or you're still worried, talk to a person now.") ||
     directAskCarryText.includes('worried about your safety or theirs?')
   ) {
     throw new Error(`unexpected carried direct-ask practice retry check-in: ${JSON.stringify(directAskCarryText)}`);
