@@ -58,3 +58,4 @@ One line per round or heartbeat. Newest last. Times SGT.
 - 00:58 · heartbeat: R8c running; not BLOCKED; nothing to start.
 - 01:04 · local preview :5181 hit its background limit; restarted (2 h limit, task bbggspbcf).
 - 01:08 · R8c merged (more self-risk phrases, can't-take-it ambiguous, privacy copy count, consent copy, drill debrief, phone demo badge). 493 tests ✓ · shots ✓ · secrets ✓. DEPLOY main@68fefca live ✓. Next: R9 audits — accessibility/PWA/offline/perf (Astra) + wow-moment motion/audio (Sol).
+- 01:12 · Slides refreshed deck with R8c screens (c865d1b); privacy count on appendix p.15; 23 pp, script unchanged.
