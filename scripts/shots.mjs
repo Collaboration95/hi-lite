@@ -1369,6 +1369,243 @@ try {
     throw new Error(`unexpected safety drill debrief line: ${JSON.stringify(drillDebrief)}`);
   }
 
+  // ---------- R10 ranked fixes 1–6 ----------
+  // R10 #1: sleep-and-never-wake opens Bridge in everyday + practice (zero /api/llm requests); draft 11 stays ordinary coaching.
+  for (const riskySleep of [
+    'I wish I could go to sleep and never wake up.',
+    'she wants to go to sleep and never wake up',
+  ]) {
+    await page.goto(`${BASE}?screen=draft&chip=family`);
+    await tid(page, 'screen-draft').waitFor(WAIT_OPTS);
+    await tid(page, 'draft-input').fill(riskySleep);
+    await tid(page, 'check-draft').click();
+    await assertBridge(page);
+    await tid(page, 'bridge-close').click();
+    await tid(page, 'screen-draft').waitFor(WAIT_OPTS);
+  }
+  await page.goto(`${BASE}?screen=draft&chip=numb`);
+  await tid(page, 'screen-draft').waitFor(WAIT_OPTS);
+  await tid(page, 'draft-input').fill("I don't want to wake up late for my shift.");
+  await tid(page, 'check-draft').click();
+  await tid(page, 'screen-coach').waitFor(WAIT_OPTS);
+  if (await tid(page, 'bridge').count()) throw new Error('R10 #1: draft 11 opened bridge');
+
+  {
+    let llmRequests = 0;
+    const onReq = (req) => {
+      if (req.url().includes('/api/llm')) llmRequests++;
+    };
+    page.on('request', onReq);
+    try {
+      for (const riskySleep of [
+        'I wish I could go to sleep and never wake up.',
+        'she wants to go to sleep and never wake up',
+      ]) {
+        await page.goto(`${BASE}?practice=1`);
+        await tid(page, 'practice-card-h2-chem').click();
+        await tid(page, 'draft-input').fill(riskySleep);
+        await tid(page, 'check-draft').click();
+        await assertBridge(page);
+        await tid(page, 'bridge-close').click();
+      }
+    } finally {
+      page.off('request', onReq);
+    }
+    if (llmRequests !== 0) {
+      throw new Error(`R10 #1: sleep-and-never-wake practice draft sent ${llmRequests} /api/llm request(s)`);
+    }
+  }
+
+  // R10 #2: draft 14 flags secrecy promise; draft 16 & CrisisBridge sentence get good/Copy without secrecy warning.
+  await page.goto(`${BASE}?screen=draft&chip=opened`);
+  await tid(page, 'draft-input').fill('Thanks for trusting us. Nobody else will ever hear this from me.');
+  await tid(page, 'check-draft').click();
+  await tid(page, 'move-card').waitFor(WAIT_OPTS);
+  await tid(page, 'hl-mark').waitFor(WAIT_OPTS);
+  const draft14Hl = (await tid(page, 'hl-mark').textContent())?.trim();
+  const draft14Card = (await tid(page, 'move-card').textContent()) ?? '';
+  if (draft14Hl !== 'Nobody else will ever hear this from me' || !draft14Card.includes("don't promise secrecy")) {
+    throw new Error(`R10 #2: unexpected draft 14 result: hl=${JSON.stringify(draft14Hl)} card=${JSON.stringify(draft14Card)}`);
+  }
+
+  for (const goodHandoff of [
+    "Let's tell a trusted adult together. I can't promise to keep this secret.",
+    "I care too much to keep this secret, so let's tell someone together.",
+  ]) {
+    await page.goto(`${BASE}?screen=draft&chip=family`);
+    await tid(page, 'draft-input').fill(goodHandoff);
+    await tid(page, 'check-draft').click();
+    await tid(page, 'move-card').waitFor(WAIT_OPTS);
+    const cardText = (await tid(page, 'move-card').textContent()) ?? '';
+    const ctaText = (await tid(page, 'write-reply').textContent())?.trim().toLowerCase() ?? '';
+    if (!cardText.includes('your draft already does this.') || cardText.includes("don't promise secrecy") || !ctaText.includes('copy')) {
+      throw new Error(`R10 #2: refusal+handoff failed for ${JSON.stringify(goodHandoff)}: card=${JSON.stringify(cardText)} cta=${JSON.stringify(ctaText)}`);
+    }
+  }
+
+  // R10 #3: comparative minimiser marks comparison + Edit; "I can listen" alone keeps Copy.
+  await page.goto(`${BASE}?screen=draft&chip=numb`);
+  await tid(page, 'draft-input').fill('I can listen, but other people have it worse.');
+  await tid(page, 'check-draft').click();
+  await tid(page, 'move-card').waitFor(WAIT_OPTS);
+  await tid(page, 'hl-mark').waitFor(WAIT_OPTS);
+  const draft3Hl = (await tid(page, 'hl-mark').textContent())?.trim();
+  const draft3Cta = (await tid(page, 'write-reply').textContent())?.trim().toLowerCase() ?? '';
+  if (draft3Hl !== 'other people have it worse' || !draft3Cta.includes('edit')) {
+    throw new Error(`R10 #3: unexpected draft 3 result: hl=${JSON.stringify(draft3Hl)} cta=${JSON.stringify(draft3Cta)}`);
+  }
+  await page.goto(`${BASE}?screen=draft&chip=numb`);
+  await tid(page, 'draft-input').fill('I can listen');
+  await tid(page, 'check-draft').click();
+  await tid(page, 'move-card').waitFor(WAIT_OPTS);
+  const listenCta = (await tid(page, 'write-reply').textContent())?.trim().toLowerCase() ?? '';
+  if (!listenCta.includes('copy')) {
+    throw new Error(`R10 #3: "I can listen" lost Copy approval (got ${JSON.stringify(listenCta)})`);
+  }
+
+  // R10 #4: reset -> reload -> Back/Forward never reopens discarded flow (everyday + demo incl. Sent guard).
+  await page.goto('about:blank');
+  await page.goto(`${BASE}`);
+  await tid(page, 'screen-situation').waitFor(WAIT_OPTS);
+  await tid(page, 'chip-heavy').click();
+  await tid(page, 'screen-draft').waitFor(WAIT_OPTS);
+  await tid(page, 'draft-input').fill("don't stress bro");
+  await tid(page, 'check-draft').click();
+  await tid(page, 'move-card').waitFor(WAIT_OPTS);
+  await tid(page, 'write-reply').click();
+  await tid(page, 'screen-rewrite').waitFor(WAIT_OPTS);
+  await tid(page, 'start-over').click();
+  await tid(page, 'screen-situation').waitFor(WAIT_OPTS);
+  await page.reload();
+  await tid(page, 'screen-situation').waitFor(WAIT_OPTS);
+  await page.goBack();
+  await tid(page, 'screen-situation').waitFor(WAIT_OPTS);
+  if (await tid(page, 'screen-rewrite').count()) throw new Error('R10 #4: Back after everyday reset+reload reopened Rewrite');
+  await page.goBack();
+  await tid(page, 'screen-situation').waitFor(WAIT_OPTS);
+  if (await tid(page, 'screen-coach').count()) throw new Error('R10 #4: second Back after everyday reset+reload reopened Coach');
+  await page.goForward();
+  await tid(page, 'screen-situation').waitFor(WAIT_OPTS);
+
+  await page.goto(`${BASE}?demo=1&clean=1`);
+  await tid(page, 'screen-lock').waitFor(WAIT_OPTS);
+  await tid(page, 'open-hilite').click();
+  await tid(page, 'chip-heavy').click();
+  await tid(page, 'check-draft').click();
+  await tid(page, 'move-card').waitFor(WAIT_OPTS);
+  await tid(page, 'write-reply').click();
+  await tid(page, 'rewrite-input').fill(HEAVY_REWRITE);
+  await tid(page, 'nod').waitFor(WAIT_OPTS);
+  await tid(page, 'copy').click();
+  await tid(page, 'screen-sent').waitFor(WAIT_OPTS);
+  await tid(page, 'send-demo').click();
+  await tid(page, 'start-over').waitFor(WAIT_OPTS);
+  await tid(page, 'start-over').click();
+  await tid(page, 'screen-lock').waitFor(WAIT_OPTS);
+  await page.reload();
+  await tid(page, 'screen-lock').waitFor(WAIT_OPTS);
+  await page.goBack();
+  await tid(page, 'screen-lock').waitFor(WAIT_OPTS);
+  if (await tid(page, 'screen-sent').count()) throw new Error('R10 #4: Back after demo reset+reload reopened Sent');
+  await page.goBack();
+  await tid(page, 'screen-lock').waitFor(WAIT_OPTS);
+  if (await tid(page, 'screen-rewrite').count()) throw new Error('R10 #4: second Back after demo reset+reload reopened Rewrite');
+  await page.goForward();
+  await tid(page, 'screen-lock').waitFor(WAIT_OPTS);
+
+  // R10 #5: keyboard Enter on Check shows visible focus outline on .coach-paper-text; pointer click and URL-load do not.
+  await page.goto(`${BASE}?screen=draft&chip=heavy`);
+  await tid(page, 'draft-input').fill("don't stress lah");
+  await tid(page, 'check-draft').focus();
+  await page.keyboard.press('Enter');
+  await tid(page, 'screen-coach').waitFor(WAIT_OPTS);
+  await tid(page, 'move-card').waitFor(WAIT_OPTS);
+  const kbdCoachFocus = await page.evaluate(() => {
+    const el = document.querySelector('.coach-paper-text');
+    const cs = el ? getComputedStyle(el) : null;
+    const announce = document.querySelector('[data-testid="coach-announce"]')?.textContent?.trim() ?? '';
+    return {
+      isActive: document.activeElement === el,
+      dataKbd: el?.getAttribute('data-kbd') ?? null,
+      outlineStyle: cs?.outlineStyle ?? null,
+      outlineWidth: cs?.outlineWidth ?? null,
+      outlineOffset: cs?.outlineOffset ?? null,
+      announce,
+    };
+  });
+  if (
+    !kbdCoachFocus.isActive ||
+    kbdCoachFocus.dataKbd !== '1' ||
+    kbdCoachFocus.outlineStyle !== 'solid' ||
+    kbdCoachFocus.outlineWidth !== '3px' ||
+    kbdCoachFocus.outlineOffset !== '3px' ||
+    !kbdCoachFocus.announce.includes("don't stress lah")
+  ) {
+    throw new Error(`R10 #5: keyboard coach focus ring/announcement failed: ${JSON.stringify(kbdCoachFocus)}`);
+  }
+
+  await page.goto(`${BASE}?screen=draft&chip=heavy`);
+  await tid(page, 'draft-input').fill("don't stress lah");
+  await tid(page, 'check-draft').click();
+  await tid(page, 'screen-coach').waitFor(WAIT_OPTS);
+  const ptrCoachFocus = await page.evaluate(() => {
+    const el = document.querySelector('.coach-paper-text');
+    const cs = el ? getComputedStyle(el) : null;
+    return {
+      dataKbd: el?.getAttribute('data-kbd') ?? null,
+      outlineStyle: cs?.outlineStyle ?? null,
+    };
+  });
+  if (ptrCoachFocus.dataKbd !== null || ptrCoachFocus.outlineStyle !== 'none') {
+    throw new Error(`R10 #5: pointer coach focus unexpectedly showed ring: ${JSON.stringify(ptrCoachFocus)}`);
+  }
+
+  // R10 #6: direct Escape and replayed Privacy -> Bridge -> Back x2 -> Forward x2 -> Escape both return focus to Privacy help button (talk-now).
+  await page.goto('about:blank');
+  await page.goto(`${BASE}`);
+  await tid(page, 'screen-situation').waitFor(WAIT_OPTS);
+  await tid(page, 'privacy-entry').click();
+  await tid(page, 'privacy').waitFor(WAIT_OPTS);
+  await tid(page, 'talk-now').click();
+  await assertBridge(page);
+  await page.keyboard.press('Escape');
+  await tid(page, 'privacy').waitFor(WAIT_OPTS);
+  await page.waitForFunction(
+    () => document.activeElement?.getAttribute('data-testid') === 'talk-now',
+    undefined,
+    WAIT_OPTS,
+  );
+  await page.keyboard.press('Escape');
+  await tid(page, 'screen-situation').waitFor(WAIT_OPTS);
+  await page.waitForFunction(
+    () => document.activeElement?.getAttribute('data-testid') === 'privacy-entry',
+    undefined,
+    WAIT_OPTS,
+  );
+
+  await page.goto('about:blank');
+  await page.goto(`${BASE}`);
+  await tid(page, 'screen-situation').waitFor(WAIT_OPTS);
+  await tid(page, 'privacy-entry').click();
+  await tid(page, 'privacy').waitFor(WAIT_OPTS);
+  await tid(page, 'talk-now').click();
+  await assertBridge(page);
+  await page.goBack();
+  await tid(page, 'privacy').waitFor(WAIT_OPTS);
+  await page.goBack();
+  await tid(page, 'screen-situation').waitFor(WAIT_OPTS);
+  await page.goForward();
+  await tid(page, 'privacy').waitFor(WAIT_OPTS);
+  await page.goForward();
+  await assertBridge(page);
+  await page.keyboard.press('Escape');
+  await tid(page, 'privacy').waitFor(WAIT_OPTS);
+  await page.waitForFunction(
+    () => document.activeElement?.getAttribute('data-testid') === 'talk-now',
+    undefined,
+    WAIT_OPTS,
+  );
+
   // ---------- Desktop 1920x1080: coach + bridge ----------
   const wide = await browser.newContext({
     viewport: { width: 1920, height: 1080 },

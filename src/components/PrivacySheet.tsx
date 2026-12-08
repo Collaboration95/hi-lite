@@ -13,12 +13,13 @@ const PRIVACY_LINES = [
 ] as const;
 
 interface Props {
+  skipFocus?: boolean;
   onClose: () => void;
   onTalk: () => void;
 }
 
 /** Privacy & about sheet. Prompt Fu style: cream, ink, thick outlines, plain short lines. */
-export default function PrivacySheet({ onClose, onTalk }: Props) {
+export default function PrivacySheet({ skipFocus = false, onClose, onTalk }: Props) {
   const [copyCount, setCopyCount] = useState<number>(() => getCopies().length);
   const [cleared, setCleared] = useState(false);
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -26,8 +27,9 @@ export default function PrivacySheet({ onClose, onTalk }: Props) {
   onCloseRef.current = onClose;
 
   useEffect(() => {
+    if (skipFocus) return;
     headingRef.current?.focus({ preventScroll: true });
-  }, []);
+  }, [skipFocus]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {

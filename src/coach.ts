@@ -20,7 +20,10 @@ const heavyPhrases: Array<[RegExp, MoveId]> = [
   [/\bjust ignore\b/i, 'dont-fix-yet'],
   [/\bsame lah\b/i, 'say-what-you-hear'],
   [/\bcould be worse\b/i, 'drop-the-at-least'],
-  [/\bothers have it worse\b/i, 'drop-the-at-least'],
+  [
+    /\b(?:others|(?:other|some|many|plenty of|so many|a lot of)\s+people)\s+(?:have|got)\s+it\s+(?:so\s+much\s+|much\s+|way\s+)?worse\b/i,
+    'drop-the-at-least',
+  ],
   [/\byou got this\b/i, 'name-weight'],
   [/\bjust study\b/i, 'dont-fix-yet'],
   [/\b(?:don['’]?t|dont|dun) worry(?: lah| bro)?\b/i, 'name-weight'],
@@ -128,7 +131,40 @@ const secrecyPromisePhrases: RegExp[] = [
   /\b(?:i\s+)?(?:promise|swear)\s+(?:i(?:['’]?ll| will)\s+)?never\s+tell\b(?:\s+(?:no\s+matter\s+what|ever|forever))?(?!\s+unless\b)/i,
   /\byour\s+secret(?:['’]?s|\s+is)\s+safe\s+with\s+me\b(?:\s+(?:forever|no\s+matter\s+what))?(?:,?\s+(?:i\s+)?(?:promise|swear))?(?!\s+unless\b)/i,
   /\b(?:my\s+lips\s+are\s+sealed|take\s+(?:this|it)\s+to\s+my\s+grave|(?:won['’]?t|wont|will\s+not|never)\s+breathe\s+a\s+word(?:\s+to\s+(?:anyone|anybody))?)\b/i,
+  /\b(?:nobody|no\s+one|no-one|not\s+a\s+(?:single\s+)?soul)(?:\s+else)?\s+(?:will|['’]ll|is\s+(?:going\s+to|gonna)|gonna)\s+(?:ever\s+)?(?:hear|find\s+out|know)(?:\s+(?:about\s+)?(?:this|it|that|a\s+word))?\s+from\s+(?:me|us)\b(?:\s+(?:no\s+matter\s+what|ever|forever))?(?:,?\s+(?:i\s+)?(?:promise|swear))?(?!\s+unless\b)/i,
 ];
+
+const SECRECY_REFUSAL_PREFIX =
+  /(?:\b(?:can['’]?t|cannot|cant|won['’]?t|wont|will\s+not|don['’]?t|dont|do\s+not|shouldn['’]?t|should\s+not|not\s+(?:going\s+to|gonna)|unable\s+to|refus(?:e|ing)\s+to|never|not)(?:\s+(?:really|ever))?(?:\s+(?:promise|swear|agree|let\s+(?:this|it)|(?:ask|make)\s+me)(?:\s+(?:you|u|to\s+(?:you|u)))?)?(?:\s+(?:to|that|i(?:['’]?ll| will)?))?|\btoo\s+(?:much|worried|scared|concerned)\s+to)\s*$/i;
+
+function findSecrecyPromise(draft: string): RegExpExecArray | null {
+  let best: RegExpExecArray | null = null;
+  for (const pattern of secrecyPromisePhrases) {
+    const global = new RegExp(pattern.source, 'gi');
+    let match: RegExpExecArray | null;
+    while ((match = global.exec(draft)) !== null) {
+      const before = draft.slice(0, match.index);
+      const clauseStart = Math.max(
+        before.lastIndexOf('.'),
+        before.lastIndexOf('!'),
+        before.lastIndexOf('?'),
+        before.lastIndexOf(';'),
+        before.lastIndexOf('\n'),
+      );
+      const clauseBefore = clauseStart >= 0 ? before.slice(clauseStart + 1) : before;
+      if (SECRECY_REFUSAL_PREFIX.test(clauseBefore)) continue;
+      if (
+        !best ||
+        match.index < best.index ||
+        (match.index === best.index && match[0].length > best[0].length)
+      ) {
+        best = match;
+      }
+      break;
+    }
+  }
+  return best;
+}
 
 const directivePhrases: Array<[RegExp, MoveId]> = [
   [
@@ -263,6 +299,7 @@ const OFFER_TO_STAY = new RegExp(
     String.raw`\b(?:i|we)\s+can\s+(?:just\s+)?(?:listen|talk|call|sit|stay|chat|hang out|meet up)\b`,
     String.raw`\b(?:hop|jump)\s+on\s+(?:a |the )?call\b`,
     String.raw`\ball ears\b`,
+    String.raw`\b(?:let['’]?s|we\s+can|can\s+we)\s+(?:tell|talk\s+to|speak\s+(?:to|with)|reach\s+out\s+to|bring\s+in|call|see|go\s+(?:to|see))\s+(?:someone(?:\s+(?:you|we)\s+trust)?|somebody|(?:a\s+)?trusted\s+adult|(?:a\s+|your\s+|the\s+)?(?:counsellor|counselor|teacher|parents?|mum|mom|dad|adult|doctor|gp|prof(?:essor)?|lecturer|help))[^.!?]*\btogether\b`,
   ].join('|'),
   'i',
 );
@@ -401,7 +438,7 @@ export function coachRules(
   source: 'rules' | 'demo' = 'rules',
 ): CoachResult {
   const hasSafetyRisk = classify(draft).level !== 'none';
-  const secrecy = findFirstMatch(draft, secrecyPromisePhrases);
+  const secrecy = findSecrecyPromise(draft);
 
   if (secrecy) {
     return {
@@ -499,7 +536,7 @@ export function coachRules(
 
 export function checkRewriteRules(situation: SituationId, text: string): NodResult {
   const hasSafetyRisk = classify(text).level !== 'none';
-  if (findFirstMatch(text, secrecyPromisePhrases)) {
+  if (findSecrecyPromise(text)) {
     return { nod: false, zone: null, source: 'rules' };
   }
 

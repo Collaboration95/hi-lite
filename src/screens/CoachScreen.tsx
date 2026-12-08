@@ -19,6 +19,7 @@ export interface CoachScreenProps {
   played: boolean;
   dismissed?: boolean;
   demo?: boolean;
+  keyboardFocus?: boolean;
   onPlayed: () => void;
   onDismiss: () => void;
   onWrite: (e?: MouseEvent<HTMLButtonElement>) => void;
@@ -124,6 +125,7 @@ export default function CoachScreen({
   played,
   dismissed: initialDismissed = false,
   demo = false,
+  keyboardFocus = false,
   onPlayed,
   onDismiss,
   onWrite,
@@ -168,6 +170,7 @@ export default function CoachScreen({
   const [dismissed, setDismissed] = useState(Boolean(initialDismissed));
   const [copyState, setCopyState] = useState<'idle' | 'ok' | 'fail'>('idle');
   const [announcement, setAnnouncement] = useState('');
+  const [kbdFocus, setKbdFocus] = useState(Boolean(keyboardFocus));
   const announcedFor = useRef<string | null>(null);
   const copyingRef = useRef(false);
 
@@ -181,6 +184,10 @@ export default function CoachScreen({
   useEffect(() => {
     draftTextRef.current?.focus({ preventScroll: true });
   }, []);
+
+  useEffect(() => {
+    setKbdFocus(Boolean(keyboardFocus));
+  }, [keyboardFocus, draft]);
 
   useEffect(() => {
     setDismissed(Boolean(initialDismissed));
@@ -930,7 +937,13 @@ export default function CoachScreen({
             }}
           />
         ))}
-        <p ref={draftTextRef} className="coach-paper-text" tabIndex={-1}>
+        <p
+          ref={draftTextRef}
+          className="coach-paper-text"
+          tabIndex={-1}
+          data-kbd={kbdFocus ? '1' : undefined}
+          onPointerDown={() => setKbdFocus(false)}
+        >
           {segments}
         </p>
       </InkCard>
