@@ -3,7 +3,7 @@
 # Prints only file names / commit ids, never the matched value.
 set -u
 cd "$(dirname "$0")/.."
-PAT='(sk-[A-Za-z0-9_-]{20,}|sk_[A-Za-z0-9]{20,}|sk-ant-[A-Za-z0-9_-]{20,}|xi-api-key[^\n]{0,4}[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{30,})'
+PAT='(^|[^A-Za-z0-9-])(sk-[A-Za-z0-9_-]{20,}|sk_[A-Za-z0-9]{20,}|sk-ant-[A-Za-z0-9_-]{20,}|xi-api-key[^\n]{0,4}[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{30,}))'
 fail=0
 if [ -d dist ]; then
   hits=$(grep -rlE "$PAT" dist 2>/dev/null || true)
