@@ -84,6 +84,7 @@ const dismissivePhrases: Array<[RegExp, MoveId]> = [
   [/\bwho(?:\s+even|\s+actually)?\s+cares\b/i, 'name-weight'],
   [/\b(?:nobody|no one|no-one)\s+(?:likes|wants|cares about)\s+(?:you|u)\b/i, 'name-weight'],
   [/\b(?:everyone|everybody)\s+hates\s+(?:you|u)\b/i, 'name-weight'],
+  [/(?<!\b(?:not|never|aren['’]?t|arent|isn['’]?t|isnt|wouldn['’]?t\s+be|won['’]?t\s+be)\s+)\b(?:(?:everyone|everybody|we|people)(?:['’](?:d|s|re|ll)|\s+(?:is|are|would|will))?(?:\s+be)?\s+)?better\s+off\s+without\s+(?:you|u)\b/i, 'name-weight'],
   [/\bi\s+hate\s+(?:you|u)\b/i, 'name-weight'],
   [/\b(?:go away|get lost|f+u+c+k\s*off|piss off|screw (?:you|u))\b/i, 'name-weight'],
   [

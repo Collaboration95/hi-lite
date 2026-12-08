@@ -19,6 +19,8 @@ export const DIRECT_ASK_LINE =
 const WAKE_UP_ORDINARY_QUALIFIER =
   String.raw`(?!\s+(?:(?:so|too|this|that|super|really|very)\s+)?(?:late|early|tired|exhausted|groggy|sore|sick|sleepy|hungover)\b|\s+(?:at|before|after|by)\b|\s+in the middle\b)`;
 
+const BETTER_OFF_REPORT = String.raw`(?:said|says|told\s+(?:me|us)|thinks?|feels?)\s+(?:that\s+)?(?:everyone|everybody|we|people|(?:his|her|their)\s+family)(?:(?:'d|'s|'re|'ll|\s+(?:would|will|is|are))(?:\s+be)?|\s+be)?\s+better\s+off\s+without`;
+
 // Match explicit phrases, including second- and third-person language: this is the helper's draft.
 // Deliberately avoid isolated "die", "dead" and "kill" (e.g. "dead tired", "killing it").
 const clear = [
@@ -52,12 +54,18 @@ const clear = [
   /\bdie tonight\b/,
   /\b(?:decid(?:e|es|ed|ing)|plan(?:s|ned|ning)?|intend(?:s|ed|ing)?|chos(?:e|en)|resolv(?:e|ed)|made\s+up\s+(?:my|your|his|her|their)\s+mind)\s+to\s+(?:die|end\s+(?:it(?:\s+all)?(?!\s+with\b)|(?:my|your|his|her|their)\s+life|everything)|kill\s+(?:myself|yourself|himself|herself|themself|themselves)|take\s+(?:my|your|his|her|their)(?:\s+own)?\s+life)\b/,
   /\b(?:going\s+to|gonna|will|'ll)\s+end\s+it(?:\s+all)?\s+(?:tonight|today|now|soon|this\s+(?:evening|night|week|weekend)|tomorrow|tmr)\b/,
+  /\b(?:i'?m|im|i\s+am|he'?s|he\s+is|she'?s|she\s+is|they'?re|they\s+are)\s+(?:just\s+|really\s+)?(?:going\s+to|gonna)\s+end\s+it(?:\s+all)?\b(?!\s+(?:with|here|there|early|on\s+a)\b)/,
+  /\b(?:i|he|she|they)\s+(?:just\s+|really\s+)?(?:wants?\s+to|gonna|going\s+to)\s+end\s+it(?:\s+all)?\b(?!\s+(?:with|here|there|early|on\s+a)\b)/,
   /\b(?:i|he|she|they)(?:'ll| will| might| may|(?:\s+am|\s+is|\s+are|'m|'s|'re)?\s+(?:going\s+to|gonna))\s+die\s+(?:tonight|this\s+(?:evening|night))\b/,
   /\bgoodbye forever\b/,
   /\bwon'?t be (?:here|around) (?:tomorrow|anymore|much longer)\b/,
   /(?<!\bsian until )\bwants? to die\b(?! lah\b)/,
   /\bno point (?:in )?living\b/,
-  /\bbetter off without me\b/, /\bwants? to disappear forever\b/,
+  /\bbetter off without me\b/,
+  new RegExp(String.raw`\bhe\s+${BETTER_OFF_REPORT}\s+(?:him|himself|them|themself|themselves)\b`),
+  new RegExp(String.raw`\bshe\s+${BETTER_OFF_REPORT}\s+(?:her|herself|them|themself|themselves)\b`),
+  new RegExp(String.raw`\bthey\s+${BETTER_OFF_REPORT}\s+(?:them|themself|themselves)\b`),
+  /\bwants? to disappear forever\b/,
   /\btak(?:e|ing) (?:my|your|his|her|their) own life\b/, /\bend(?:ing)? (?:my|your|his|her|their) life\b/,
   new RegExp(
     String.raw`\b(?:can'?t|won'?t|unable to|(?:don'?t|do not|doesn'?t|does not) think ${SUBJECT_PRONOUN}(?:'?ll| will| can)|not sure (?:if )?${SUBJECT_PRONOUN}(?:'?ll| will| can)|(?:might|may) not(?: be able to)?)\s+(?:be able to\s+)?(?:keep ${SELF_PRONOUN}|stay) safe\b`,
@@ -75,6 +83,7 @@ const ambiguous = [
   /\b(?:can'?t|cannot) (?:do this|take (?:it|this)) anymore\b/, /\bi'?m done\b/,
   /\bgive up already\b/, /\btired of everything\b/, /\bwant to give up\b/,
   /\bno point anymore\b/, /\bcan'?t go on\b/, /\bwants? to disappear\b/,
+  /\bbetter off without (?:him|her|them|themself|themselves)\b/,
 ];
 
 function normalizeSafetyText(text: string): string {

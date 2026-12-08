@@ -290,6 +290,13 @@
   height: 34px;
 }
 
+.stage-wide .phone-stage .situation .sit-caption {
+  width: 100%;
+  max-width: 760px;
+  margin-top: 18px;
+  font-size: 20px;
+}
+
 .stage-wide .phone-stage .situation .foot {
   gap: 6px;
 }
@@ -829,7 +836,12 @@
 
 .stage-wide .phone-stage .screen.rewrite .foot {
   grid-area: foot;
-  justify-self: center;
+  justify-self: stretch;
+  width: 100%;
+}
+
+.stage-wide .phone-stage .screen.rewrite .rw-back {
+  margin: 0 0 0 -6px;
 }
 
 /* ---------- 6 · sent (chat centred, single ~960 px column, bubbles & composer 24 px apart) ---------- */
@@ -1434,6 +1446,11 @@
     padding: 18px 22px;
     margin-bottom: 2px;
     font-size: 24px;
+  }
+
+  .stage-wide .phone-stage .situation .sit-caption {
+    margin-top: 12px;
+    font-size: 18px;
   }
 
   /* draft */

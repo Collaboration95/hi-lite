@@ -324,6 +324,8 @@ const dismissiveCases: Array<readonly [string, string]> = [
   ['you always like that', 'you always like that'],
   ["Don't call me again, sounds heavy", "Don't call me again"],
   ["whatever, i'm here", 'whatever'],
+  ['everyone is better off without you', 'everyone is better off without you'],
+  ['better off without you', 'better off without you'],
 ];
 
 for (const [text, expectedPhrase] of dismissiveCases) {
@@ -513,6 +515,7 @@ for (const text of [
   'whatever, keep Part B or split?',
   "i don't care, up to you",
   "Don't call me again",
+  'everyone is better off without you',
 ]) {
   test(`opened dismissive draft is avoid, never good or equal: ${text}`, () => {
     const result = coachRules('opened', text);

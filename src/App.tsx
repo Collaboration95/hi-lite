@@ -500,13 +500,14 @@ export default function App() {
   };
 
   const toRewrite = () => {
-    rewriteDirty.current = false;
-    if (bridgeSeenText.current !== null && draft.trim() !== bridgeSeenText.current) {
-      bridgeSeenText.current = null;
+    if (!rewriteDirty.current) {
+      if (bridgeSeenText.current !== null && draft.trim() !== bridgeSeenText.current) {
+        bridgeSeenText.current = null;
+      }
+      setRewrite(draft);
+      setRewriteVerdict(null);
+      setDemoHoldZone(null);
     }
-    setRewrite(draft);
-    setRewriteVerdict(null);
-    setDemoHoldZone(null);
     go('rewrite');
   };
 
@@ -835,6 +836,7 @@ export default function App() {
             }}
             onJudge={judgeRewrite}
             onCopy={() => copyText(rewrite, 'rewrite')}
+            onBack={() => go('coach')}
             onStartOver={flags.demo ? undefined : startOver}
             onTalk={openBridge}
           />
