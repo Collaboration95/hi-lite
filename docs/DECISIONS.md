@@ -41,3 +41,6 @@ The audited wireframe sets layout and copy. Style follows Prompt Fu (golden refe
 
 ## D6 · Stage mode for projector and video (R3)
 2026-12-08 22:20 SGT. Sol (5/10 projector) and Astra both flag that the phone frame uses ~21% of a 1080p frame. Pick: keep the phone frame as the honest default and for "it's on your phone" shots; add a wide **stage mode** at ≥1200 px (and `?stage=1`) that drops the bezel for a centred ~1080 px canvas, two columns on coach/rewrite/sent, key quotes 42–46 px, cue titles 44 px, labels ≥24 px. CSS-only over the R2 DOM, so it lands in R3 after R2 settles the markup. Video uses stage mode for the wow beats, no zoom.
+
+## D7 · Local-first loop (user directive, 21:58 SGT)
+Audits, judges, screenshots and fixes run against a local preview (`npm run build && npx vite preview --port 5181`, or `npm run dev`), not the live server. Deploy with `deploy/deploy.sh` only at milestones: every 2–3 green rounds and once before media (~06:30). After the final build: one UAT pass on the live URL (full flow, bridge, live AI, phone + desktop), logged in docs/LOOP.md. Media is recorded from local or live, whichever is crisper, matching the final build.
