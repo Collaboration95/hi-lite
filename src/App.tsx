@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { checkRewrite, classify, coachDraft, getFlags, logCopy, looksPasted, shouldOpenClearRiskBridge } from './engine';
 import { DEMO, DEMO_OPENED } from './moves';
-import { pop } from './sound';
+import { pop, stopAllSounds } from './sound';
 import { demoFor, resolveStartState, SCREENS } from './startState';
 import type { BeamZone, CoachResult, Screen, SituationId } from './types';
 import CrisisBridge from './components/CrisisBridge';
@@ -116,6 +116,7 @@ export default function App() {
   const [sentNod, setSentNod] = useState(init.sentNod);
   const [demoSent, setDemoSent] = useState(false);
   const [bridge, setBridge] = useState(init.bridge);
+  const [bridgeReturn, setBridgeReturn] = useState(false);
   const [privacy, setPrivacy] = useState(false);
   const [demoTyping, setDemoTyping] = useState(false);
 
@@ -198,14 +199,17 @@ export default function App() {
           window.history.back();
           return;
         }
+        setBridgeReturn(bridgeRef.current && !nextBridge);
         setBridge(nextBridge);
         setPrivacy(nextPrivacy);
         setScreen(st.screen);
         return;
       }
       if (bridgeRef.current) {
+        setBridgeReturn(true);
         setBridge(false);
       } else if (privacyRef.current) {
+        setBridgeReturn(false);
         setPrivacy(false);
       }
     };
@@ -217,6 +221,7 @@ export default function App() {
   // Crisis bridge is still and silent — no animation, no sound.
   // Remember what opened it (including textarea caret) so focus returns there when it closes.
   const openBridge = useCallback(() => {
+    stopAllSounds();
     stopDemoTyping();
     clearCopyTimer();
     bridgeOpener.current = captureFocus();
@@ -228,10 +233,12 @@ export default function App() {
         window.location.href,
       );
     }
+    setBridgeReturn(false);
     setBridge(true);
   }, [stopDemoTyping, clearCopyTimer]);
 
   const closeBridge = useCallback(() => {
+    setBridgeReturn(true);
     setBridge(false);
     window.history.replaceState(
       { screen: screenRef.current, bridge: false, privacy: privacyRef.current, idx: historyIdxRef.current } satisfies HistoryState,
@@ -252,6 +259,7 @@ export default function App() {
         window.location.href,
       );
     }
+    setBridgeReturn(false);
     setPrivacy(true);
   }, [stopDemoTyping, clearCopyTimer]);
 
@@ -307,6 +315,7 @@ export default function App() {
       stopDemoTyping();
       clearCopyTimer();
       const changed = s !== screenRef.current || bridgeRef.current || privacyRef.current;
+      setBridgeReturn(false);
       setBridge(false);
       setPrivacy(false);
       setScreen(s);
@@ -603,6 +612,7 @@ export default function App() {
       case 'situation':
         body = (
           <SituationScreen
+            skipEnter={bridgeReturn}
             onPick={pickSituation}
             onUnsafe={openBridge}
             onPractice={() => go('practice')}

@@ -439,18 +439,55 @@ export default function CoachScreen({
 
       const frames: Keyframe[] = [];
       const barList: Bar[] = [];
-      let acc = 0;
-      rects.forEach((r, i) => {
+      const wrapCount = Math.max(0, rects.length - 1);
+      if (wrapCount === 0) {
+        const r = rects[0];
         const a = tipTo(r.x, lineY(r));
         const b = tipTo(r.x + r.w, lineY(r));
-        const o0 = acc / total;
-        const dur = (r.w / total) * sweepMs;
-        barList.push({ ...barFor(paperRects[i] ?? r, bdPaper), key: `${keyPrefix}-${i}`, delay: o0 * sweepMs, dur });
-        acc += r.w;
-        const o1 = acc / total;
-        frames.push({ transform: tr(a.x, a.y, sweepScale), offset: i === 0 ? 0 : Math.min(1, o0 + 0.001) });
-        frames.push({ transform: tr(b.x, b.y, sweepScale), offset: o1 });
-      });
+        barList.push({ ...barFor(paperRects[0] ?? r, bdPaper), key: `${keyPrefix}-0`, delay: 0, dur: sweepMs });
+        frames.push({ transform: tr(a.x, a.y, sweepScale), offset: 0 });
+        frames.push({ transform: tr(b.x, b.y, sweepScale), offset: 1 });
+      } else {
+        // Reserve a short eased hop on each line wrap and hold the next lime segment until touchdown.
+        const hopMs = Math.min(110, Math.round((sweepMs * 0.34) / wrapCount));
+        const drawMs = Math.max(60, sweepMs - hopMs * wrapCount);
+        const HOP_STEPS = 6;
+        let tCursor = 0;
+        let prevEnd: { x: number; y: number } | null = null;
+        rects.forEach((r, i) => {
+          const a = tipTo(r.x, lineY(r));
+          const b = tipTo(r.x + r.w, lineY(r));
+          if (prevEnd) {
+            const hopStart = tCursor;
+            const hopLift = Math.min(8, Math.max(4, Math.abs(a.y - prevEnd.y) * 0.2));
+            for (let step = 1; step < HOP_STEPS; step++) {
+              const p = step / HOP_STEPS;
+              const ease = p * p * (3 - 2 * p);
+              const hx = prevEnd.x + (a.x - prevEnd.x) * ease;
+              const hy = prevEnd.y + (a.y - prevEnd.y) * ease - Math.sin(p * Math.PI) * hopLift;
+              frames.push({
+                transform: tr(hx, hy, sweepScale),
+                offset: Math.min(1, (hopStart + hopMs * p) / sweepMs),
+              });
+            }
+            tCursor += hopMs;
+          }
+          const segDur = (r.w / total) * drawMs;
+          barList.push({
+            ...barFor(paperRects[i] ?? r, bdPaper),
+            key: `${keyPrefix}-${i}`,
+            delay: tCursor,
+            dur: segDur,
+          });
+          frames.push({ transform: tr(a.x, a.y, sweepScale), offset: Math.min(1, tCursor / sweepMs) });
+          tCursor += segDur;
+          frames.push({
+            transform: tr(b.x, b.y, sweepScale),
+            offset: i === rects.length - 1 ? 1 : Math.min(1, tCursor / sweepMs),
+          });
+          prevEnd = b;
+        });
+      }
 
       // Start lime stroke, marker travel, and squeak together at exact first contact.
       squeak(soundScale);
@@ -558,18 +595,20 @@ export default function CoachScreen({
                 const nibH = (BEAM_NIB_W * 150) / 140;
                 return { x: A.x + A.w / 2 - BEAM_NIB_W / 2, y: A.y + A.h - 5 - nibH, w: BEAM_NIB_W, h: nibH };
               })();
+          const sx = last.x + (last.w - FLY_W) / 2;
+          const sy = last.y + (last.h - H) / 2;
           const destX = targetBox.x + (targetBox.w - FLY_W) / 2;
           const destY = targetBox.y + (targetBox.h - H) / 2;
           const startScale = last.w / FLY_W;
           const scl = targetBox.w / FLY_W;
+          const hopStart = `${tr(sx, sy)} scale(${startScale.toFixed(3)})`;
+          setFlyAt(hopStart);
           setFlyPose('hop');
           await nextFrame();
           if (dead || !flyer.current) return;
-          const sx = last.x + (last.w - FLY_W) / 2;
-          const sy = last.y + (last.h - H) / 2;
           flyer.current.animate(
             [
-              { transform: `${tr(sx, sy)} scale(${startScale.toFixed(3)})` },
+              { transform: hopStart },
               {
                 transform: `${tr((sx + destX) / 2, Math.min(sy, destY) - 24)} scale(${((startScale + scl) / 2).toFixed(3)})`,
                 offset: 0.45,
@@ -672,9 +711,6 @@ export default function CoachScreen({
       // 4 · hop around the right margin down to hold up one move card (+ CTA reveals together)
       if (slot.current) {
         const S = relTo(slot.current.getBoundingClientRect(), rootEl);
-        setFlyPose('hop');
-        await nextFrame();
-        if (dead || !flyer.current) return;
         const sx = last.x + (last.w - FLY_W) / 2;
         const sy = last.y + (last.h - H) / 2;
         const destX = S.x + (S.w - FLY_W) / 2;
@@ -682,9 +718,14 @@ export default function CoachScreen({
         const midX = Math.max(sx, P.x + P.w - FLY_W * 0.45);
         const startScale = last.w / FLY_W;
         const scl = S.w / FLY_W;
+        const hopStart = `${tr(sx, sy)} scale(${startScale.toFixed(3)})`;
+        setFlyAt(hopStart);
+        setFlyPose('hop');
+        await nextFrame();
+        if (dead || !flyer.current) return;
         flyer.current.animate(
           [
-            { transform: `${tr(sx, sy)} scale(${startScale.toFixed(3)})` },
+            { transform: hopStart },
             {
               transform: `${tr(midX, Math.min(sy, destY))} scale(${((startScale + scl) / 2).toFixed(3)})`,
               offset: 0.45,
@@ -997,6 +1038,7 @@ export default function CoachScreen({
 
       {flyPose && (
         <div
+          key={flyPose === 'sweep' ? 'sweep' : 'upright'}
           ref={flyer}
           className={`coach-flyer${flyPose === 'sweep' ? ' is-sweeping' : ''}`}
           style={{ width: flyPose === 'sweep' ? SWEEP_W : FLY_W, transform: flyAt }}

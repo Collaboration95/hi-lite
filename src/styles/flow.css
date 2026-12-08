@@ -167,10 +167,8 @@
 }
 
 .rewrite .rw-nod-line {
-  margin: 0;
-  min-height: 0;
-  height: 0;
-  overflow: hidden;
+  margin: 12px 0 0;
+  min-height: 24px;
   font-size: 17px;
   font-weight: 600;
   line-height: 1.3;
@@ -179,10 +177,8 @@
 }
 
 .rewrite .rw-nod-line.is-shown {
-  height: auto;
   min-height: 24px;
   margin-top: 12px;
-  overflow: visible;
 }
 
 .rewrite .rw-nod-line span {
@@ -199,7 +195,7 @@
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  margin-top: 22px;
+  margin-top: 14px;
 }
 
 .rewrite .rw-nod-line.is-shown + .rw-actions {
@@ -207,7 +203,7 @@
 }
 
 .rewrite.rw-opened .rw-actions {
-  margin-top: 16px;
+  margin-top: 12px;
 }
 
 .rewrite.rw-opened .rw-nod-line.is-shown + .rw-actions {
@@ -310,10 +306,45 @@
   letter-spacing: 0.01em;
 }
 
+.sent .sent-reply-slot {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  justify-items: start;
+  align-self: stretch;
+  min-height: 92px;
+}
+
+.sent .sent-reply-slot > * {
+  grid-area: 1 / 1;
+}
+
+.sent .sent-reply-slot .bubble.typing {
+  position: relative;
+  z-index: 1;
+}
+
+.sent .sent-reply-slot .bubble.typing.is-exiting {
+  animation: sent-dots-out 0.14s ease-out both;
+  pointer-events: none;
+}
+
+@keyframes sent-dots-out {
+  0%,
+  35% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
 .sent .sent-reply {
+  position: relative;
+  z-index: 2;
   display: flex;
   flex-direction: column;
-  align-self: flex-start;
+  align-self: start;
   max-width: 86%;
   animation: reply-in 0.4s ease-out both;
 }

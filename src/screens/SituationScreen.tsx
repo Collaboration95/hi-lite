@@ -21,6 +21,7 @@ function WarningIcon() {
 }
 
 interface Props {
+  skipEnter?: boolean;
   onPick: (id: SituationId) => void;
   onUnsafe: () => void;
   onPractice: () => void;
@@ -28,11 +29,11 @@ interface Props {
   onTalk: () => void;
 }
 
-export default function SituationScreen({ onPick, onUnsafe, onPractice, onPrivacy, onTalk }: Props) {
+export default function SituationScreen({ skipEnter = false, onPick, onUnsafe, onPractice, onPrivacy, onTalk }: Props) {
   return (
     <section className="screen situation" data-testid="screen-situation" aria-label="pick the situation">
       <div className="sit-head">
-        <Mascot pose="peek" className="sit-mascot enter-hop" />
+        <Mascot pose="peek" className={skipEnter ? 'sit-mascot' : 'sit-mascot enter-hop'} />
         <h1 className="display">what happened?</h1>
         <p className="sub">pick one. get a cue on your reply.</p>
       </div>
