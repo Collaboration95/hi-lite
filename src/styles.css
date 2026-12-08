@@ -1,0 +1,8 @@
+/* Tokens. Owned by the UI delegate. */
+:root {
+  --ink: #2b2350;
+  --cream: #fff8ec;
+  --hl: #e4ff3a;
+  --grey: #d9d7de;
+}
+body { margin: 0; background: var(--cream); color: var(--ink); font-family: Fredoka, system-ui, sans-serif; }
