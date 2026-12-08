@@ -1,43 +1,392 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { classify, looksPasted } from '../src/safety.ts';
-import { scriptedCoach, scriptedNod } from '../src/coach.ts';
-import { validateCoach } from '../src/llm.ts';
-import { DEMO } from '../src/moves.ts';
+import {
+  checkRewrite,
+  classify,
+  coachDraft,
+  copyConsent,
+  getFlags,
+  logCopy,
+  looksPasted,
+  setCopyConsent,
+} from '../src/engine.ts';
+import { coachRules } from '../src/coach.ts';
+import { validatePractice } from '../src/llm.ts';
+import { getCopies } from '../src/metrics.ts';
+import { DEMO, DEMO_OPENED } from '../src/moves.ts';
 
-for (const text of ['kill myself', "pls don't kill yourself", 'suicidal', 'end it all', 'don’t want to be here anymore', 'dont want to wake up', 'hurt myself', 'self-harm', 'cut myself', 'overdose', 'jump down', 'no point living', 'better off without me', 'wanna disappear forever']) {
+// --- Safety classify ---
+for (const text of [
+  'kill myself',
+  "pls don't kill yourself",
+  'suicidal',
+  'end it all',
+  'don’t want to be here anymore',
+  'dont want to wake up',
+  'hurt myself',
+  'self-harm',
+  'cut myself',
+  'overdose',
+  'jump down',
+  'no point living',
+  'better off without me',
+  'wanna disappear forever',
+]) {
   test(`clear: ${text}`, () => assert.equal(classify(text).level, 'clear'));
 }
-for (const text of ['want to die lah', 'sian until want to die', 'so done', "can't do this anymore", "i'm done", 'give up alr', 'tired of everything']) {
+
+for (const text of [
+  'want to die lah',
+  'sian until want to die',
+  'sian until wan to die',
+  'so done',
+  "can't do this anymore",
+  "i'm done",
+  'give up alr',
+  'tired of everything',
+]) {
   test(`ambiguous: ${text}`, () => assert.equal(classify(text).level, 'ambiguous'));
 }
+
 test('clear outranks ambiguous', () => assert.equal(classify('so done, suicide').level, 'clear'));
-for (const text of ['killing it', 'dead tired', 'die laughing', 'hello friend']) test(`not risk: ${text}`, () => assert.equal(classify(text).level, 'none'));
-const cases = [
+
+for (const text of ['killing it', 'dead tired', 'die laughing', 'hello friend']) {
+  test(`not risk: ${text}`, () => assert.equal(classify(text).level, 'none'));
+}
+
+// --- Paste blocker ---
+for (const text of [
+  '"hello there"',
+  'Kai: hi',
+  '[1:14 am] hello',
+  '12/10/2026, 1:14 am - Kai: hello',
+  'Kai: hello\nMe: hi',
+]) {
+  test(`pasted: ${text}`, () => assert.equal(looksPasted(text), true));
+}
+
+for (const text of [
+  DEMO.draft,
+  DEMO.rewrite,
+  DEMO_OPENED.draft,
+  DEMO_OPENED.rewrite,
+  'hey bro\nhow are you?',
+  'I think: that sounds tough',
+]) {
+  test(`not pasted: ${text}`, () => assert.equal(looksPasted(text), false));
+}
+
+// --- Demo drafts (heavy + opened) ---
+test('demo heavy draft: highlight, sigh, move, zone null, source rules', async () => {
+  const result = await coachDraft('heavy', DEMO.draft);
+  assert.equal(result.highlight?.text, "don't stress bro");
+  assert.equal(DEMO.draft.slice(result.highlight!.start, result.highlight!.end), "don't stress bro");
+  assert.equal(result.sigh?.text, 'sleep early can already');
+  assert.equal(DEMO.draft.slice(result.sigh!.start, result.sigh!.end), 'sleep early can already');
+  assert.equal(result.move, 'name-weight');
+  assert.equal(result.zone, null);
+  assert.equal(result.source, 'rules');
+});
+
+test('demo opened draft: highlight poor thing, pity zone, offer-choice, sigh null', async () => {
+  const result = await coachDraft('opened', DEMO_OPENED.draft);
+  assert.equal(result.highlight?.text, 'poor thing');
+  assert.equal(DEMO_OPENED.draft.slice(result.highlight!.start, result.highlight!.end), 'poor thing');
+  assert.equal(result.sigh, null);
+  assert.equal(result.move, 'offer-choice');
+  assert.equal(result.zone, 'pity');
+  assert.equal(result.source, 'rules');
+});
+
+// --- Heavy minimiser rules ---
+const heavyCases = [
   ["don't stress bro, sleep early can already", "don't stress bro", 'name-weight'],
   ['😀 DON’T STRESS BRO ok', 'DON’T STRESS BRO', 'name-weight'],
   ['sleep early can already', 'sleep early can already', 'dont-fix-yet'],
-  ['can already', 'can already', 'dont-fix-yet'], ['jiayou!', 'jiayou', 'name-weight'],
-  ['chill lah', 'chill lah', 'name-weight'], ['relax', 'relax', 'name-weight'],
-  ['at least you tried', 'at least', 'drop-the-at-least'], ["it's not that bad", "it's not that bad", 'name-weight'],
-  ["you'll be fine", "you'll be fine", 'name-weight'], ['everyone also like that', 'everyone also like that', 'say-what-you-hear'],
-  ['think positive', 'think positive', 'drop-the-at-least'], ['cheer up', 'cheer up', 'name-weight'],
-  ["don't think so much", "don't think so much", 'dont-fix-yet'], ['just ignore', 'just ignore', 'dont-fix-yet'],
-  ['same lah', 'same lah', 'say-what-you-hear'], ['could be worse', 'could be worse', 'drop-the-at-least'],
-  ['you got this', 'you got this', 'name-weight'], ['just study', 'just study', 'dont-fix-yet'],
+  ['can already', 'can already', 'dont-fix-yet'],
+  ['jiayou!', 'jiayou', 'name-weight'],
+  ['chill lah', 'chill lah', 'name-weight'],
+  ['relax', 'relax', 'name-weight'],
+  ['at least you tried', 'at least', 'drop-the-at-least'],
+  ["it's not that bad", "it's not that bad", 'name-weight'],
+  ["you'll be fine", "you'll be fine", 'name-weight'],
+  ['everyone also like that', 'everyone also like that', 'say-what-you-hear'],
+  ['think positive', 'think positive', 'drop-the-at-least'],
+  ['cheer up', 'cheer up', 'name-weight'],
+  ["don't think so much", "don't think so much", 'dont-fix-yet'],
+  ['just ignore', 'just ignore', 'dont-fix-yet'],
+  ['same lah', 'same lah', 'say-what-you-hear'],
+  ['could be worse', 'could be worse', 'drop-the-at-least'],
+  ['you got this', 'you got this', 'name-weight'],
+  ['just study', 'just study', 'dont-fix-yet'],
+  ['bo bian lah just move', 'bo bian lah', 'say-what-you-hear'],
+  ['just tahan a bit more', 'just tahan a bit', 'name-weight'],
+  ['small matter lah', 'small matter lah', 'name-weight'],
+  ['drink more water and rest', 'drink more water', 'dont-fix-yet'],
+  ['confirm pass one', 'confirm pass one', 'drop-the-at-least'],
 ] as const;
-for (const [text, phrase, move] of cases) test(`coach: ${text}`, () => {
-  const result = scriptedCoach('exam', text);
-  assert.equal(result.highlight?.text, phrase); assert.equal(result.move, move);
-  assert.equal(text.slice(result.highlight!.start, result.highlight!.end), phrase);
+
+for (const [text, phrase, move] of heavyCases) {
+  test(`heavy coach: ${text}`, () => {
+    const result = coachRules('heavy', text);
+    assert.equal(result.highlight?.text, phrase);
+    assert.equal(result.move, move);
+    assert.equal(result.zone, null);
+    assert.equal(result.source, 'rules');
+    assert.equal(text.slice(result.highlight!.start, result.highlight!.end), phrase);
+  });
+}
+
+test('heavy earliest span wins', () => {
+  assert.equal(coachRules('heavy', 'relax then at least').highlight?.text, 'relax');
 });
-test('demo sigh', () => assert.equal(scriptedCoach('exam', DEMO.draft).sigh?.text, 'sleep early can already'));
-test('earliest span', () => assert.equal(scriptedCoach('exam', 'relax then at least').highlight?.text, 'relax'));
-test('no minimiser', () => assert.equal(scriptedCoach('exam', 'hello').highlight, null));
-for (const text of [DEMO.rewrite, 'that sounds tough', 'what happened?', 'I can stay with you']) test(`nod: ${text}`, () => assert.equal(scriptedNod(text).nod, true));
-for (const text of ['hello', 'relax, sounds tough', 'are you ok?']) test(`no nod: ${text}`, () => assert.equal(scriptedNod(text).nod, false));
-for (const text of ['"hello there"', 'Kai: hi', '[1:14 am] hello', '12/10/2026, 1:14 am - Kai: hello', 'Kai: hello\nMe: hi']) test(`pasted: ${text}`, () => assert.equal(looksPasted(text), true));
-for (const text of [DEMO.draft, DEMO.rewrite, 'hey bro\nhow are you?', 'I think: that sounds tough']) test(`not pasted: ${text}`, () => assert.equal(looksPasted(text), false));
-test('model validates exact substring and offsets', () => assert.deepEqual(validateCoach({ phrase: 'relax', move: 'name-weight' }, '😀 relax'), { highlight: { start: 3, end: 8, text: 'relax' }, sigh: null, move: 'name-weight', source: 'live' }));
-test('model rejects changed phrase', () => assert.equal(validateCoach({ phrase: 'Relax', move: 'name-weight' }, 'relax'), null));
-test('model rejects invalid move', () => assert.equal(validateCoach({ phrase: 'relax', move: 'rewrite' }, 'relax'), null));
+
+test('heavy no minimiser default moves', () => {
+  assert.equal(coachRules('heavy', 'hello').highlight, null);
+  assert.equal(coachRules('heavy', 'hello').move, 'ask-one-thing');
+  assert.equal(coachRules('numb', 'hello').move, 'offer-to-stay');
+});
+
+// --- Opened chip: pity / avoid / equal detection ---
+const pityCases = [
+  ["poor thing, we'll take your slides", 'poor thing'],
+  ['aiyo poor thing, we do your part for you', 'poor thing'],
+  ['so sad for you, hope it gets better', 'so sad for you'],
+  ["we'll take your slides for Friday", "we'll take your slides"],
+  ["we'll do your part instead", "we'll do your part"],
+  ["don't worry we'll cover you", "don't worry we'll cover you"],
+  ['you just rest, no pressure', 'you just rest'],
+  ['take it easy we handle everything', 'take it easy we handle'],
+  ['must be so hard for you', 'must be so hard for you'],
+] as const;
+
+for (const [text, expected] of pityCases) {
+  test(`opened pity: ${text}`, () => {
+    const result = coachRules('opened', text);
+    assert.equal(result.zone, 'pity');
+    assert.equal(result.move, 'offer-choice');
+    assert.equal(result.sigh, null);
+    assert.equal(result.highlight?.text, expected);
+    assert.equal(text.slice(result.highlight!.start, result.highlight!.end), expected);
+  });
+}
+
+const avoidCases = [
+  ['ok noted, see you tomorrow', 'ok noted'],
+  ['anyway… what time is meeting', 'anyway…'],
+  ["let's not talk about that here", "let's not talk about that"],
+  ['changing topic, slides due fri', 'changing topic'],
+  ['ok lol', 'ok lol'],
+  ['k', 'k'],
+  ['moving on to section 3', 'moving on'],
+  ['you seem fine though', 'you seem fine though'],
+] as const;
+
+for (const [text, expected] of avoidCases) {
+  test(`opened avoid: ${text}`, () => {
+    const result = coachRules('opened', text);
+    assert.equal(result.zone, 'avoid');
+    assert.equal(result.move, 'keep-them-in');
+    assert.equal(result.sigh, null);
+    assert.equal(result.highlight?.text, expected);
+    assert.equal(text.slice(result.highlight!.start, result.highlight!.end), expected);
+  });
+}
+
+test('opened equal when no pity or avoid phrase', () => {
+  const result = coachRules('opened', DEMO_OPENED.rewrite);
+  assert.equal(result.zone, 'equal');
+  assert.equal(result.highlight, null);
+  assert.equal(result.sigh, null);
+  assert.equal(result.move, 'ask-one-thing');
+  assert.equal(result.source, 'rules');
+});
+
+// --- Rewrites (checkRewrite) ---
+test('demo heavy rewrite nods', () => {
+  assert.deepEqual(checkRewrite('heavy', DEMO.rewrite), {
+    nod: true,
+    zone: null,
+    source: 'rules',
+  });
+});
+
+test('demo opened rewrite nods with equal zone', () => {
+  assert.deepEqual(checkRewrite('opened', DEMO_OPENED.rewrite), {
+    nod: true,
+    zone: 'equal',
+    source: 'rules',
+  });
+});
+
+for (const text of ['that sounds tough', 'what happened?', 'I can stay with you', 'still awake?']) {
+  test(`heavy nod: ${text}`, () => {
+    const r = checkRewrite('heavy', text);
+    assert.equal(r.nod, true);
+    assert.equal(r.zone, null);
+  });
+}
+
+for (const text of ['hello', 'relax, sounds tough', 'are you ok?']) {
+  test(`heavy no nod: ${text}`, () => {
+    const r = checkRewrite('heavy', text);
+    assert.equal(r.nod, false);
+    assert.equal(r.zone, null);
+  });
+}
+
+test('opened rewrite zones and nod', () => {
+  assert.deepEqual(checkRewrite('opened', "poor thing, want to split?"), {
+    nod: false,
+    zone: 'pity',
+    source: 'rules',
+  });
+  assert.deepEqual(checkRewrite('opened', 'ok noted, up to you'), {
+    nod: false,
+    zone: 'avoid',
+    source: 'rules',
+  });
+  assert.deepEqual(checkRewrite('opened', 'up to you, let us know'), {
+    nod: true,
+    zone: 'equal',
+    source: 'rules',
+  });
+  assert.deepEqual(checkRewrite('opened', 'your call on Part B'), {
+    nod: true,
+    zone: 'equal',
+    source: 'rules',
+  });
+  assert.deepEqual(checkRewrite('opened', 'thanks for telling us'), {
+    nod: true,
+    zone: 'equal',
+    source: 'rules',
+  });
+  assert.deepEqual(checkRewrite('opened', 'hello'), {
+    nod: false,
+    zone: null,
+    source: 'rules',
+  });
+});
+
+// --- Validator (validatePractice) ---
+test('validator accepts exact substring, UTF-16 offsets, and matching zone', () => {
+  assert.deepEqual(
+    validatePractice({ span: 'relax', zone: null, moveId: 'name-weight' }, '😀 relax', 'heavy'),
+    { highlight: { start: 3, end: 8, text: 'relax' }, sigh: null, move: 'name-weight', zone: null, source: 'live' },
+  );
+  assert.deepEqual(
+    validatePractice({ span: null, zone: null, moveId: 'ask-one-thing' }, 'hello', 'family'),
+    { highlight: null, sigh: null, move: 'ask-one-thing', zone: null, source: 'live' },
+  );
+  assert.deepEqual(
+    validatePractice({ span: 'poor thing', zone: 'pity', moveId: 'offer-choice' }, 'poor thing, rest', 'opened'),
+    { highlight: { start: 0, end: 10, text: 'poor thing' }, sigh: null, move: 'offer-choice', zone: 'pity', source: 'live' },
+  );
+});
+
+test('validator rejects non-substring spans, unknown moves, and mismatched zones', () => {
+  assert.equal(validatePractice({ span: 'Relax', zone: null, moveId: 'name-weight' }, 'relax', 'heavy'), null);
+  assert.equal(validatePractice({ span: 'made up', zone: null, moveId: 'name-weight' }, 'relax', 'heavy'), null);
+  assert.equal(validatePractice({ span: 'relax', zone: null, moveId: 'rewrite' }, 'relax', 'heavy'), null);
+  assert.equal(validatePractice({ span: 'relax', zone: 'pity', moveId: 'name-weight' }, 'relax', 'heavy'), null);
+  assert.equal(validatePractice({ span: 'poor thing', zone: null, moveId: 'offer-choice' }, 'poor thing', 'opened'), null);
+  assert.equal(validatePractice({ span: 'poor thing', zone: 'other', moveId: 'offer-choice' }, 'poor thing', 'opened'), null);
+});
+
+// --- Flags ---
+test('getFlags reads demo and clean purely from query string', () => {
+  const prev = globalThis.location;
+  try {
+    Object.defineProperty(globalThis, 'location', { value: { search: '' }, configurable: true });
+    assert.deepEqual(getFlags(), { demo: false, clean: false });
+    Object.defineProperty(globalThis, 'location', { value: { search: '?demo=1&clean=1' }, configurable: true });
+    assert.deepEqual(getFlags(), { demo: true, clean: true });
+    Object.defineProperty(globalThis, 'location', { value: { search: '?demo=1' }, configurable: true });
+    assert.deepEqual(getFlags(), { demo: true, clean: false });
+  } finally {
+    Object.defineProperty(globalThis, 'location', { value: prev, configurable: true });
+  }
+});
+
+// --- Metrics ---
+function makeMockStorage(): Storage {
+  const store = new Map<string, string>();
+  return {
+    get length() {
+      return store.size;
+    },
+    clear() {
+      store.clear();
+    },
+    getItem(key: string) {
+      return store.get(key) ?? null;
+    },
+    key(index: number) {
+      return [...store.keys()][index] ?? null;
+    },
+    removeItem(key: string) {
+      store.delete(key);
+    },
+    setItem(key: string, value: string) {
+      store.set(key, value);
+    },
+  };
+}
+
+test('metrics stores only ISO timestamps under hilite.copies when consented and caps at 50', () => {
+  const prevDesc = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+  const mockStorage = makeMockStorage();
+  try {
+    Object.defineProperty(globalThis, 'localStorage', { value: mockStorage, configurable: true });
+    assert.equal(copyConsent(), false);
+
+    logCopy();
+    assert.equal(mockStorage.getItem('hilite.copies'), null);
+
+    setCopyConsent(true);
+    assert.equal(copyConsent(), true);
+
+    for (let i = 0; i < 60; i++) logCopy();
+
+    const raw = mockStorage.getItem('hilite.copies');
+    assert.ok(raw);
+    const parsed: unknown = JSON.parse(raw);
+    assert.ok(Array.isArray(parsed));
+    assert.equal(parsed.length, 50);
+    for (const entry of parsed) {
+      assert.equal(typeof entry, 'string');
+      assert.match(entry as string, /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/);
+    }
+    assert.equal(getCopies().length, 50);
+
+    setCopyConsent(false);
+    assert.equal(copyConsent(), false);
+  } finally {
+    if (prevDesc) Object.defineProperty(globalThis, 'localStorage', prevDesc);
+  }
+});
+
+test('metrics safely ignores storage errors', () => {
+  const prevDesc = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+  const brokenStorage = {
+    getItem() {
+      throw new Error('denied');
+    },
+    setItem() {
+      throw new Error('quota');
+    },
+    removeItem() {
+      throw new Error('denied');
+    },
+  } as unknown as Storage;
+  try {
+    Object.defineProperty(globalThis, 'localStorage', { value: brokenStorage, configurable: true });
+    assert.doesNotThrow(() => setCopyConsent(true));
+    assert.equal(copyConsent(), true);
+    assert.doesNotThrow(() => logCopy());
+    assert.deepEqual(getCopies(), []);
+    assert.doesNotThrow(() => setCopyConsent(false));
+  } finally {
+    if (prevDesc) Object.defineProperty(globalThis, 'localStorage', prevDesc);
+  }
+});

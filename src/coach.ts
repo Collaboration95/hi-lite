@@ -1,34 +1,181 @@
-import type { CoachResult, MoveId, NodResult, SituationId, Span } from './types.ts';
+import type { BeamZone, CoachResult, MoveId, NodResult, SituationId, Span } from './types.ts';
 
 // Ordered alternatives favour longer matches when they start at the same position.
-const phrases: Array<[RegExp, MoveId]> = [
-  [/\bdon['’]?t stress(?: bro)?\b/i, 'name-weight'],
-  [/\bsleep early(?: can already)?\b/i, 'dont-fix-yet'],
-  [/\bcan already\b/i, 'dont-fix-yet'], [/\bjiayou\b/i, 'name-weight'],
-  [/\bchill(?: lah)?\b/i, 'name-weight'], [/\brelax\b/i, 'name-weight'],
-  [/\bat least\b/i, 'drop-the-at-least'], [/\bit['’]?s not that bad\b/i, 'name-weight'],
-  [/\byou['’]?ll be fine\b/i, 'name-weight'], [/\beveryone also like that\b/i, 'say-what-you-hear'],
-  [/\bthink positive\b/i, 'drop-the-at-least'], [/\bcheer up\b/i, 'name-weight'],
-  [/\bdon['’]?t think so much\b/i, 'dont-fix-yet'], [/\bjust ignore\b/i, 'dont-fix-yet'],
-  [/\bsame lah\b/i, 'say-what-you-hear'], [/\bcould be worse\b/i, 'drop-the-at-least'],
-  [/\byou got this\b/i, 'name-weight'], [/\bjust study\b/i, 'dont-fix-yet'],
+const heavyPhrases: Array<[RegExp, MoveId]> = [
+  [/\b(?:don['’]?t|dont|dun) stress(?: bro| lah| sia)?\b/i, 'name-weight'],
+  [/\bsleep early(?: can already| can alr| lah)?\b/i, 'dont-fix-yet'],
+  [/\bcan already\b/i, 'dont-fix-yet'],
+  [/\bjiayou(?: lah| bro)?\b/i, 'name-weight'],
+  [/\bchill(?: lah| bro)?\b/i, 'name-weight'],
+  [/\brelax(?: lah| bro)?\b/i, 'name-weight'],
+  [/\bat least\b/i, 'drop-the-at-least'],
+  [/\bit['’]?s not that bad\b/i, 'name-weight'],
+  [/\byou['’]?ll be fine\b/i, 'name-weight'],
+  [/\beveryone also like that\b/i, 'say-what-you-hear'],
+  [/\bthink positive\b/i, 'drop-the-at-least'],
+  [/\bcheer up\b/i, 'name-weight'],
+  [/\b(?:don['’]?t|dont|dun) think so much\b/i, 'dont-fix-yet'],
+  [/\b(?:don['’]?t|dont|dun) overthink(?: lah)?\b/i, 'dont-fix-yet'],
+  [/\bjust ignore\b/i, 'dont-fix-yet'],
+  [/\bsame lah\b/i, 'say-what-you-hear'],
+  [/\bcould be worse\b/i, 'drop-the-at-least'],
+  [/\bothers have it worse\b/i, 'drop-the-at-least'],
+  [/\byou got this\b/i, 'name-weight'],
+  [/\bjust study\b/i, 'dont-fix-yet'],
+  [/\b(?:don['’]?t|dont|dun) worry(?: lah| bro)?\b/i, 'name-weight'],
+  [/\b(?:don['’]?t|dont|dun) say that(?: lah)?\b/i, 'name-weight'],
+  [/\b(?:don['’]?t|dont|dun) be sad(?: lah)?\b/i, 'name-weight'],
+  [/\bsmall matter(?: lah)?\b/i, 'name-weight'],
+  [/\bno big deal\b/i, 'name-weight'],
+  [/\bnot a big deal\b/i, 'name-weight'],
+  [/\b(?:will|confirm) pass(?: one| lah)?\b/i, 'drop-the-at-least'],
+  [/\b(?:just )?tahan(?: lah| a bit| abit)?\b/i, 'name-weight'],
+  [/\bbo bian(?: lah)?\b/i, 'say-what-you-hear'],
+  [/\bcan lah\b/i, 'name-weight'],
+  [/\bdrink more water\b/i, 'dont-fix-yet'],
+  [/\bjust rest(?: lah| early)?\b/i, 'dont-fix-yet'],
+  [/\bgo sleep(?: lah| early)?\b/i, 'dont-fix-yet'],
+  [/\boverreacting\b/i, 'say-what-you-hear'],
+  [/\bman up\b/i, 'name-weight'],
+  [/\bget over it\b/i, 'name-weight'],
+  [/\btry harder\b/i, 'dont-fix-yet'],
 ];
-function span(text: string, match: RegExpExecArray): Span {
-  return { start: match.index, end: match.index + match[0].length, text: text.slice(match.index, match.index + match[0].length) };
+
+const sighPatterns: RegExp[] = [
+  /\bsleep early can already\b/i,
+  /\bsleep early(?: can alr| lah)?\b/i,
+  /\bdrink more water\b/i,
+  /\bgo sleep(?: early| lah)?\b/i,
+  /\bjust (?:study|sleep|rest|ignore|tahan)\b/i,
+  /\byou['’]?ll be fine\b/i,
+];
+
+const pityPhrases: RegExp[] = [
+  /\bpoor thing(?: lah)?\b/i,
+  /\bso sad for you\b/i,
+  /\bfeel so bad for you\b/i,
+  /\b(?:i |we )?pity you\b/i,
+  /\bmust be so hard for you\b/i,
+  /\b(?:don['’]?t|dont|dun) worry(?:,)?\s+(?:we['’]?ll|we will|we|i['’]?ll|i will)\s+(?:cover|handle|do|take)(?:\s+(?:you|it|your\s+\w+))?\b/i,
+  /\b(?:we['’]?ll|we will|we can|we|i['’]?ll|i will)\s+(?:just\s+)?(?:take|do|handle|cover)\s+(?:your\s+(?:slides|part|work|section|half|portion)|for you|it for you)\b/i,
+  /\b(?:we['’]?ll|we will|we)\s+cover you\b/i,
+  /\byou just rest(?: lah)?\b/i,
+  /\bjust rest(?:,)?\s+(?:we|i)(?:['’]?ll)?\s+(?:handle|got|do|cover)(?:\s+(?:it|this|you))?\b/i,
+  /\btake it easy(?:,)?\s+(?:we|i)(?:['’]?ll)?\s+(?:handle|got|do|cover)(?:\s+(?:it|this|you))?\b/i,
+  /\bno need to do anything\b/i,
+  /\b(?:don['’]?t|dont) need to do your part\b/i,
+  /\bsit this one out\b/i,
+  /\bwe['’]?ll take over\b/i,
+  /\bso fragile\b/i,
+];
+
+const avoidPhrases: RegExp[] = [
+  /\bok(?:ay)?\s+noted\b/i,
+  /\bnoted(?: with thanks| lah| thx)?\b/i,
+  /\banyway\b(?:…|\.\.\.)?/i,
+  /\blet['’]?s not talk about (?:that|it|this)\b/i,
+  /\bchang(?:ing|e) (?:the )?topic\b/i,
+  /\bok(?:ay)?\s+lol\b/i,
+  /(?<=^\s*)(?:k+|ok(?:ay)?)(?=\s*[.!]?\s*$)/i,
+  /\bmoving on\b/i,
+  /\byou seem fine(?: though| tho| lah)?\b/i,
+  /\byou look fine(?: though| tho| lah)?\b/i,
+  /\b(?:don['’]?t|dont) look (?:depressed|sick|ill)\b/i,
+  /\bback to (?:work|slides|the project|fyp|business)\b/i,
+  /\bno need to share\b/i,
+  /\btoo much info\b/i,
+  /\btmi\b/i,
+];
+
+const LISTENING_MOVE =
+  /\b(?:heavy|tough|hard|rough|painful|lonely|exhausted|overwhelmed|drained|sian|sounds|hear you|here for you|stay with you|still awake|sit (?:with you|on call)|(?:call|listen|vent)\b)/i;
+
+const OPEN_QUESTION =
+  /\b(?:what|how|when|where|why|want to|wanna|would you|do you want|can i)\b[^?]*\?/i;
+
+const CHOICE_OR_THANKS =
+  /\b(?:thanks|thank you|thx|appreciate (?:you|it|that)|glad you (?:told|shared)|up to you|your call|still keen|want to|wanna|do you want|would you (?:want|like|prefer)|what works for you)\b/i;
+
+const CHOICE_QUESTION = /\bor\b[^?]*\?/i;
+
+function toSpan(text: string, match: RegExpExecArray): Span {
+  return {
+    start: match.index,
+    end: match.index + match[0].length,
+    text: text.slice(match.index, match.index + match[0].length),
+  };
 }
-export function scriptedCoach(situation: SituationId, draft: string): CoachResult {
-  const matches = phrases.flatMap(([pattern, move]) => {
+
+function findOpenedMatch(draft: string): { span: Span; zone: 'pity' | 'avoid'; move: MoveId } | null {
+  const candidates: Array<{ match: RegExpExecArray; zone: 'pity' | 'avoid'; move: MoveId }> = [];
+  for (const pattern of pityPhrases) {
     const match = pattern.exec(draft);
-    return match ? [{ match, move }] : [];
-  }).sort((a, b) => a.match.index - b.match.index || b.match[0].length - a.match[0].length);
-  const first = matches[0];
-  const sighMatch = /\bsleep early can already\b/i.exec(draft);
-  return { highlight: first ? span(draft, first.match) : null,
-    sigh: sighMatch && first && sighMatch.index !== first.match.index ? span(draft, sighMatch) : null,
-    move: first?.move ?? (situation === 'numb' ? 'offer-to-stay' : 'ask-one-thing'), source: 'demo' };
+    if (match) candidates.push({ match, zone: 'pity', move: 'offer-choice' });
+  }
+  for (const pattern of avoidPhrases) {
+    const match = pattern.exec(draft);
+    if (match) candidates.push({ match, zone: 'avoid', move: 'keep-them-in' });
+  }
+  candidates.sort((a, b) => a.match.index - b.match.index || b.match[0].length - a.match[0].length);
+  const first = candidates[0];
+  return first ? { span: toSpan(draft, first.match), zone: first.zone, move: first.move } : null;
 }
-export function scriptedNod(text: string): NodResult {
-  const listening = /\b(?:heavy|tough|hard|rough|painful|lonely|exhausted|overwhelmed|sounds|hear you|here for you|stay with you|sit (?:with you|on call)|(?:call|listen|vent)\b)/i.test(text)
-    || /\b(?:what|how|when|where|why|want to|would you)\b[^?]*\?/i.test(text);
-  return { nod: !scriptedCoach('exam', text).highlight && listening, source: 'demo' };
+
+export function coachRules(
+  situation: SituationId,
+  draft: string,
+  source: 'rules' | 'demo' = 'rules',
+): CoachResult {
+  if (situation === 'opened') {
+    const hit = findOpenedMatch(draft);
+    if (hit) {
+      return { highlight: hit.span, sigh: null, move: hit.move, zone: hit.zone, source };
+    }
+    return { highlight: null, sigh: null, move: 'ask-one-thing', zone: 'equal', source };
+  }
+
+  const matches = heavyPhrases
+    .flatMap(([pattern, move]) => {
+      const match = pattern.exec(draft);
+      return match ? [{ match, move }] : [];
+    })
+    .sort((a, b) => a.match.index - b.match.index || b.match[0].length - a.match[0].length);
+
+  const first = matches[0];
+  let sigh: Span | null = null;
+  if (first) {
+    const firstStart = first.match.index;
+    const firstEnd = firstStart + first.match[0].length;
+    for (const pattern of sighPatterns) {
+      const m = pattern.exec(draft);
+      if (m && (m.index >= firstEnd || m.index + m[0].length <= firstStart)) {
+        sigh = toSpan(draft, m);
+        break;
+      }
+    }
+  }
+
+  return {
+    highlight: first ? toSpan(draft, first.match) : null,
+    sigh,
+    move: first?.move ?? (situation === 'numb' ? 'offer-to-stay' : 'ask-one-thing'),
+    zone: null,
+    source,
+  };
+}
+
+export function checkRewriteRules(situation: SituationId, text: string): NodResult {
+  if (situation === 'opened') {
+    const hit = findOpenedMatch(text);
+    if (hit) {
+      return { nod: false, zone: hit.zone, source: 'rules' };
+    }
+    const equal = CHOICE_OR_THANKS.test(text) || CHOICE_QUESTION.test(text);
+    const zone: BeamZone | null = equal ? 'equal' : null;
+    return { nod: zone === 'equal', zone, source: 'rules' };
+  }
+
+  const hasMinimiser = coachRules(situation, text).highlight !== null;
+  const listening = LISTENING_MOVE.test(text) || OPEN_QUESTION.test(text);
+  return { nod: !hasMinimiser && listening, zone: null, source: 'rules' };
 }
