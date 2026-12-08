@@ -27,3 +27,4 @@ One line per round or heartbeat. Newest last. Times SGT.
 - 22:37 · heartbeat: R4b + R3 judge panel running; not BLOCKED; nothing to start.
 - 22:54 · R4b merged (felt-tip band, stage continuity, Nib holds card, bridge fits 1200×700) + line-gap fix (lane 44px → 0.42em, reported by slides). MILESTONE DEPLOY main@ed3e283 live ✓. Live practice AI judged 'you want to keep Part B or swap with me?' as avoid → R5 prompt fix. Slides pinged.
 - 22:57 · heartbeat: R5 practice-AI fix + Sol/Astra R4 re-audits + R3 judge panel running; not BLOCKED; nothing to start.
+- 23:04 · R4 re-audits: Sol 8/10 projector, 7/10 video (+ filming notes in docs/audits/r4-sol.md); Astra 7/10 (hostile drafts praised). R5 practice-AI guardrail merged (12/12 live correct, 247 tests ✓). R5 running: rules (hostile), App trust, practice back-stack. R5b queued: Sol R4 items. Local preview restarted after session restart.
