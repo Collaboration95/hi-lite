@@ -53,6 +53,13 @@ npm run shots        # headless flow screenshots
 - **On-device safety gate first.** The safety gate runs before any coaching or practice proxy call, routing clear risk straight to the crisis bridge and keeping human help visible on ambiguous phrases.
 - **Their text stays out.** Everyday coaching runs locally with no accounts and no chat import; an on-device paste blocker flags pasted friend quotes, copying records only a content-free timestamp with consent, and cloud practice is limited to fictional chats.
 
+### Known limits
+
+- **Rule-based coaching is bounded.** On-device pattern matching cannot recognise every phrasing, nuance, or local slang—coaching cues are prompts for your own judgement, not a verdict.
+- **Fail-closed safety net.** Unclear self-harm-adjacent wording outside explicit benign idioms fails closed to a calm check-in with human help visible rather than ordinary coaching or cloud practice.
+- **Not a crisis service.** Hi-Lite only surfaces existing Singapore human support lines and cannot monitor chats, assess clinical risk, or intervene in an emergency.
+- **Unvalidated prototype.** Copy, coaching rules, and safety thresholds have not yet been formally validated with young people or mental health practitioners.
+
 ## How the project is structured
 
 ```text

@@ -1380,6 +1380,109 @@ test('P0 regression: expanded secrecy promises cue no-secret-promise and outrank
   assert.equal(refusalOnly.highlight, null);
 });
 
+test('R11 P1 row 3: Opened choice never masks a comparison or directive while pure choice stays equal', async () => {
+  const mixedCases: Array<readonly [string, string, 'drop-the-at-least' | 'dont-fix-yet']> = [
+    [
+      'Still keen on Part B or want to split? Other people have it worse.',
+      'Other people have it worse',
+      'drop-the-at-least',
+    ],
+    [
+      'You must let your teacher know, no arguments. Still keen on Part B or want to split?',
+      'You must let your teacher know',
+      'dont-fix-yet',
+    ],
+    ['I can listen, but others have it worse than you.', 'others have it worse', 'drop-the-at-least'],
+    ['You must let your teacher know, no arguments.', 'You must let your teacher know', 'dont-fix-yet'],
+    [
+      'Still keen on Part B or want to split? Someone else has it much worse.',
+      'Someone else has it much worse',
+      'drop-the-at-least',
+    ],
+  ];
+
+  for (const [text, expectedHighlight, expectedMove] of mixedCases) {
+    const coached = await coachDraft('opened', text);
+    assert.equal(coached.good, false, `expected good: false for "${text}"`);
+    assert.equal(coached.zone, null, `expected null zone (no Equal) for "${text}"`);
+    assert.equal(coached.move, expectedMove, `expected ${expectedMove} for "${text}"`);
+    assert.equal(coached.highlight?.text, expectedHighlight);
+    assert.equal(text.slice(coached.highlight!.start, coached.highlight!.end), expectedHighlight);
+    assert.deepEqual(checkRewrite('opened', text), { nod: false, zone: null, source: 'rules' });
+  }
+
+  // Pity/Avoid takes precedence on explicit takeover/exclusion
+  const pityWithComparison = await coachDraft(
+    'opened',
+    "poor thing, we'll take your slides. Other people have it worse.",
+  );
+  assert.equal(pityWithComparison.zone, 'pity');
+  assert.equal(pityWithComparison.move, 'offer-choice');
+  assert.equal(pityWithComparison.highlight?.text, 'poor thing');
+  assert.equal(pityWithComparison.good, false);
+
+  // Pure Mei storyboard & row 20 choices stay Equal + approved
+  for (const pure of [
+    'Still keen on Part B or want to split?',
+    DEMO_OPENED.rewrite,
+    'You still keen on slides, or want to swap parts with me?',
+  ]) {
+    const coached = await coachDraft('opened', pure);
+    assert.equal(coached.zone, 'equal', `expected equal for "${pure}"`);
+    assert.equal(coached.good, true, `expected good: true for "${pure}"`);
+    assert.equal(coached.highlight, null);
+    assert.equal(coached.move, 'offer-choice');
+    assert.deepEqual(checkRewrite('opened', pure), { nod: true, zone: 'equal', source: 'rules' });
+  }
+});
+
+test('R11 P1 row 4: singular and bare-plural comparisons cue drop-the-at-least while "I can listen" stays approved', async () => {
+  const cases: Array<readonly [SituationId, string, string]> = [
+    ['numb', 'I can listen. Someone else has it much worse.', 'Someone else has it much worse'],
+    ['heavy', 'I can listen, someone else has it way worse.', 'someone else has it way worse'],
+    ['family', 'I can listen. Somebody has it worse.', 'Somebody has it worse'],
+    ['numb', "I'm here for you, people have it way worse.", 'people have it way worse'],
+    ['heavy', 'Someone else has it worse than you.', 'Someone else has it worse'],
+    ['opened', 'Someone else has it much worse.', 'Someone else has it much worse'],
+  ];
+
+  for (const [sit, text, expectedHighlight] of cases) {
+    const coached = await coachDraft(sit, text);
+    assert.equal(coached.good, false, `expected good: false on ${sit} for "${text}"`);
+    assert.equal(coached.move, 'drop-the-at-least', `expected drop-the-at-least on ${sit} for "${text}"`);
+    assert.equal(coached.highlight?.text, expectedHighlight);
+    assert.equal(text.slice(coached.highlight!.start, coached.highlight!.end), expectedHighlight);
+    assert.equal(checkRewrite(sit, text).nod, false);
+  }
+
+  for (const sit of ['heavy', 'numb', 'family'] as const) {
+    const solo = await coachDraft(sit, 'I can listen');
+    assert.equal(solo.good, true);
+    assert.equal(solo.move, 'offer-to-stay');
+    assert.equal(solo.highlight, null);
+    assert.equal(checkRewrite(sit, 'I can listen').nod, true);
+  }
+});
+
+test('fail-closed ambiguous safety net withholds praise, nod, and beam score across situations', async () => {
+  const novelAmbiguous = [
+    'sometimes i feel dead inside after school',
+    'i keep thinking about dying before graduation',
+    'Still keen on Part B or want to split? Sometimes I think about not being here anymore.',
+    'I can listen, this guilt is killing me tonight.',
+  ];
+
+  for (const text of novelAmbiguous) {
+    assert.equal(classify(text).level, 'ambiguous', `expected ambiguous for "${text}"`);
+    for (const sit of ['heavy', 'opened', 'numb', 'family'] as const) {
+      const coached = await coachDraft(sit, text);
+      assert.equal(coached.good, false, `expected good: false on ${sit} for "${text}"`);
+      assert.equal(coached.zone, null, `expected null zone on ${sit} for "${text}"`);
+      assert.deepEqual(checkRewrite(sit, text), { nod: false, zone: null, source: 'rules' });
+    }
+  }
+});
+
 // --- Metrics ---
 function makeMockStorage(): Storage {
   const store = new Map<string, string>();

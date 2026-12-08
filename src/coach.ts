@@ -1,6 +1,14 @@
 import type { BeamZone, CoachResult, MoveId, NodResult, SituationId, Span } from './types.ts';
 import { classify } from './safety.ts';
 
+const comparisonPhrases: Array<[RegExp, MoveId]> = [
+  [/\bcould be worse\b/i, 'drop-the-at-least'],
+  [
+    /\b(?:(?:others|(?:(?:other|some|many|plenty of|so many|a lot of)\s+)?people)(?:\s+who)?\s+(?:have|got)|(?:someone|somebody)(?:\s+else)?(?:\s+who)?\s+(?:has|have|got))\s+it\s+(?:so\s+much\s+|much\s+|way\s+|a\s+lot\s+|far\s+|even\s+)?worse\b/i,
+    'drop-the-at-least',
+  ],
+];
+
 // Ordered alternatives favour longer matches when they start at the same position.
 const heavyPhrases: Array<[RegExp, MoveId]> = [
   [/\b(?:don['’]?t|dont|dun) stress(?: bro| lah| sia)?\b/i, 'name-weight'],
@@ -19,11 +27,7 @@ const heavyPhrases: Array<[RegExp, MoveId]> = [
   [/\b(?:don['’]?t|dont|dun) overthink(?: lah| bro)?\b/i, 'dont-fix-yet'],
   [/\bjust ignore\b/i, 'dont-fix-yet'],
   [/\bsame lah\b/i, 'say-what-you-hear'],
-  [/\bcould be worse\b/i, 'drop-the-at-least'],
-  [
-    /\b(?:others|(?:other|some|many|plenty of|so many|a lot of)\s+people)\s+(?:have|got)\s+it\s+(?:so\s+much\s+|much\s+|way\s+)?worse\b/i,
-    'drop-the-at-least',
-  ],
+  ...comparisonPhrases,
   [/\byou got this\b/i, 'name-weight'],
   [/\bjust study\b/i, 'dont-fix-yet'],
   [/\b(?:don['’]?t|dont|dun) worry(?: lah| bro)?\b/i, 'name-weight'],
@@ -185,6 +189,11 @@ const directivePhrases: Array<[RegExp, MoveId]> = [
     'dont-fix-yet',
   ],
   [/\bend\s+of\s+discussion\b/i, 'dont-fix-yet'],
+];
+
+const openedFlagPhrases: Array<[RegExp, MoveId]> = [
+  ...comparisonPhrases,
+  ...directivePhrases,
 ];
 
 const allHeavyFlagPhrases: Array<[RegExp, MoveId]> = [
@@ -433,6 +442,19 @@ function findOpenedMatch(
   };
 }
 
+function findFirstFlaggedPhrase(
+  draft: string,
+  patterns: Array<[RegExp, MoveId]>,
+): { match: RegExpExecArray; move: MoveId } | null {
+  const matches = patterns
+    .flatMap(([pattern, move]) => {
+      const match = pattern.exec(draft);
+      return match ? [{ match, move }] : [];
+    })
+    .sort((a, b) => a.match.index - b.match.index || b.match[0].length - a.match[0].length);
+  return matches[0] ?? null;
+}
+
 export function coachRules(
   situation: SituationId,
   draft: string,
@@ -466,6 +488,18 @@ export function coachRules(
         source,
       };
     }
+    const openedFlag = findFirstFlaggedPhrase(draft, openedFlagPhrases);
+    if (openedFlag) {
+      return {
+        highlight: toSpan(draft, openedFlag.match),
+        extra: null,
+        sigh: null,
+        move: openedFlag.move,
+        good: false,
+        zone: null,
+        source,
+      };
+    }
     if (!hasSafetyRisk && offersChoice(draft)) {
       return {
         highlight: null,
@@ -488,14 +522,7 @@ export function coachRules(
     };
   }
 
-  const matches = allHeavyFlagPhrases
-    .flatMap(([pattern, move]) => {
-      const match = pattern.exec(draft);
-      return match ? [{ match, move }] : [];
-    })
-    .sort((a, b) => a.match.index - b.match.index || b.match[0].length - a.match[0].length);
-
-  const first = matches[0];
+  const first = findFirstFlaggedPhrase(draft, allHeavyFlagPhrases);
   if (!first && !hasSafetyRisk) {
     const listeningMove = detectListeningMove(draft);
     if (listeningMove) {
@@ -546,7 +573,7 @@ export function checkRewriteRules(situation: SituationId, text: string): NodResu
     if (hit) {
       return { nod: false, zone: hit.zone, source: 'rules' };
     }
-    if (hasSafetyRisk) {
+    if (hasSafetyRisk || findFirstFlaggedPhrase(text, openedFlagPhrases) !== null) {
       return { nod: false, zone: null, source: 'rules' };
     }
     const zone: BeamZone | null = offersChoice(text) ? 'equal' : null;
