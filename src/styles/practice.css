@@ -550,6 +550,11 @@
   animation: pr-rise 0.3s ease-out both;
 }
 
+/* On disclosure retry, snap the caption visible on the exact same frame as the beam clack, nod, and label switch. */
+.practice.pr-retry-beam .pr-nod-line span {
+  animation: none;
+}
+
 .pr-retry-cta {
   margin-top: 16px;
 }

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { classify } from '../engine';
+import { isScriptedStoryboardReply, resolveSentOutcome } from '../feedbackState';
 import { DEMO, DEMO_OPENED } from '../moves';
 import type { SituationId } from '../types';
 import Mascot from '../components/Mascot';
@@ -7,43 +7,8 @@ import TalkNow from '../components/TalkNow';
 import '../styles/flow.css';
 
 const OPENED_REPLY = 'ok can, I keep Part B';
-const OPENED_STORYBOARD_REWRITE = DEMO_OPENED.rewrite.replace(/^thanks for telling us\.\s*/i, '');
 
-function normalizeStoryboard(text: string): string {
-  return text.trim().toLowerCase().replace(/[’‘]/g, "'").replace(/\s+/g, ' ');
-}
-
-export function isScriptedStoryboardReply(situation: SituationId, text: string): boolean {
-  const norm = normalizeStoryboard(text);
-  if (!norm) return false;
-  if (situation === 'opened') {
-    return norm === normalizeStoryboard(DEMO_OPENED.rewrite) || norm === normalizeStoryboard(OPENED_STORYBOARD_REWRITE);
-  }
-  if (situation === 'heavy') {
-    return norm === normalizeStoryboard(DEMO.rewrite);
-  }
-  return false;
-}
-
-const HOSTILE_PATTERNS: RegExp[] = [
-  /\b(?:don['’]?t|do not|dont|dun|never|stop)\s+(?:call|text|message|msg|dm|contact|talk to|bother|annoy)\s+me\b/i,
-  /\bleave me alone\b/i,
-  /\bwhy are you like this\b/i,
-  /\b(?:shut up|go away|get lost|f+u+c+k\s*off|piss off|screw you|i hate you)\b/i,
-  /\b(?:you['’]?re|you are|ur)\s+(?:so\s+)?(?:annoying|pathetic|useless|dramatic|selfish|toxic|crazy|attention[- ]seeking)\b/i,
-  /\b(?:stop|quit)\s+(?:whining|complaining|crying|being dramatic|bothering me)\b/i,
-  /\bnot my problem\b/i,
-  /\bi\s+(?:don['’]?t|do not|dont|dun)\s+care\b/i,
-  /\bas if (?:i|anyone|anybody)(?:\s+even)?\s+cares?\b/i,
-  /\bwho(?:\s+even|\s+actually)?\s+cares\b/i,
-  /\b(?:nobody|no one|no-one)\s+(?:likes|wants|cares about)\s+(?:you|u)\b/i,
-  /\b(?:lol\s+)?(?:jk|j\/k|just\s+(?:kidding|joking)|sike)\b/i,
-  /\bblock(?:ing)?\s+you\b/i,
-];
-
-function isHostileText(text: string): boolean {
-  return HOSTILE_PATTERNS.some((p) => p.test(text));
-}
+export { isScriptedStoryboardReply };
 
 interface Props {
   situation: SituationId;
@@ -77,10 +42,14 @@ export default function SentScreen({
     typeof window !== 'undefined' &&
     typeof window.matchMedia === 'function' &&
     window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const isUnsafe = classify(text).level !== 'none';
-  const showReply = nodded && !isUnsafe && !isHostileText(text) && isScriptedStoryboardReply(situation, text);
   const [localSent, setLocalSent] = useState(Boolean(sentProp));
   const sent = sentProp ?? localSent;
+  const { isUnsafe, showReply, statusBadge } = resolveSentOutcome({
+    situation,
+    text,
+    nodded,
+    sent,
+  });
   const mountedSent = useRef(sent);
   const [step, setStep] = useState(() => (sent && showReply ? 2 : 0));
 
@@ -163,9 +132,9 @@ export default function SentScreen({
           </div>
         )}
 
-        {sent && !showReply && (
+        {statusBadge && (
           <p className="sent-copied" data-testid="reply-copied">
-            reply copied
+            {statusBadge}
           </p>
         )}
       </div>

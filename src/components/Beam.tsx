@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { resolveBeamDisplay } from '../feedbackState';
 import type { BeamZone } from '../types';
 import { clack } from '../sound';
 import Mascot, { type Pose } from './Mascot';
@@ -47,8 +48,10 @@ export default function Beam({
   onSettledZone,
   children,
 }: BeamProps) {
-  const prevZone = useRef<BeamZone | null>(zone);
-  const [settledZone, setSettledZone] = useState<BeamZone | null>(zone);
+  const effectiveZone: BeamZone | null = calm ? null : zone;
+  const prevZone = useRef<BeamZone | null>(effectiveZone);
+  const [settledZone, setSettledZone] = useState<BeamZone | null>(effectiveZone);
+  const settledZoneRef = useRef<BeamZone | null>(effectiveZone);
   const [nodding, setNodding] = useState(false);
   const onSettledZoneRef = useRef(onSettledZone);
   onSettledZoneRef.current = onSettledZone;
@@ -58,27 +61,34 @@ export default function Beam({
 
   useEffect(() => {
     const prev = prevZone.current;
-    prevZone.current = zone;
+    prevZone.current = effectiveZone;
+
+    const commitSettled = (next: BeamZone | null) => {
+      settledZoneRef.current = next;
+      setSettledZone(next);
+      onSettledZoneRef.current?.(next);
+    };
 
     if (!canAnimate) {
-      setSettledZone(zone);
+      commitSettled(effectiveZone);
       setNodding(false);
-      onSettledZoneRef.current?.(zone);
       return;
     }
 
-    if (prev === zone) return;
+    if (prev === effectiveZone) return;
 
     // Levelling to 'equal': plank rotates to 0° over 500 ms while previous label/pose hold;
     // clack, active-label switch, Nib's single nod and caption land on the exact same frame at 500 ms.
-    if (zone === 'equal') {
+    if (effectiveZone === 'equal') {
       setNodding(false);
+      if (settledZoneRef.current === 'equal') {
+        commitSettled(null);
+      }
       let nodEnd: number | undefined;
       const land = window.setTimeout(() => {
         clack();
-        setSettledZone('equal');
+        commitSettled('equal');
         setNodding(true);
-        onSettledZoneRef.current?.('equal');
         nodEnd = window.setTimeout(() => setNodding(false), NOD_MS);
       }, LEVEL_MS);
       return () => {
@@ -89,11 +99,10 @@ export default function Beam({
 
     // Tilting to 'pity' or 'avoid': hold the starting outlined "equal teammate" (or previous zone)
     // until the plank lands at 500 ms, then move the lime accent on the landing frame.
-    if (zone === 'pity' || zone === 'avoid') {
+    if (effectiveZone === 'pity' || effectiveZone === 'avoid') {
       setNodding(false);
       const land = window.setTimeout(() => {
-        setSettledZone(zone);
-        onSettledZoneRef.current?.(zone);
+        commitSettled(effectiveZone);
       }, LEVEL_MS);
       return () => {
         window.clearTimeout(land);
@@ -101,13 +110,16 @@ export default function Beam({
     }
 
     setNodding(false);
-    setSettledZone(zone);
-    onSettledZoneRef.current?.(zone);
-  }, [zone, canAnimate]);
+    commitSettled(effectiveZone);
+  }, [effectiveZone, canAnimate]);
 
-  const targetKey = zone ?? 'neutral';
-  const displayZone: BeamZone | null = canAnimate ? settledZone : zone;
-  const displayKey = displayZone ?? 'neutral';
+  const { targetKey, displayZone, displayKey, activeTag, showStartOutline, litKnob } = resolveBeamDisplay({
+    zone,
+    settledZone,
+    animate,
+    reducedMotion: reduced,
+    calm,
+  });
   const nibPose: Pose = calm
     ? 'calm'
     : lifting
@@ -151,9 +163,9 @@ export default function Beam({
             </div>
           )}
           <div className="beam-plank" aria-hidden="true">
-            <span className={`beam-knob beam-knob-l${displayZone === 'avoid' ? ' is-lit' : ''}`} />
+            <span className={`beam-knob beam-knob-l${litKnob === 'avoid' ? ' is-lit' : ''}`} />
             <span className="beam-pivot-pin" />
-            <span className={`beam-knob beam-knob-r${displayZone === 'pity' ? ' is-lit' : ''}`} />
+            <span className={`beam-knob beam-knob-r${litKnob === 'pity' ? ' is-lit' : ''}`} />
           </div>
         </div>
 
@@ -165,15 +177,15 @@ export default function Beam({
       </div>
 
       <div className="beam-labels" aria-hidden="true">
-        <span className={`beam-tag beam-tag-left${displayZone === 'avoid' ? ' is-active' : ''}`}>avoid</span>
+        <span className={`beam-tag beam-tag-left${activeTag === 'avoid' ? ' is-active' : ''}`}>avoid</span>
         <span
           className={`beam-tag beam-tag-center${
-            displayZone === 'equal' ? ' is-active' : displayZone === null ? ' is-start' : ''
+            activeTag === 'equal' ? ' is-active' : showStartOutline ? ' is-start' : ''
           }`}
         >
           ← equal teammate →
         </span>
-        <span className={`beam-tag beam-tag-right${displayZone === 'pity' ? ' is-active' : ''}`}>pity</span>
+        <span className={`beam-tag beam-tag-right${activeTag === 'pity' ? ' is-active' : ''}`}>pity</span>
       </div>
     </div>
   );
