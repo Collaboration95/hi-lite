@@ -108,30 +108,30 @@ export function unlockAudio(): void {
   } catch { /* never throw */ }
 }
 
-// Felt-tip marker squeak across paper (~450 ms by default; pass scale < 1 for a shorter second squeak):
+// Felt-tip marker squeak across paper (~550 ms by default; starts immediately at first contact;
+// pass scale < 1 for a shorter second squeak):
 // band-passed white noise (2.1 -> 2.85 kHz, Q 3.0) for paper friction + low-passed triangle
 // chirp (1.95 -> 2.78 -> 2.58 -> 2.92 -> 2.38 kHz) with fast 34 Hz sine vibrato (+/-95 Hz).
 export function squeak(scale = 1): void {
   const s = Math.max(0.45, Math.min(1.4, scale));
   withAudio((ctx, t, v) => {
-    const bp = makeFilter(ctx, 'bandpass', 3.0, t, [[0, 2100], [0.44 * s, 2850]]);
-    playNoise(ctx, t, 0.46 * s, [bp], [[0.025 * s, 0.18 * v], [0.24 * s, 0.14 * v], [0.36 * s, 0.15 * v], [0.45 * s, EPS]]);
+    const bp = makeFilter(ctx, 'bandpass', 3.0, t, [[0, 2100], [0.53 * s, 2850]]);
+    playNoise(ctx, t, 0.55 * s, [bp], [[0.012 * s, 0.18 * v], [0.28 * s, 0.14 * v], [0.44 * s, 0.15 * v], [0.54 * s, EPS]]);
 
-    const t0 = t + 0.02 * s;
-    const soft = makeFilter(ctx, 'lowpass', 0.8, t0, [[0, 3400]]);
+    const soft = makeFilter(ctx, 'lowpass', 0.8, t, [[0, 3400]]);
     const chirp = playTone(
-      ctx, 'triangle', t0, 0.43 * s,
-      [[0, 1950], [0.11 * s, 2780], [0.21 * s, 2580], [0.31 * s, 2920], [0.41 * s, 2380]],
-      [[0.04 * s, 0.095 * v], [0.34 * s, 0.08 * v], [0.42 * s, EPS]], soft,
+      ctx, 'triangle', t, 0.54 * s,
+      [[0, 1950], [0.13 * s, 2780], [0.26 * s, 2580], [0.39 * s, 2920], [0.52 * s, 2380]],
+      [[0.014 * s, 0.095 * v], [0.43 * s, 0.08 * v], [0.53 * s, EPS]], soft,
     );
     const lfo = ctx.createOscillator();
-    lfo.frequency.setValueAtTime(34, t0);
+    lfo.frequency.setValueAtTime(34, t);
     const depth = ctx.createGain();
-    depth.gain.setValueAtTime(95, t0);
-    depth.gain.linearRampToValueAtTime(40, t0 + 0.41 * s);
+    depth.gain.setValueAtTime(95, t);
+    depth.gain.linearRampToValueAtTime(40, t + 0.52 * s);
     lfo.connect(depth).connect(chirp.frequency);
-    lfo.start(t0);
-    lfo.stop(t0 + 0.43 * s);
+    lfo.start(t);
+    lfo.stop(t + 0.54 * s);
   });
 }
 

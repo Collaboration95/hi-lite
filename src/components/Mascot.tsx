@@ -1,6 +1,6 @@
 import { useId, type ReactNode } from 'react';
 
-export type Pose = 'peek' | 'ready' | 'hop' | 'squint' | 'sigh' | 'sweep' | 'card' | 'tilt' | 'nod' | 'capped';
+export type Pose = 'peek' | 'ready' | 'calm' | 'hop' | 'squint' | 'sigh' | 'sweep' | 'card' | 'tilt' | 'nod' | 'capped';
 
 const INK = '#2b2350';
 const HL = '#e4ff3a';
@@ -14,8 +14,8 @@ const MITT_SHINE = '#5b4f8f';
 const C = { x: 70, y: 92 };
 const NIB_TIP = { x: 58, y: 16 };
 /** The sweep pose leans Nib forward below the text baseline so the nib tip leads at the top and the body stays below. */
-const SWEEP_ANGLE = 18;
-export const SWEEP_BOX = { x: -4, y: 12, w: 136, h: 144 };
+const SWEEP_ANGLE = 28;
+export const SWEEP_BOX = { x: 0, y: 14, w: 132, h: 132 };
 
 function rot(p: { x: number; y: number }, deg: number) {
   const a = (deg * Math.PI) / 180;
@@ -126,7 +126,9 @@ function Blush({ strong = false }: { strong?: boolean }) {
 
 function Upright({ pose, clipId }: { pose: Exclude<Pose, 'sweep'>; clipId: string }) {
   const capped = pose === 'capped';
-  const shadow = pose !== 'peek' && pose !== 'tilt' && <ellipse cx={70} cy={141} rx={36} ry={5.5} fill={INK} opacity={0.12} />;
+  const shadow = pose !== 'peek' && pose !== 'tilt' && (
+    <ellipse className="m-shadow" cx={70} cy={141} rx={36} ry={5.5} fill={INK} opacity={0.12} />
+  );
   let eyes: ReactNode;
   let mouth: ReactNode;
   let extra: ReactNode = null;
@@ -169,10 +171,15 @@ function Upright({ pose, clipId }: { pose: Exclude<Pose, 'sweep'>; clipId: strin
       );
       break;
     case 'card':
-      eyes = (<><Eye x={55} y={86} dy={-2.5} /><Eye x={85} y={86} dy={-2.5} /></>);
-      mouth = <path d="M62 101 Q70 110 78 101 Z" fill={INK} stroke={INK} strokeWidth={2.5} strokeLinejoin="round" />;
-      backExtra = <path d="M34 76 L22 16 M106 76 L118 16" stroke={INK} strokeWidth={7} strokeLinecap="round" />;
-      mitts = (<><Mitt x={21} y={12} r={-6} /><Mitt x={119} y={12} r={6} /></>);
+      eyes = (<><Eye x={55} y={86} dx={-2} dy={-2} /><Eye x={85} y={86} dx={-2} dy={-2} /></>);
+      mouth = <path d="M62 101 Q70 109 78 101 Z" fill={INK} stroke={INK} strokeWidth={2.5} strokeLinejoin="round" />;
+      backExtra = <path d="M34 80 Q14 48 10 6" fill="none" stroke={INK} strokeWidth={7} strokeLinecap="round" />;
+      mitts = (<><Mitt x={9} y={3} r={-16} /><Mitt x={113} y={102} r={-14} /></>);
+      break;
+    case 'calm':
+      eyes = (<><Eye x={55} y={86} dy={1.5} /><Eye x={85} y={86} dy={1.5} /></>);
+      mouth = <path d="M65 104 L75 104" stroke={INK} strokeWidth={3.4} strokeLinecap="round" />;
+      mitts = (<><Mitt x={27} y={104} r={12} /><Mitt x={113} y={104} r={-12} /></>);
       break;
     case 'tilt':
       eyes = (<><Eye x={55} y={86} dx={2.5} dy={1.5} /><Eye x={85} y={86} dx={2.5} dy={1.5} /></>);
@@ -208,10 +215,9 @@ function Upright({ pose, clipId }: { pose: Exclude<Pose, 'sweep'>; clipId: strin
   const sticker = `${clipId}s`;
   const inner = (
     <>
-      {pose !== 'peek' && <Feet lift={pose === 'hop' ? 6 : 0} />}
       {pose === 'tilt' && backExtra}
       <Barrel capped={capped} clipId={clipId} />
-      {!capped && pose !== 'squint' && pose !== 'sigh' && <Blush strong={pose === 'nod'} />}
+      {!capped && pose !== 'squint' && pose !== 'sigh' && pose !== 'calm' && <Blush strong={pose === 'nod'} />}
       {extra}
       {eyes}
       {mouth}
@@ -235,9 +241,14 @@ function Upright({ pose, clipId }: { pose: Exclude<Pose, 'sweep'>; clipId: strin
         </defs>
       )}
       {shadow}
+      {pose !== 'peek' && (
+        <g className="m-feet">
+          <Feet lift={pose === 'hop' ? 6 : 0} />
+        </g>
+      )}
       {pose === 'card' && backExtra}
       <g className="m-body" filter={pose === 'peek' ? `url(#${sticker})` : undefined}>
-        {pose === 'tilt' ? <g transform="rotate(5 70 132)">{inner}</g> : inner}
+        {pose === 'tilt' ? <g transform="rotate(5 70 128)">{inner}</g> : inner}
       </g>
     </svg>
   );
@@ -247,7 +258,7 @@ function Sweep({ clipId }: { clipId: string }) {
   const b = SWEEP_BOX;
   return (
     <svg viewBox={`${b.x} ${b.y} ${b.w} ${b.h}`} aria-hidden="true" focusable="false">
-      <path d="M2 88 H16 M0 104 H14 M4 120 H16" stroke={INK} strokeWidth={4} strokeLinecap="round" opacity={0.45} />
+      <path d="M2 74 H14 M0 90 H12 M4 106 H14" stroke={INK} strokeWidth={4} strokeLinecap="round" opacity={0.45} />
       <g transform={`rotate(${SWEEP_ANGLE} ${C.x} ${C.y})`}>
         <Feet lift={4} />
         <Barrel capped={false} clipId={clipId} />

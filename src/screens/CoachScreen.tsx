@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { MOVES } from '../moves';
 import type { BeamZone, CoachResult, SituationId, Span } from '../types';
 import Beam from '../components/Beam';
@@ -41,7 +41,7 @@ const T = {
   settle: 80,
   hop: 320,
   sigh: 580,
-  jump: 140,
+  jump: 180,
   sweep: 550,
   betweenSweeps: 120,
   sweepExtra: 350,
@@ -52,8 +52,11 @@ const T = {
 };
 
 const FLY_W = 74;
-const SWEEP_W = 62;
+const SWEEP_W = 40;
 const BEAM_NIB_W = 52;
+const STROKE_H = 10;
+const TIP_BELOW_BASELINE = 3;
+const PENDING_CAPTION = 'checking practice draft…';
 
 /** Trust UTF-16 offsets when exact; fall back to case-insensitive search if drifted. */
 function fixSpan(draft: string, s: Span | null | undefined): Span | null {
@@ -67,6 +70,33 @@ function fixSpan(draft: string, s: Span | null | undefined): Span | null {
 
 function overlaps(a: Span | null, b: Span | null): boolean {
   return Boolean(a && b && a.start < b.end && b.start < a.end);
+}
+
+/** Inserts zero-width 44 px lane struts before each word when sweeping so every line carrying a marked span reserves a clear lane. */
+function renderMarkedWords(text: string, reserveLane: boolean): ReactNode {
+  if (!reserveLane) {
+    return (
+      <>
+        <span className="coach-base-probe" aria-hidden="true" />
+        {text}
+      </>
+    );
+  }
+  const parts = text.split(/(\s+)/);
+  let probed = false;
+  return parts.map((part, i) => {
+    if (!part) return null;
+    if (/^\s+$/.test(part)) return <Fragment key={i}>{part}</Fragment>;
+    const needProbe = !probed;
+    probed = true;
+    return (
+      <Fragment key={i}>
+        {needProbe && <span className="coach-base-probe" aria-hidden="true" />}
+        <span className="coach-lane-strut" aria-hidden="true" />
+        {part}
+      </Fragment>
+    );
+  });
 }
 
 const nextFrame = () => new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r())));
@@ -92,17 +122,20 @@ export default function CoachScreen({
   onTalk,
   caption = 'on-device rules',
 }: CoachScreenProps) {
-  const isBeam = situation === 'opened' || Boolean(coach?.zone);
-  const targetZone: BeamZone = coach?.zone ?? 'pity';
-  const hl = coach ? fixSpan(draft, coach.highlight) : null;
-  let ex = coach ? fixSpan(draft, coach.extra) : null;
+  const pending = !coach || caption === PENDING_CAPTION;
+  const isGood = !pending && Boolean(coach.good);
+  const isBeam = situation === 'opened' || Boolean(!pending && coach.zone);
+  const targetZone: BeamZone = !pending && coach.zone ? coach.zone : isGood ? 'equal' : 'pity';
+  const hl = !pending && !isGood ? fixSpan(draft, coach.highlight) : null;
+  let ex = !pending && !isGood ? fixSpan(draft, coach.extra) : null;
   if (overlaps(hl, ex)) ex = null;
-  let sg = !isBeam && !checkin && coach ? fixSpan(draft, coach.sigh) : null;
+  let sg = !pending && !isBeam && !checkin && !isGood ? fixSpan(draft, coach.sigh) : null;
   if (overlaps(hl, sg) || overlaps(ex, sg)) sg = null;
-  const move = coach ? MOVES[coach.move] : null;
+  const move = !pending ? MOVES[coach.move] : null;
 
   const root = useRef<HTMLElement>(null);
   const paper = useRef<HTMLDivElement>(null);
+  const draftTextRef = useRef<HTMLParagraphElement>(null);
   const markEl = useRef<HTMLSpanElement>(null);
   const extraEl = useRef<HTMLSpanElement>(null);
   const sighEl = useRef<HTMLSpanElement>(null);
@@ -112,21 +145,28 @@ export default function CoachScreen({
   const onPlayedRef = useRef(onPlayed);
   onPlayedRef.current = onPlayed;
 
-  const [phase, setPhase] = useState<Phase>(() => (!coach ? 'wait' : played ? 'done' : 'wait'));
+  const [phase, setPhase] = useState<Phase>(() => (pending ? 'wait' : played ? 'done' : 'wait'));
   const [flyPose, setFlyPose] = useState<Pose | null>(null);
   const [flyAt, setFlyAt] = useState('');
   const [hlBars, setHlBars] = useState<Bar[]>([]);
   const [extraBars, setExtraBars] = useState<Bar[]>([]);
-  const [marked, setMarked] = useState(() => Boolean(coach && played));
-  const [extraMarked, setExtraMarked] = useState(() => Boolean(coach && played && ex));
-  const [beamZone, setBeamZone] = useState<BeamZone | null>(() => (played ? targetZone : null));
+  const [marked, setMarked] = useState(() => Boolean(!pending && played && hl));
+  const [extraMarked, setExtraMarked] = useState(() => Boolean(!pending && played && ex));
+  const [beamZone, setBeamZone] = useState<BeamZone | null>(() => (!pending && played ? targetZone : null));
   const [dismissed, setDismissed] = useState(false);
+  const [announcement, setAnnouncement] = useState('');
+  const announcedFor = useRef<string | null>(null);
 
   const reduced = prefersReducedMotion();
-  const effectivePhase: Phase = !coach ? 'wait' : played || reduced ? 'done' : phase;
-  const effectiveMarked = Boolean(coach && hl) && (played || reduced || marked);
-  const effectiveExtraMarked = Boolean(coach && ex) && (played || reduced || extraMarked);
-  const effectiveBeamZone: BeamZone | null = !coach ? null : played || reduced ? targetZone : beamZone;
+  const effectivePhase: Phase = pending ? 'wait' : played || reduced ? 'done' : phase;
+  const effectiveMarked = Boolean(!pending && hl) && (played || reduced || marked);
+  const effectiveExtraMarked = Boolean(!pending && ex) && (played || reduced || extraMarked);
+  const effectiveBeamZone: BeamZone | null = pending ? null : played || reduced ? targetZone : beamZone;
+
+  // Focus the draft excerpt on mount for keyboard & screen-reader orientation.
+  useEffect(() => {
+    draftTextRef.current?.focus({ preventScroll: true });
+  }, []);
 
   useEffect(() => {
     setDismissed(false);
@@ -170,15 +210,36 @@ export default function CoachScreen({
     return merged;
   };
 
-  const barFor = (r: Box): Box => ({ x: r.x - 3, y: r.y + r.h * 0.44, w: r.w + 6, h: r.h * 0.54 });
+  const baselineDeltaOf = (el: HTMLSpanElement | null, base: HTMLElement, rects: Box[]): number => {
+    if (!rects.length) return 0;
+    const r0 = rects[0];
+    const probe = el?.querySelector('.coach-base-probe') as HTMLElement | null;
+    if (probe) {
+      const pr = relTo(probe.getBoundingClientRect(), base);
+      const delta = pr.y - r0.y;
+      if (delta >= r0.h * 0.5 && delta <= r0.h * 1.05) return delta;
+    }
+    return r0.h * 0.78;
+  };
+
+  const barFor = (r: Box, baseDelta: number): Box => ({
+    x: r.x - 3,
+    y: r.y + baseDelta - (STROKE_H - 2),
+    w: r.w + 6,
+    h: STROKE_H,
+  });
 
   const computeStaticBars = useCallback(() => {
     if (!paper.current) return;
     if (effectiveMarked && hl) {
-      setHlBars(rectsOf(markEl.current, paper.current).map((r, i) => ({ ...barFor(r), key: `hl-${i}`, delay: 0, dur: 0 })));
+      const rects = rectsOf(markEl.current, paper.current);
+      const bd = baselineDeltaOf(markEl.current, paper.current, rects);
+      setHlBars(rects.map((r, i) => ({ ...barFor(r, bd), key: `hl-${i}`, delay: 0, dur: 0 })));
     }
     if (effectiveExtraMarked && ex) {
-      setExtraBars(rectsOf(extraEl.current, paper.current).map((r, i) => ({ ...barFor(r), key: `ex-${i}`, delay: 0, dur: 0 })));
+      const rects = rectsOf(extraEl.current, paper.current);
+      const bd = baselineDeltaOf(extraEl.current, paper.current, rects);
+      setExtraBars(rects.map((r, i) => ({ ...barFor(r, bd), key: `ex-${i}`, delay: 0, dur: 0 })));
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [effectiveMarked, effectiveExtraMarked, hl?.start, hl?.end, ex?.start, ex?.end]);
@@ -204,7 +265,7 @@ export default function CoachScreen({
 
   // Sequence the wow moment once when coach arrives and !played.
   useEffect(() => {
-    if (!coach) {
+    if (pending) {
       setPhase('wait');
       setFlyPose(null);
       setHlBars([]);
@@ -255,6 +316,7 @@ export default function CoachScreen({
     ): Promise<void> => {
       const paperRects = rectsOf(spanEl, paperEl);
       if (!paperRects.length) return;
+      const bd = baselineDeltaOf(spanEl, paperEl, paperRects);
       const total = paperRects.reduce((acc, r) => acc + r.w, 0);
       if (total <= 0) return;
       const barList: Bar[] = [];
@@ -262,7 +324,7 @@ export default function CoachScreen({
       paperRects.forEach((r, i) => {
         const o0 = acc / total;
         const dur = (r.w / total) * sweepMs;
-        barList.push({ ...barFor(r), key: `${keyPrefix}-${i}`, delay: o0 * sweepMs, dur });
+        barList.push({ ...barFor(r, bd), key: `${keyPrefix}-${i}`, delay: o0 * sweepMs, dur });
         acc += r.w;
       });
       setTargetBars(barList);
@@ -278,36 +340,46 @@ export default function CoachScreen({
       setTargetBars: (b: Bar[]) => void,
       rootEl: HTMLElement,
       paperEl: HTMLDivElement,
-      from: Box,
+      P: Box,
+      from: Box | null,
     ): Promise<Box> => {
       const rects = rectsOf(spanEl, rootEl);
-      if (!rects.length) return from;
+      if (!rects.length) return from ?? { x: P.x, y: P.y, w: SWEEP_W, h: SWEEP_W };
       const paperRects = rectsOf(spanEl, paperEl);
+      const bdRoot = baselineDeltaOf(spanEl, rootEl, rects);
+      const bdPaper = baselineDeltaOf(spanEl, paperEl, paperRects);
       const SH = (SWEEP_W * SWEEP_BOX.h) / SWEEP_BOX.w;
       const tipTo = (x: number, y: number) => ({ x: x - SWEEP_TIP.fx * SWEEP_W, y: y - SWEEP_TIP.fy * SH });
-      // Keep the felt tip just below the text baseline so letters stay completely uncovered.
-      const lineY = (r: Box) => r.y + r.h * 0.98;
+      // Nib's marker tip sits exactly 3 px BELOW the marked line's baseline.
+      const lineY = (r: Box) => r.y + bdRoot + TIP_BELOW_BASELINE;
       const total = rects.reduce((acc, r) => acc + r.w, 0);
       const first = tipTo(rects[0].x, lineY(rects[0]));
       const tr = (x: number, y: number) => `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
 
-      setFlyAt(tr(from.x + (from.w - SWEEP_W) / 2, from.y));
+      // Route entry cleanly along the margin/lane so Nib never crosses any line of text.
+      const startPos = from
+        ? { x: from.x + (from.w - SWEEP_W) / 2, y: from.y }
+        : { x: -SWEEP_W - 8, y: first.y };
+
+      setFlyAt(tr(startPos.x, startPos.y));
       setFlyPose('sweep');
       setPhase('sweep');
       await nextFrame();
-      if (dead || !flyer.current) return from;
+      if (dead || !flyer.current) return from ?? { x: first.x, y: first.y, w: SWEEP_W, h: SH };
 
-      flyer.current.animate(
-        [
-          { transform: tr(from.x + (from.w - SWEEP_W) / 2, from.y) },
-          { transform: tr(first.x, first.y) },
-        ],
-        { duration: jumpMs, easing: 'ease-in', fill: 'forwards' },
-      );
+      const entryFrames: Keyframe[] =
+        from && from.y < P.y
+          ? [
+              { transform: tr(startPos.x, startPos.y) },
+              { transform: tr(Math.min(first.x, P.x - SWEEP_W * 0.25), P.y - SH * 0.55), offset: 0.45 },
+              { transform: tr(first.x, first.y) },
+            ]
+          : [{ transform: tr(startPos.x, startPos.y) }, { transform: tr(first.x, first.y) }];
+
+      flyer.current.animate(entryFrames, { duration: jumpMs, easing: 'ease-in-out', fill: 'forwards' });
       await wait(jumpMs);
-      if (dead || !flyer.current) return from;
+      if (dead || !flyer.current) return from ?? { x: first.x, y: first.y, w: SWEEP_W, h: SH };
 
-      squeak(soundScale);
       const frames: Keyframe[] = [];
       const barList: Bar[] = [];
       let acc = 0;
@@ -316,17 +388,19 @@ export default function CoachScreen({
         const b = tipTo(r.x + r.w, lineY(r));
         const o0 = acc / total;
         const dur = (r.w / total) * sweepMs;
-        barList.push({ ...barFor(paperRects[i] ?? r), key: `${keyPrefix}-${i}`, delay: o0 * sweepMs, dur });
+        barList.push({ ...barFor(paperRects[i] ?? r, bdPaper), key: `${keyPrefix}-${i}`, delay: o0 * sweepMs, dur });
         acc += r.w;
         const o1 = acc / total;
         frames.push({ transform: tr(a.x, a.y), offset: i === 0 ? 0 : Math.min(1, o0 + 0.001) });
-        frames.push({ transform: tr(b.x, b.y + (i % 2 ? 1 : -1)), offset: o1 });
+        frames.push({ transform: tr(b.x, b.y), offset: o1 });
       });
 
+      // Start lime stroke, marker travel, and squeak together at exact first contact.
+      squeak(soundScale);
       setTargetBars(barList);
       flyer.current.animate(frames, { duration: sweepMs, easing: 'linear', fill: 'forwards' });
       await wait(sweepMs);
-      if (dead) return from;
+      if (dead) return from ?? { x: first.x, y: first.y, w: SWEEP_W, h: SH };
       const endRect = rects[rects.length - 1];
       const e = tipTo(endRect.x + endRect.w, lineY(endRect));
       return { x: e.x, y: e.y, w: SWEEP_W, h: SH };
@@ -345,14 +419,27 @@ export default function CoachScreen({
       const paperEl = paper.current;
       const P = relTo(paperEl.getBoundingClientRect(), rootEl);
       const H = (FLY_W * 150) / 140;
-      const SH = (SWEEP_W * SWEEP_BOX.h) / SWEEP_BOX.w;
       const tr = (x: number, y: number) => `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
 
       await wait(T.settle);
       if (dead) return;
 
+      if (isGood) {
+        // Draft already does the move: no squeak, no sigh, Nib nods with card + CTAs.
+        if (isBeam) {
+          setBeamZone(targetZone);
+        }
+        setFlyPose(null);
+        setPhase('card');
+        await wait(T.card);
+        if (dead) return;
+        setPhase('done');
+        onPlayedRef.current();
+        return;
+      }
+
       if (checkin) {
-        // Calm mode: skip hop, sigh, and sound. Nib stands still in 'ready' pose; lime stroke marks quietly.
+        // Calm mode: skip hop, sigh, and sound. Nib stands still in 'calm' pose; lime stroke marks quietly.
         if (hl) {
           await runQuietSweep(markEl.current, 'hl', T.sweep, setHlBars, paperEl);
           if (dead) return;
@@ -376,9 +463,9 @@ export default function CoachScreen({
 
       if (isBeam) {
         // Disclosure sequence: squeak highlight → optional shorter squeak on extra → hop to beam pivot → 15° tip → card + CTA.
-        let last: Box = { x: rootEl.offsetWidth + 8, y: P.y + P.h * 0.55, w: SWEEP_W, h: SH };
+        let last: Box | null = null;
         if (hl) {
-          last = await runSweep(markEl.current, 'hl', T.sweep, 1, T.jump, setHlBars, rootEl, paperEl, last);
+          last = await runSweep(markEl.current, 'hl', T.sweep, 1, T.jump, setHlBars, rootEl, paperEl, P, null);
           if (dead) return;
           setMarked(true);
         }
@@ -392,19 +479,26 @@ export default function CoachScreen({
             setExtraBars,
             rootEl,
             paperEl,
+            P,
             last,
           );
           if (dead) return;
           setExtraMarked(true);
         }
 
+        const nibWrapEl = beamWrap.current?.querySelector('.beam-nib-wrap') as HTMLElement | null;
         const armEl = beamWrap.current?.querySelector('.beam-arm') as HTMLElement | null;
-        if (armEl) {
-          const A = relTo(armEl.getBoundingClientRect(), rootEl);
-          const nibH = (BEAM_NIB_W * 150) / 140;
-          const destX = A.x + A.w / 2 - FLY_W / 2;
-          const destY = A.y + A.h - 5 - nibH + (nibH - H) / 2;
-          const scl = BEAM_NIB_W / FLY_W;
+        if (last && (nibWrapEl || armEl)) {
+          const targetBox = nibWrapEl
+            ? relTo(nibWrapEl.getBoundingClientRect(), rootEl)
+            : (() => {
+                const A = relTo(armEl!.getBoundingClientRect(), rootEl);
+                const nibH = (BEAM_NIB_W * 150) / 140;
+                return { x: A.x + A.w / 2 - BEAM_NIB_W / 2, y: A.y + A.h - 5 - nibH, w: BEAM_NIB_W, h: nibH };
+              })();
+          const destX = targetBox.x + (targetBox.w - FLY_W) / 2;
+          const destY = targetBox.y + (targetBox.h - H) / 2;
+          const scl = targetBox.w / FLY_W;
           setFlyPose('hop');
           await nextFrame();
           if (dead || !flyer.current) return;
@@ -413,7 +507,7 @@ export default function CoachScreen({
           flyer.current.animate(
             [
               { transform: `${tr(sx, sy)} scale(1)` },
-              { transform: `${tr((sx + destX) / 2, Math.min(sy, destY) - 28)} scale(${(1 + scl) / 2})`, offset: 0.45 },
+              { transform: `${tr((sx + destX) / 2, Math.min(sy, destY) - 24)} scale(${(1 + scl) / 2})`, offset: 0.45 },
               { transform: `${tr(destX, destY)} scale(${scl})` },
             ],
             { duration: T.toBeam, easing: 'ease-in-out', fill: 'forwards' },
@@ -482,7 +576,7 @@ export default function CoachScreen({
       // 3 · 550 ms below-baseline squeak under the highlight span (+ optional extra)
       let last: Box = { x: stand.x, y: stand.y, w: FLY_W, h: H };
       if (hl) {
-        last = await runSweep(markEl.current, 'hl', T.sweep, 1, T.jump, setHlBars, rootEl, paperEl, last);
+        last = await runSweep(markEl.current, 'hl', T.sweep, 1, T.jump, setHlBars, rootEl, paperEl, P, last);
         if (dead) return;
         setMarked(true);
       }
@@ -496,13 +590,14 @@ export default function CoachScreen({
           setExtraBars,
           rootEl,
           paperEl,
+          P,
           last,
         );
         if (dead) return;
         setExtraMarked(true);
       }
 
-      // 4 · hop down and hold up one move card (+ CTA reveals together)
+      // 4 · hop around the right margin down to hold up one move card (+ CTA reveals together)
       if (slot.current) {
         const S = relTo(slot.current.getBoundingClientRect(), rootEl);
         setFlyPose('hop');
@@ -510,12 +605,15 @@ export default function CoachScreen({
         if (dead || !flyer.current) return;
         const sx = last.x + (last.w - FLY_W) / 2;
         const sy = last.y + (last.h - H) / 2;
+        const destX = S.x + (S.w - FLY_W) / 2;
+        const destY = S.y + (S.h - H) / 2;
+        const midX = Math.max(sx, P.x + P.w - FLY_W * 0.45);
         const scl = S.w / FLY_W;
         flyer.current.animate(
           [
             { transform: `${tr(sx, sy)} scale(1)` },
-            { transform: `${tr((sx + S.x) / 2, Math.min(sy, S.y) - 34)} scale(${(1 + scl) / 2})`, offset: 0.45 },
-            { transform: `${tr(S.x + (S.w - FLY_W) / 2, S.y + (S.h - H) / 2)} scale(${scl})` },
+            { transform: `${tr(midX, Math.min(sy, destY))} scale(${(1 + scl) / 2})`, offset: 0.45 },
+            { transform: `${tr(destX, destY)} scale(${scl})` },
           ],
           { duration: T.toCard, easing: 'ease-in-out', fill: 'forwards' },
         );
@@ -537,16 +635,27 @@ export default function CoachScreen({
       dead = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [coach, played, isBeam, targetZone, draft, checkin]);
+  }, [coach, pending, played, isBeam, isGood, targetZone, draft, checkin]);
 
-  const showReveal = Boolean(coach) && (effectivePhase === 'card' || effectivePhase === 'done');
+  const showReveal = !pending && (effectivePhase === 'card' || effectivePhase === 'done');
   const showCard = showReveal && !dismissed;
   const animatePop = !played && !reduced && !checkin && effectivePhase === 'card';
   const showBeamNib =
-    Boolean(coach) &&
+    !pending &&
     isBeam &&
     !flyPose &&
-    (checkin || effectivePhase === 'beam' || effectivePhase === 'card' || effectivePhase === 'done');
+    (checkin || isGood || effectivePhase === 'beam' || effectivePhase === 'card' || effectivePhase === 'done');
+  const isNibHolding = !pending && !isBeam && !checkin && !isGood && showCard;
+
+  // Announce the move once via aria-live polite region when the card appears.
+  useEffect(() => {
+    if (pending || !move || !showCard) return;
+    const key = `${draft}|${coach.move}|${isGood}`;
+    if (announcedFor.current === key) return;
+    announcedFor.current = key;
+    const line = isGood ? 'your draft already does this.' : move.line;
+    setAnnouncement(`${move.title}. ${line}`);
+  }, [pending, coach, move, showCard, draft, isGood]);
 
   const handleDismiss = () => {
     setDismissed(true);
@@ -575,7 +684,7 @@ export default function CoachScreen({
             className={`coach-hl-span${effectiveMarked ? ' is-marked' : ''}`}
             data-testid={effectiveMarked ? 'hl-mark' : undefined}
           >
-            {draft.slice(s.start, s.end)}
+            {renderMarkedWords(draft.slice(s.start, s.end), !checkin)}
           </span>,
         );
       } else if (s.kind === 'extra') {
@@ -586,7 +695,7 @@ export default function CoachScreen({
             className={`coach-hl-span coach-extra-span${effectiveExtraMarked ? ' is-marked' : ''}`}
             data-testid={effectiveExtraMarked ? 'hl-extra' : undefined}
           >
-            {draft.slice(s.start, s.end)}
+            {renderMarkedWords(draft.slice(s.start, s.end), !checkin)}
           </span>,
         );
       } else {
@@ -606,13 +715,16 @@ export default function CoachScreen({
   }
 
   const allBars = [...hlBars, ...extraBars];
-  const nibLine = isBeam ? 'equal teammate, not porcelain' : 'your words, not mine';
+  const nibLine = isBeam ? null : 'your words, not mine';
+  const idlePose: Pose = checkin ? 'calm' : 'ready';
 
   const screenCls = [
     'screen',
     'coach',
-    !coach ? 'coach-loading' : isBeam ? 'coach-beam-mode' : 'coach-heavy-mode',
+    pending ? 'coach-loading' : isBeam ? 'coach-beam-mode' : 'coach-heavy-mode',
     checkin ? 'coach-calm' : '',
+    isGood ? 'coach-good' : '',
+    dismissed ? 'coach-dismissed' : '',
   ]
     .filter(Boolean)
     .join(' ');
@@ -628,7 +740,7 @@ export default function CoachScreen({
         {move && (
           <>
             <h2 className="coach-move-title">{move.title}</h2>
-            <p className="coach-move-line">{move.line}</p>
+            <p className="coach-move-line">{isGood ? 'your draft already does this.' : move.line}</p>
             <button
               type="button"
               className="coach-move-x"
@@ -655,7 +767,13 @@ export default function CoachScreen({
       data-phase={effectivePhase}
       aria-label="your draft, coached"
     >
-      <p className="coach-caption">{caption}</p>
+      <p className="coach-caption" data-testid="coach-caption">
+        {caption}
+      </p>
+
+      <div className="coach-sr-only" role="status" aria-live="polite" aria-atomic="true" data-testid="coach-announce">
+        {announcement}
+      </div>
 
       <InkCard ref={paper} className="coach-paper">
         {allBars.map((b) => (
@@ -673,12 +791,14 @@ export default function CoachScreen({
             }}
           />
         ))}
-        <p className="coach-paper-text">{segments}</p>
+        <p ref={draftTextRef} className="coach-paper-text" tabIndex={-1}>
+          {segments}
+        </p>
       </InkCard>
 
       {checkin && (
         <div className="coach-checkin" data-testid="coach-checkin" role="note">
-          <p className="coach-checkin-text">could they mean more? you can ask directly.</p>
+          <p className="coach-checkin-text">worried about your safety or theirs?</p>
           <button
             type="button"
             className="coach-checkin-btn"
@@ -690,25 +810,34 @@ export default function CoachScreen({
         </div>
       )}
 
-      {!coach ? (
+      {pending ? (
         <div className="coach-loading-stage">
-          <Mascot pose="ready" className="coach-loading-mascot" />
+          <Mascot pose={idlePose} className="coach-loading-mascot" />
         </div>
       ) : isBeam ? (
         <div ref={beamWrap} className="coach-beam-stage">
-          <Beam zone={effectiveBeamZone} animate={!played && !reduced && !checkin} size="lg" nib={showBeamNib} />
+          <Beam
+            zone={effectiveBeamZone}
+            animate={!played && !reduced && !checkin && !isGood}
+            size="lg"
+            nib={showBeamNib}
+            calm={checkin}
+          />
           {moveCard('coach-beam-card')}
         </div>
       ) : (
         <div className={`coach-card-stage${dismissed ? ' is-dismissed' : ''}`}>
           {moveCard()}
-          <div className="coach-slot" ref={slot}>
+          <div className={`coach-slot${isNibHolding ? ' coach-nib-holding' : ''}`} ref={slot}>
             {checkin ? (
-              <Mascot pose="ready" className="coach-slot-mascot" />
+              <Mascot pose="calm" className="coach-slot-mascot" />
             ) : (
               <>
                 {showReveal && (
-                  <Mascot pose={dismissed ? 'ready' : 'card'} className="coach-slot-mascot" />
+                  <Mascot
+                    pose={dismissed ? 'ready' : isGood ? 'nod' : 'card'}
+                    className={`coach-slot-mascot${isGood && !dismissed && animatePop ? ' is-nodding' : ''}`}
+                  />
                 )}
                 {!showReveal && !flyPose && effectivePhase === 'wait' && (
                   <Mascot pose="ready" className="coach-slot-mascot" />
@@ -719,12 +848,12 @@ export default function CoachScreen({
         </div>
       )}
 
-      {coach && (
+      {!pending && (
         <div
           className={`coach-cta-wrap${showReveal ? ' is-up' : ''}${animatePop ? ' is-pop' : ''}`}
           aria-hidden={!showReveal}
         >
-          <p className="coach-nib-line">{nibLine}</p>
+          {nibLine && <p className="coach-nib-line">{nibLine}</p>}
           <button
             type="button"
             className="btn btn-ink coach-cta-btn"
@@ -732,8 +861,19 @@ export default function CoachScreen({
             onClick={onWrite}
             tabIndex={showReveal ? 0 : -1}
           >
-            edit my reply
+            {isGood ? 'use my reply' : 'edit my reply'}
           </button>
+          {isGood && (
+            <button
+              type="button"
+              className="link coach-secondary-btn"
+              data-testid="edit-anyway"
+              onClick={onWrite}
+              tabIndex={showReveal ? 0 : -1}
+            >
+              edit anyway
+            </button>
+          )}
         </div>
       )}
 
