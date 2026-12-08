@@ -1,5 +1,5 @@
 HI-LITE: 5-MINUTE PITCH SCRIPT
-Target 4:45, about 640 words. Read at a calm pace. Cues in brackets are for the presenter only.
+Target 4:45, about 680 words. Read at a calm pace. Cues in brackets are for the presenter only.
 
 (slide 0, press once to play the reveal while greeting)
 Hi, we're [team name], and this is Hi-Lite.
@@ -12,7 +12,7 @@ Hi-Lite is a reply coach for the friend someone texts. It never writes the reply
 The problem statement says awareness isn't the gap. In the Beyond the Label FY2025 evaluation, 94.1% of participants were aware of support and resources, yet positive attitudes and willingness to seek help both fell. Stigma sits among friends: in a survey of 940 Singapore students aged 14 to 18, 35.1% expected most friends would see them as weak if they had a mental illness. And MOH reported this year that 70% of young people with symptoms did not seek professional support. So the moment that matters is the reply a friend writes.
 
 (slide 3, done by 1:15)
-Hi-Lite highlights one phrase in your own draft and holds up one move. There is no rewrite button. Everyday coaching runs on rules on the phone, so your draft stays on your phone. Your friend's text never enters the app.
+Hi-Lite highlights one phrase in your own draft and holds up one move. There is no rewrite button. Everyday drafts are checked on your phone. In practice mode, your fictional draft goes to our server for one cue, so use made-up details. Hi-Lite doesn't import chats.
 
 (slide 4, done by 1:45) [point at the highlight on the first phone]
 Kai's message. The draft says "don't stress bro". Nib, our highlighter, sighs and squeaks a line under it, and holds up one card: "name the weight." The student writes the next line themselves: "eh sounds damn heavy lah. still awake? want to vent or just sit on call?" They copy the reply and send it. In our dramatised demo, Kai answers, "actually yeah, can call for 10 mins?"
@@ -21,10 +21,10 @@ Kai's message. The draft says "don't stress bro". Nib, our highlighter, sighs an
 Now the groupmate. "Poor thing, we'll take your slides" tips the Balance Beam toward pity. The move: offer choice, not pity. The student types, "still keen on Part B or want to split?" The beam clacks level. Now the teammate decides.
 
 (slide 6, done by 2:40) [pause, slower]
-If you're worried a friend may be unsafe, that's the first and biggest button, before any typing. Nib caps itself and goes still. The screen says: you're not their counsellor, bring in an adult with them. Danger now, call 995 first. Then SOS 1767 and mindline 1771, call or WhatsApp. If you're the one struggling, these lines are for you too. "Talk to a person now" is on every screen.
+If you're worried a friend may be unsafe, that's the first and biggest button, before any typing. Nib caps itself and goes still. The screen says: you're not their counsellor, bring in an adult with them. Danger now, call 995 first. Then SOS 1767 or mindline 1771. Use the call numbers or the separate WhatsApp numbers on screen. If you're the one struggling, these lines are for you too. "Talk to a person now" is on every screen.
 
 (slide 7, done by 3:05)
-Singapore has good help before and after this moment. Beyond the Label, peer support leaders and Kognito train people beforehand. Mindline, SOS and counsellors help afterwards. Hi-Lite sits during the reply. And unlike a chat assistant, it never writes the message for you.
+Singapore has good help around this moment. Beyond the Label, peer support leaders and Kognito train people beforehand. Mindline, SOS and counsellors are there any time you're worried. Hi-Lite sits during the reply. And unlike a chat assistant, it never writes the message for you.
 
 (slide 8, done by 3:30)
 Why the moment? In Hart's teen Mental Health First Aid trial, students' intended responses improved, but measured peer helping didn't significantly improve at twelve months. In the HAILEY trial with 300 peer supporters, feedback on their own drafts was linked to 19.6% more empathy in replies. Our cue for young people is untested; the pilot checks it.
@@ -33,10 +33,10 @@ Why the moment? In Hart's teen Mental Health First Aid trial, students' intended
 The brief asks us to move young people to active empathy, inclusion and support. Each outcome becomes something we can count. Respectful action: did you send a reply offering a choice? Inclusion: after a disclosure, did you offer an equal choice? Help-seeking: did you complete the bridge and bring in an adult? We compare against a static tip card, with blind ratings and a seven-day check-in.
 
 (slide 10, done by 4:25)
-We start at a table, not alone at 1 am. A facilitator runs our Marker and Beam card game, friends scan the card, and Hi-Lite is in their pocket. We'd invite adult peer supporters first. HPB trained over 2,200 student peer supporters at IHLs in 2023. The pilot is four weeks, starting with practitioner review. It costs an estimated 380 to 620 dollars a year per thousand students; we'd seek funding through NYC and PAYM.
+We start at a table, not alone at 1 am. A facilitator runs our Marker and Beam card game, friends scan the card, and Hi-Lite is in their pocket. We'd invite adult peer supporters first. HPB trained over 2,200 student peer supporters at IHLs in 2023. The pilot is four weeks, starting with practitioner review. Estimated annual hosting and model cost is 380 to 620 dollars for a thousand active students; we'd seek funding through NYC and PAYM.
 
 (slide 11, done by 4:45)
-Kai got a call, and our teammate kept Part B. Your words. Their choice. Scan to try Hi-Lite.
+In our demo, Kai asks for a call, and the groupmate chooses to keep Part B. Your words. Their choice. Scan to try Hi-Lite.
 
 IF YOU'RE RUNNING LONG
 Cut the 70% line on slide 2 and the chat-assistant line on slide 7. On slide 10, skip the HPB sentence. Never cut slide 6.

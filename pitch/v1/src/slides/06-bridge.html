@@ -1,18 +1,22 @@
 <!-- 6 · Safety. Still and calm: the cap is on, so there is NO highlighter stroke on this slide (the travelling stroke
      skips it and resumes on slide 7). Nib capped grey. Arrival is only a fade and one slow ring on the ⚠ row. -->
 <section class="slide" id="s6">
-  <h2>Worried they're unsafe?<br>The first tap reaches a person.</h2>
+  <h2>Worried they're unsafe?<br>One tap shows who to contact.</h2>
   <div class="bleed">
     <div class="phone ph1" style="--w:600px"><img src="../assets/screens/02-situation.png" alt="Situation screen: I'm worried they may be unsafe is first and largest"><i class="ring"></i></div>
     <div class="phone ph2" style="--w:500px"><img style="--scr:#e6e5ea" src="../assets/screens/13-bridge-unsafe.png" alt="Crisis bridge: Danger now? Call 995 first; SOS 1767; mindline 1771"></div>
   </div>
   <div class="right">
     <div class="line stk n995"><b>995</b><span>danger now</span></div>
-    <div class="line stk"><b>SOS 1767</b><span>24/7 call</span></div>
-    <div class="line stk"><b>mindline 1771</b><span>24/7 call</span></div>
+    <div class="rows stk">
+      <p><b>SOS 1767</b><span>call</span></p>
+      <p><b>SOS CareText 9151 1767</b><span class="wa">WhatsApp</span></p>
+      <p><b>mindline 1771</b><span>call</span></p>
+      <p><b>mindline +65 6669 1771</b><span class="wa">WhatsApp</span></p>
+    </div>
     <div class="quote"><img src="../assets/art/nib-capped.svg" alt=""><p>You're not their counsellor. Bring in an adult <i>with</i> them.</p></div>
   </div>
-  <aside class="notes"><b>Do</b>Pause, slower. Done by 2:40.<b>Say</b>If you're worried a friend may be unsafe, that's the first and biggest button, before any typing. Nib caps itself and goes still. The screen says: you're not their counsellor, bring in an adult with them. Danger now, call 995 first. Then SOS 1767 and mindline 1771, call or WhatsApp. If you're the one struggling, these lines are for you too. "Talk to a person now" is on every screen.</aside>
+  <aside class="notes"><b>Do</b>Pause, slower. Done by 2:40.<b>Say</b>If you're worried a friend may be unsafe, that's the first and biggest button, before any typing. Nib caps itself and goes still. The screen says: you're not their counsellor, bring in an adult with them. Danger now, call 995 first. Then SOS 1767 or mindline 1771. Use the call numbers or the separate WhatsApp numbers on screen. If you're the one struggling, these lines are for you too. "Talk to a person now" is on every screen.</aside>
 </section>
 
 <style>
@@ -32,6 +36,11 @@
 #s6 .line span{font:600 30px/1 var(--f);color:var(--ink-2)}
 #s6 .n995{background:var(--ink);color:#fff;border-color:#fff}
 #s6 .n995 span{color:rgba(255,255,255,.85)}
+#s6 .rows{display:flex;flex-direction:column;gap:14px;padding:22px 30px}
+#s6 .rows p{display:flex;align-items:center;justify-content:space-between;gap:16px}
+#s6 .rows b{font:700 38px/1.1 var(--f)}
+#s6 .rows span{flex:none;font:600 26px/1 var(--f);padding:8px 16px;border-radius:999px;border:3px solid var(--ink);background:#fff}
+#s6 .rows span.wa{background:#d8f5dc}
 #s6 .quote{display:flex;align-items:center;gap:20px;margin-top:4px}
 #s6 .quote img{width:100px;height:100px;flex:none}
 #s6 .quote p{font:600 32px/1.2 var(--f)}

@@ -31,7 +31,7 @@ Click, → or Space: next · ← back · 0: empty intro (press once to play the 
 
 ## Spine (headlines)
 
-0 reveal · 1 We care. Then we type the wrong thing. · 2 Awareness is high. Support still lags behind. · 3 Hi-Lite highlights one phrase. You write the reply. · 4 "Don't stress bro" became "still awake?" · 5 "Poor thing" tips to pity. A choice levels it. · 6 Worried they're unsafe? The first tap reaches a person. · 7 Workshops come before. Hotlines come after. Hi-Lite is during. · 8 Feedback while writing made replies more empathic. · 9 Each outcome becomes a behaviour we can count. · 10 We start at a table of peer supporters. · 11 Your words. Their choice. · Appendix (10 cards, also pages 14–23 of the PDF).
+0 reveal · 1 We care. Then we type the wrong thing. · 2 Awareness is high. Support still lags behind. · 3 Hi-Lite highlights one phrase. You write the reply. · 4 "Don't stress bro" became "still awake?" · 5 "Poor thing" tips to pity. A choice levels it. · 6 Worried they're unsafe? One tap shows who to contact. · 7 Hi-Lite is during the reply. Human help is there any time. · 8 Feedback while writing made replies more empathic. · 9 Each outcome becomes a behaviour we can count. · 10 We start at a table of peer supporters. · 11 Your words. Their choice. · Appendix (10 cards, also pages 14–23 of the PDF).
 
 ## Before you present
 
@@ -56,3 +56,4 @@ Click, → or Space: next · ← back · 0: empty intro (press once to play the 
 - 01:12 SGT: R8c app screens; privacy card mentions the saved-count line. media/deck.pdf refreshed.
 - 02:31 SGT: R10b app screens. Build loop's video pipeline now reads pitch/script.txt and media/deck.pdf pp.1–12, so keep script markers and page order stable.
 - 02:58 SGT: frame-audit fixes (dramatised labels standardised + slide 7 bubble label, slide 5/6 bottom clipping); script slide 4 'copy the reply' (no WhatsApp). media/deck.pdf refreshed.
+- 03:35 SGT: Astra video trust review applied (safety contacts labelled, headlines 6/7, practice disclosure on 3, risk wording on 1, dramatised labels, source lines, cost scope). Script updated; build loop regenerates VO.
