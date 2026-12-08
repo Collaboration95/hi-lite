@@ -5,7 +5,8 @@ import '../styles/privacy.css';
 
 const PRIVACY_LINES = [
   "your draft is checked on this phone. it isn't sent anywhere.",
-  'practice chats are fictional. they go to our server to get one cue. no names.',
+  'fictional practice drafts may be sent to our server for one cue. use made-up details.',
+  'copy reply puts the text on your clipboard.',
   'no accounts. no chat import.',
   'copy times are saved only if you tick the box. no text.',
   'not therapy. not a diagnosis. worried someone is unsafe? use talk to a person now.',
@@ -45,19 +46,21 @@ export default function PrivacySheet({ onClose, onTalk }: Props) {
 
   return (
     <section className="screen privacy" data-testid="privacy" aria-labelledby="privacy-heading">
-      <button type="button" className="back" data-testid="privacy-close" onClick={onClose}>
-        <svg viewBox="0 0 20 20" aria-hidden="true">
-          <path
-            d="M12.5 4 6.5 10l6 6"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.6"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
-        back
-      </button>
+      <div className="privacy-top">
+        <button type="button" className="back" data-testid="privacy-close" onClick={onClose}>
+          <svg viewBox="0 0 20 20" aria-hidden="true">
+            <path
+              d="M12.5 4 6.5 10l6 6"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.6"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+          back
+        </button>
+      </div>
 
       <h1 id="privacy-heading" ref={headingRef} tabIndex={-1} className="display privacy-heading">
         what stays on your phone
@@ -81,7 +84,7 @@ export default function PrivacySheet({ onClose, onTalk }: Props) {
           data-testid="privacy-clear"
           onClick={handleClear}
         >
-          clear data on this phone
+          clear saved copy times and reset consent
         </button>
         <p className="privacy-status" role="status" aria-live="polite" data-testid="privacy-status">
           {cleared ? 'cleared.' : ''}

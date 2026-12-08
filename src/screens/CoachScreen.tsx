@@ -8,7 +8,7 @@ import TalkNow from '../components/TalkNow';
 import { cardSnap, sigh as sighSound, squeak } from '../sound';
 import '../styles/coach.css';
 
-type Phase = 'wait' | 'hop' | 'sigh' | 'sweep' | 'beam' | 'lift' | 'card' | 'done';
+type Phase = 'wait' | 'hop' | 'sigh' | 'sweep' | 'beam' | 'card' | 'done';
 
 export interface CoachScreenProps {
   situation: SituationId;
@@ -16,6 +16,8 @@ export interface CoachScreenProps {
   coach: CoachResult | null;
   checkin: boolean;
   played: boolean;
+  dismissed?: boolean;
+  demo?: boolean;
   onPlayed: () => void;
   onDismiss: () => void;
   onWrite: () => void;
@@ -49,9 +51,8 @@ const T = {
   toCard: 220,
   toBeam: 220,
   beamTilt: 500,
-  beamLandBeat: 100,
   beamLift: 300,
-  beamSettle: 280,
+  beamAfterLift: 80,
   card: 340,
 };
 
@@ -120,6 +121,8 @@ export default function CoachScreen({
   coach,
   checkin,
   played,
+  dismissed: initialDismissed = false,
+  demo = false,
   onPlayed,
   onDismiss,
   onWrite,
@@ -146,7 +149,6 @@ export default function CoachScreen({
   const sighEl = useRef<HTMLSpanElement>(null);
   const slot = useRef<HTMLDivElement>(null);
   const beamWrap = useRef<HTMLDivElement>(null);
-  const moveCardRef = useRef<HTMLDivElement>(null);
   const flyer = useRef<HTMLDivElement>(null);
   const onPlayedRef = useRef(onPlayed);
   onPlayedRef.current = onPlayed;
@@ -160,7 +162,7 @@ export default function CoachScreen({
   const [extraMarked, setExtraMarked] = useState(() => Boolean(!pending && played && ex));
   const [beamZone, setBeamZone] = useState<BeamZone | null>(() => (!pending && played ? targetZone : null));
   const [beamLifting, setBeamLifting] = useState(false);
-  const [dismissed, setDismissed] = useState(false);
+  const [dismissed, setDismissed] = useState(Boolean(initialDismissed));
   const [copyState, setCopyState] = useState<'idle' | 'ok' | 'fail'>('idle');
   const [announcement, setAnnouncement] = useState('');
   const announcedFor = useRef<string | null>(null);
@@ -178,9 +180,9 @@ export default function CoachScreen({
   }, []);
 
   useEffect(() => {
-    setDismissed(false);
+    setDismissed(Boolean(initialDismissed));
     setCopyState('idle');
-  }, [coach, draft]);
+  }, [coach, draft, initialDismissed]);
 
   const scale = () => {
     const el = root.current;
@@ -363,7 +365,11 @@ export default function CoachScreen({
       const bdRoot = baselineDeltaOf(spanEl, rootEl, rects);
       const bdPaper = baselineDeltaOf(spanEl, paperEl, paperRects);
       const fontSize = draftTextRef.current ? parseFloat(getComputedStyle(draftTextRef.current).fontSize) || 26 : 26;
-      const sweepScale = Math.max(0.55, Math.min(1.05, (fontSize / 26) * 0.6));
+      const isWideStage = Boolean(rootEl.closest('.stage-wide'));
+      // Phone stays 24 px so Nib clears the next line; wide stage scales Nib to 48–52 px for projector legibility.
+      const sweepScale = isWideStage
+        ? Math.max(1.2, Math.min(1.3, 1.2 + ((fontSize - 32) / 12) * 0.1))
+        : Math.max(0.55, Math.min(1.05, (fontSize / 26) * 0.6));
       const SH = (SWEEP_W * SWEEP_BOX.h) / SWEEP_BOX.w;
       const tipOffsetX = SWEEP_W / 2 + (SWEEP_TIP.fx - 0.5) * SWEEP_W * sweepScale;
       const tipOffsetY = SH / 2 + (SWEEP_TIP.fy - 0.5) * SH * sweepScale;
@@ -562,76 +568,19 @@ export default function CoachScreen({
         await nextFrame();
         if (dead) return;
         setBeamZone(targetZone);
-        await wait(T.beamTilt + T.beamLandBeat);
+        // Wait for the 500 ms tilt landing: raise Nib's hand, reveal the card in its reserved slot
+        // with an 8 px rise + fade, and play the paper snap while all three beam labels stay visible.
+        await wait(T.beamTilt);
         if (dead) return;
 
-        // Nib lifts the move card briefly (~300 ms) from the beam before it settles in its slot.
-        // Measure and attach the WAAPI lift before revealing the card so it never flashes in its slot first.
-        const cardEl = moveCardRef.current;
-        const nibEl =
-          (beamWrap.current?.querySelector('.beam-nib') as HTMLElement | null) ??
-          (beamWrap.current?.querySelector('.beam-nib-wrap') as HTMLElement | null);
-        if (cardEl && nibEl) {
-          const cardBox = relTo(cardEl.getBoundingClientRect(), rootEl);
-          const nibBox = relTo(nibEl.getBoundingClientRect(), rootEl);
-          const isWide = cardBox.w > 480;
-          const liftScale = isWide ? Math.min(0.58, (nibBox.w * 4.3) / cardBox.w) : 0.84;
-          const scaledW = cardBox.w * liftScale;
-          const scaledH = cardBox.h * liftScale;
-          const rawCx = nibBox.x + nibBox.w * 0.45;
-          const minCx = isWide ? Math.max(scaledW / 2 + 12, P.x + P.w + 20 + scaledW / 2) : scaledW / 2 + 12;
-          const liftCx = Math.max(minCx, Math.min(rootEl.offsetWidth - scaledW / 2 - 12, rawCx));
-          const minTop = isWide ? 24 : P.y + P.h + 8;
-          const liftTop = Math.max(minTop, nibBox.y - scaledH + 14);
-          const liftCy = liftTop + scaledH / 2;
-          const dx = liftCx - (cardBox.x + cardBox.w / 2);
-          const dy = liftCy - (cardBox.y + cardBox.h / 2);
-          const totalLiftMs = T.beamLift + T.beamSettle;
-          const holdOffset = T.beamLift / totalLiftMs;
-
-          cardEl.animate(
-            [
-              {
-                transform: `translate(${dx.toFixed(1)}px, ${(dy + 18).toFixed(1)}px) scale(${(liftScale * 0.88).toFixed(3)})`,
-                opacity: 0,
-              },
-              {
-                transform: `translate(${dx.toFixed(1)}px, ${(dy - 6).toFixed(1)}px) scale(${liftScale.toFixed(3)})`,
-                opacity: 1,
-                offset: 0.18,
-              },
-              {
-                transform: `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) scale(${liftScale.toFixed(3)})`,
-                opacity: 1,
-                offset: holdOffset,
-              },
-              {
-                transform: 'translate(0px, 0px) scale(1)',
-                opacity: 1,
-              },
-            ],
-            { duration: totalLiftMs, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'none' },
-          );
-          setBeamLifting(true);
-          setPhase('lift');
-          cardSnap();
-          await wait(T.beamLift);
-          if (dead) return;
-          setBeamLifting(false);
-          setPhase('card');
-          await wait(T.beamSettle);
-          if (dead) return;
-        } else {
-          setBeamLifting(true);
-          setPhase('lift');
-          cardSnap();
-          await wait(T.beamLift);
-          if (dead) return;
-          setBeamLifting(false);
-          setPhase('card');
-          await wait(T.card);
-          if (dead) return;
-        }
+        setBeamLifting(true);
+        setPhase('card');
+        cardSnap();
+        await wait(T.beamLift);
+        if (dead) return;
+        setBeamLifting(false);
+        await wait(T.beamAfterLift);
+        if (dead) return;
 
         setPhase('done');
         onPlayedRef.current();
@@ -746,19 +695,14 @@ export default function CoachScreen({
   }, [coach, pending, played, isBeam, isGood, targetZone, draft, checkin]);
 
   const showReveal = !pending && (effectivePhase === 'card' || effectivePhase === 'done');
-  const isBeamLift = !pending && isBeam && !played && !reduced && !checkin && !isGood && effectivePhase === 'lift';
-  const showCard = (showReveal || isBeamLift) && !dismissed;
+  const showCard = showReveal && !dismissed;
   const animatePop = !played && !reduced && !checkin && effectivePhase === 'card' && !isBeam;
+  const animateBeamReveal = !played && !reduced && !checkin && !isGood && isBeam && effectivePhase === 'card';
   const showBeamNib =
     !pending &&
     isBeam &&
     !flyPose &&
-    (checkin ||
-      isGood ||
-      effectivePhase === 'beam' ||
-      effectivePhase === 'lift' ||
-      effectivePhase === 'card' ||
-      effectivePhase === 'done');
+    (checkin || isGood || effectivePhase === 'beam' || effectivePhase === 'card' || effectivePhase === 'done');
   const isNibHolding = !pending && !isBeam && !checkin && !isGood && showReveal;
 
   // Announce the move once via aria-live polite region when the card appears.
@@ -859,11 +803,10 @@ export default function CoachScreen({
     .join(' ');
 
   const moveCard = (extraClass = '') => {
-    const isVisibleOrFading = showCard || (dismissed && (showReveal || isBeamLift));
+    const isVisibleOrFading = showCard || (dismissed && showReveal);
     return (
       <div
-        ref={moveCardRef}
-        className={`coach-move-card${isVisibleOrFading ? ' is-up' : ''}${dismissed ? ' is-dismissed' : ''}${animatePop && !dismissed ? ' is-pop' : ''}${isBeamLift || (isBeam && effectivePhase === 'card' && !played && !reduced) ? ' is-lifting' : ''}${extraClass ? ` ${extraClass}` : ''}`}
+        className={`coach-move-card${isVisibleOrFading ? ' is-up' : ''}${dismissed ? ' is-dismissed' : ''}${animatePop && !dismissed ? ' is-pop' : ''}${animateBeamReveal && !dismissed ? ' is-beam-reveal' : ''}${extraClass ? ` ${extraClass}` : ''}`}
         data-testid={showCard ? 'move-card' : undefined}
         aria-hidden={!showCard}
       >
@@ -982,7 +925,7 @@ export default function CoachScreen({
 
       {!pending && (
         <div
-          className={`coach-cta-wrap${showReveal ? ' is-up' : ''}${animatePop ? ' is-pop' : ''}`}
+          className={`coach-cta-wrap${showReveal ? ' is-up' : ''}${animatePop ? ' is-pop' : ''}${animateBeamReveal ? ' is-beam-reveal' : ''}`}
           aria-hidden={!showReveal}
         >
           {nibLine && <p className="coach-nib-line">{nibLine}</p>}
@@ -998,7 +941,9 @@ export default function CoachScreen({
           {isGood && copyState !== 'idle' && (
             <p className="coach-copy-status" role="status" aria-live="polite" data-testid="copy-status">
               {copyState === 'ok'
-                ? 'copied. paste it in WhatsApp.'
+                ? demo
+                  ? 'copied. opening the dramatised chat.'
+                  : 'copied. paste it in WhatsApp.'
                 : "couldn't copy. use your phone's copy."}
             </p>
           )}

@@ -16,6 +16,8 @@ interface Props {
   nod: boolean;
   zone: BeamZone | null;
   typing?: boolean;
+  demo?: boolean;
+  cueDismissed?: boolean;
   onChange: (t: string) => void;
   onJudge: (t: string) => Promise<void>;
   onCopy: () => Promise<'ok' | 'fail' | 'blocked' | 'pasted'>;
@@ -56,13 +58,15 @@ export default function RewriteScreen({
   nod,
   zone,
   typing = false,
+  demo = false,
+  cueDismissed = false,
   onChange,
   onJudge,
   onCopy,
   onStartOver,
   onTalk,
 }: Props) {
-  const move = coach ? MOVES[coach.move] : null;
+  const move = coach && !cueDismissed ? MOVES[coach.move] : null;
   const [copyState, setCopyState] = useState<'idle' | 'ok' | 'fail'>('idle');
   const [pasted, setPasted] = useState(false);
   const [consent, setConsent] = useState<boolean>(() => copyConsent());
@@ -148,7 +152,7 @@ export default function RewriteScreen({
     }
   };
 
-  const marks = [coach?.highlight?.text, coach?.extra?.text];
+  const marks = cueDismissed ? [] : [coach?.highlight?.text, coach?.extra?.text];
 
   return (
     <section
@@ -255,7 +259,9 @@ export default function RewriteScreen({
 
         <p className="rw-copy-status" role="status" aria-live="polite" data-testid="copy-status">
           {copyState === 'ok'
-            ? 'copied. paste it in WhatsApp.'
+            ? demo
+              ? 'copied. opening the dramatised chat.'
+              : 'copied. paste it in WhatsApp.'
             : copyState === 'fail'
               ? "couldn't copy. use your phone's copy."
               : ''}
