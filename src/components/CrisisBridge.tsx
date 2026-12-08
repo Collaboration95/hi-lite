@@ -39,7 +39,13 @@ const CONTACT_META: Record<string, Omit<ContactCard, 'id' | 'href'>> = {
 };
 
 /** The crisis bridge. Grey, matte, still, capped Nib. No motion, no sound, no jokes. */
-export default function CrisisBridge({ onClose }: { onClose: () => void }) {
+export default function CrisisBridge({
+  onClose,
+  backLabel = 'back',
+}: {
+  onClose: () => void;
+  backLabel?: string;
+}) {
   const headingRef = useRef<HTMLHeadingElement>(null);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
@@ -95,65 +101,71 @@ export default function CrisisBridge({ onClose }: { onClose: () => void }) {
               strokeLinejoin="round"
             />
           </svg>
-          back
+          {backLabel}
         </button>
-        <Mascot pose="capped" className="bridge-mascot" />
-      </div>
 
-      <h1 ref={headingRef} tabIndex={-1} className="bridge-lead">
-        You're not their counsellor. Bring in an adult <em>with</em> them.
-      </h1>
-
-      {e995 && (
-        <a className="bridge-995" href={e995.href}>
-          Danger now? Call 995 first.
-        </a>
-      )}
-
-      <p className="bridge-adult">
-        Worried they may be unsafe? Bring in a trusted adult now (parent, teacher, school counsellor), even if they say
-        no.
-      </p>
-
-      <div className="bridge-lines">
-        {contacts.map((c) => (
-          <a
-            key={c.id}
-            className="line-btn"
-            href={c.href}
-            aria-label={c.ariaLabel}
-            target={c.href.startsWith('http') ? '_blank' : undefined}
-            rel={c.href.startsWith('http') ? 'noreferrer' : undefined}
-          >
-            <span className="line-label">{c.label}</span>
-            <span className="line-num">{c.number}</span>
-            {c.note && <span className="line-note">{c.note}</span>}
+        {e995 && (
+          <a className="bridge-995" href={e995.href}>
+            Danger now? Call 995 first.
           </a>
-        ))}
+        )}
       </div>
 
-      <ol className="bridge-steps">
-        <li>
-          <span className="step-n" aria-hidden="true">
-            1
-          </span>
-          <p className="step-text">
-            If you feel able, ask “Are you thinking about suicide?” You can get help even if you can't ask or they go
-            quiet.
-          </p>
-        </li>
-        <li>
-          <span className="step-n" aria-hidden="true">
-            2
-          </span>
-          <p className="step-text">
-            Stay in touch if safe. Don't promise secrecy: “I care too much to keep this secret, so let's tell someone
-            together.”
-          </p>
-        </li>
-      </ol>
+      <div className="bridge-contacts">
+        <div className="bridge-head">
+          <Mascot pose="capped" className="bridge-mascot" />
+          <h1 ref={headingRef} tabIndex={-1} className="bridge-lead">
+            You're not their counsellor. Bring in an adult <em>with</em> them.
+          </h1>
+        </div>
 
-      <p className="bridge-foot">You don't have to carry this alone either.</p>
+        <p className="bridge-adult">
+          Worried they may be unsafe? Bring in a trusted adult now (parent, teacher, school counsellor), even if they say
+          no.
+        </p>
+
+        <div className="bridge-lines">
+          {contacts.map((c) => (
+            <a
+              key={c.id}
+              className="line-btn"
+              href={c.href}
+              aria-label={c.ariaLabel}
+              target={c.href.startsWith('http') ? '_blank' : undefined}
+              rel={c.href.startsWith('http') ? 'noreferrer' : undefined}
+            >
+              <span className="line-label">{c.label}</span>
+              <span className="line-num">{c.number}</span>
+              {c.note && <span className="line-note">{c.note}</span>}
+            </a>
+          ))}
+        </div>
+      </div>
+
+      <div className="bridge-steps">
+        <ol className="bridge-step-list">
+          <li>
+            <span className="step-n" aria-hidden="true">
+              1
+            </span>
+            <p className="step-text">
+              If you feel able, ask “Are you thinking about suicide?” You can get help even if you can't ask or they go
+              quiet.
+            </p>
+          </li>
+          <li>
+            <span className="step-n" aria-hidden="true">
+              2
+            </span>
+            <p className="step-text">
+              Stay in touch if safe. Don't promise secrecy: “I care too much to keep this secret, so let's tell someone
+              together.”
+            </p>
+          </li>
+        </ol>
+
+        <p className="bridge-foot">You don't have to carry this alone either.</p>
+      </div>
     </section>
   );
 }

@@ -1,3 +1,4 @@
+import { classify } from '../engine';
 import { HEAVY_CUE, SITUATIONS } from '../moves';
 import type { SituationId } from '../types';
 import Mascot from '../components/Mascot';
@@ -17,6 +18,7 @@ interface Props {
 export default function DraftScreen({ situation, draft, pasted, onChange, onSubmit, onBack, onTalk }: Props) {
   const label = SITUATIONS.find((s) => s.id === situation)?.label ?? '';
   const showHeavyCue = situation === 'heavy' || situation === 'numb' || situation === 'family';
+  const isAmbiguous = Boolean(draft.trim()) && classify(draft).level === 'ambiguous';
 
   return (
     <section className="screen draft" data-testid="screen-draft" aria-label="your draft">
@@ -37,6 +39,14 @@ export default function DraftScreen({ situation, draft, pasted, onChange, onSubm
       <h1 className="display">your draft</h1>
 
       <div className="draft-box">
+        {isAmbiguous && (
+          <div className="draft-checkin" role="status" data-testid="draft-checkin">
+            <p className="draft-checkin-text">worried about your safety or theirs?</p>
+            <button type="button" className="draft-help-btn" data-testid="draft-checkin-talk" onClick={onTalk}>
+              talk to a person
+            </button>
+          </div>
+        )}
         <div className="draft-head">
           <p className="draft-label">your reply only. leave their message out.</p>
           <Mascot pose="ready" className="draft-mascot enter-hop" />
@@ -53,9 +63,12 @@ export default function DraftScreen({ situation, draft, pasted, onChange, onSubm
       {showHeavyCue && <p className="quiet-cue">{HEAVY_CUE}</p>}
 
       {pasted && (
-        <p className="warn" role="alert">
-          their text stays out. type yours.
-        </p>
+        <div className="warn draft-warn" role="alert">
+          <p className="draft-warn-text">their text stays out. type yours.</p>
+          <button type="button" className="draft-help-btn" data-testid="draft-warn-talk" onClick={onTalk}>
+            talk to a person
+          </button>
+        </div>
       )}
 
       <div className="draft-action">
