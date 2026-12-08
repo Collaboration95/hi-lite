@@ -111,7 +111,8 @@ export default function CrisisBridge({ onClose }: { onClose: () => void }) {
       )}
 
       <p className="bridge-adult">
-        Worried they may be unsafe? Bring in a trusted adult now, even if they say no.
+        Worried they may be unsafe? Bring in a trusted adult now (parent, teacher, school counsellor), even if they say
+        no.
       </p>
 
       <div className="bridge-lines">

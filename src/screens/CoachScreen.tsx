@@ -97,7 +97,7 @@ export default function CoachScreen({
   const hl = coach ? fixSpan(draft, coach.highlight) : null;
   let ex = coach ? fixSpan(draft, coach.extra) : null;
   if (overlaps(hl, ex)) ex = null;
-  let sg = !isBeam && coach ? fixSpan(draft, coach.sigh) : null;
+  let sg = !isBeam && !checkin && coach ? fixSpan(draft, coach.sigh) : null;
   if (overlaps(hl, sg) || overlaps(ex, sg)) sg = null;
   const move = coach ? MOVES[coach.move] : null;
 
@@ -246,6 +246,29 @@ export default function CoachScreen({
     setExtraMarked(false);
     setBeamZone(null);
 
+    const runQuietSweep = async (
+      spanEl: HTMLSpanElement | null,
+      keyPrefix: string,
+      sweepMs: number,
+      setTargetBars: (b: Bar[]) => void,
+      paperEl: HTMLDivElement,
+    ): Promise<void> => {
+      const paperRects = rectsOf(spanEl, paperEl);
+      if (!paperRects.length) return;
+      const total = paperRects.reduce((acc, r) => acc + r.w, 0);
+      if (total <= 0) return;
+      const barList: Bar[] = [];
+      let acc = 0;
+      paperRects.forEach((r, i) => {
+        const o0 = acc / total;
+        const dur = (r.w / total) * sweepMs;
+        barList.push({ ...barFor(r), key: `${keyPrefix}-${i}`, delay: o0 * sweepMs, dur });
+        acc += r.w;
+      });
+      setTargetBars(barList);
+      await wait(sweepMs);
+    };
+
     const runSweep = async (
       spanEl: HTMLSpanElement | null,
       keyPrefix: string,
@@ -327,6 +350,29 @@ export default function CoachScreen({
 
       await wait(T.settle);
       if (dead) return;
+
+      if (checkin) {
+        // Calm mode: skip hop, sigh, and sound. Nib stands still in 'ready' pose; lime stroke marks quietly.
+        if (hl) {
+          await runQuietSweep(markEl.current, 'hl', T.sweep, setHlBars, paperEl);
+          if (dead) return;
+          setMarked(true);
+        }
+        if (ex) {
+          await wait(T.betweenSweeps);
+          if (dead) return;
+          await runQuietSweep(extraEl.current, 'ex', T.sweepExtra, setExtraBars, paperEl);
+          if (dead) return;
+          setExtraMarked(true);
+        }
+        if (isBeam) {
+          setBeamZone(targetZone);
+        }
+        setFlyPose(null);
+        setPhase('done');
+        onPlayedRef.current();
+        return;
+      }
 
       if (isBeam) {
         // Disclosure sequence: squeak highlight → optional shorter squeak on extra → hop to beam pivot → 15° tip → card + CTA.
@@ -491,13 +537,16 @@ export default function CoachScreen({
       dead = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [coach, played, isBeam, targetZone, draft]);
+  }, [coach, played, isBeam, targetZone, draft, checkin]);
 
   const showReveal = Boolean(coach) && (effectivePhase === 'card' || effectivePhase === 'done');
   const showCard = showReveal && !dismissed;
-  const animatePop = !played && !reduced && effectivePhase === 'card';
+  const animatePop = !played && !reduced && !checkin && effectivePhase === 'card';
   const showBeamNib =
-    Boolean(coach) && isBeam && !flyPose && (effectivePhase === 'beam' || effectivePhase === 'card' || effectivePhase === 'done');
+    Boolean(coach) &&
+    isBeam &&
+    !flyPose &&
+    (checkin || effectivePhase === 'beam' || effectivePhase === 'card' || effectivePhase === 'done');
 
   const handleDismiss = () => {
     setDismissed(true);
@@ -563,7 +612,10 @@ export default function CoachScreen({
     'screen',
     'coach',
     !coach ? 'coach-loading' : isBeam ? 'coach-beam-mode' : 'coach-heavy-mode',
-  ].join(' ');
+    checkin ? 'coach-calm' : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
 
   const moveCard = (extraClass = '') => {
     if (dismissed) return null;
@@ -624,24 +676,44 @@ export default function CoachScreen({
         <p className="coach-paper-text">{segments}</p>
       </InkCard>
 
+      {checkin && (
+        <div className="coach-checkin" data-testid="coach-checkin" role="note">
+          <p className="coach-checkin-text">could they mean more? you can ask directly.</p>
+          <button
+            type="button"
+            className="coach-checkin-btn"
+            data-testid="checkin-talk"
+            onClick={onTalk}
+          >
+            talk to a person
+          </button>
+        </div>
+      )}
+
       {!coach ? (
         <div className="coach-loading-stage">
           <Mascot pose="ready" className="coach-loading-mascot" />
         </div>
       ) : isBeam ? (
         <div ref={beamWrap} className="coach-beam-stage">
-          <Beam zone={effectiveBeamZone} animate={!played && !reduced} size="lg" nib={showBeamNib} />
+          <Beam zone={effectiveBeamZone} animate={!played && !reduced && !checkin} size="lg" nib={showBeamNib} />
           {moveCard('coach-beam-card')}
         </div>
       ) : (
         <div className={`coach-card-stage${dismissed ? ' is-dismissed' : ''}`}>
           {moveCard()}
           <div className="coach-slot" ref={slot}>
-            {showReveal && (
-              <Mascot pose={dismissed ? 'ready' : 'card'} className="coach-slot-mascot" />
-            )}
-            {!showReveal && !flyPose && effectivePhase === 'wait' && (
+            {checkin ? (
               <Mascot pose="ready" className="coach-slot-mascot" />
+            ) : (
+              <>
+                {showReveal && (
+                  <Mascot pose={dismissed ? 'ready' : 'card'} className="coach-slot-mascot" />
+                )}
+                {!showReveal && !flyPose && effectivePhase === 'wait' && (
+                  <Mascot pose="ready" className="coach-slot-mascot" />
+                )}
+              </>
             )}
           </div>
         </div>
@@ -653,11 +725,6 @@ export default function CoachScreen({
           aria-hidden={!showReveal}
         >
           <p className="coach-nib-line">{nibLine}</p>
-          {checkin && (
-            <p className="coach-checkin" role="note">
-              could they mean more? ask directly.
-            </p>
-          )}
           <button
             type="button"
             className="btn btn-ink coach-cta-btn"
