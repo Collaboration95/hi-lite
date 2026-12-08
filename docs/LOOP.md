@@ -70,3 +70,4 @@ One line per round or heartbeat. Newest last. Times SGT.
 - 01:57 · heartbeat: R10a running (R10b queued behind it); not BLOCKED; nothing to start.
 - 02:08 · R10a merged (sleep-never-wake → clear, secrecy refusal good vs promise, comparative minimisers, flowId across reload, keyboard-only coach focus ring (shots 04/09/16/17 byte-identical), bridge opener on replay). 514 tests ✓ · shots ✓ · secrets ✓. Launching R10b (judges).
 - 02:17 · heartbeat: R10b running; not BLOCKED; nothing to start.
+- 02:22 · R10b merged (556 tests ✓ · shots ✓ · secrets ✓). DEPLOY main@f54ce5a live ✓. Next: R11 = media tooling prep (Neon: scripts/media record+compose, no src changes) in parallel with R11 Sol/Astra audits.

@@ -89,3 +89,4 @@
 3. Needs criterion capped (8.10) without real student quotes — not fixable in code; never fabricate.
 **Decisions:** skip judges' "centre 1080p heavy-coach framing" (Sol rates the stage framing 9.0+ and filming is locked to it); skip consent "for pilot" copy (current copy is accurate).
 **Next:** R10a (Astra) → R10b (judges: safety edges, Rewrite back button, "their text stays out" on Situation, duplicate favicon).
+**R10 shipped (main@f54ce5a, milestone deploy, live):** R10a (sleep-never-wake → clear, secrecy refusal + joint handoff good, comparative minimisers, flowId across reload, keyboard-only coach focus ring, bridge opener on replay) + R10b (third-person "better off without him" → clear, bare form ambiguous, "going to end it" → clear but "end it here" none, rewrite back link in footer, "their text stays out" on Situation, single favicon). 556 tests; storyboard coach shots byte-identical; live: both unsafe phrasings → 422 safety.
