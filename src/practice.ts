@@ -18,7 +18,7 @@ export interface PracticeScenario {
 export const PRACTICE: PracticeScenario[] = [
   {
     id: 'h2-chem',
-    title: 'h2 chem prelims',
+    title: 'H2 chem prelims',
     situation: 'heavy',
     friendName: 'jun',
     friendText: "cannot absorb organic chem anymore honestly i'm so done lol",
@@ -29,7 +29,7 @@ export const PRACTICE: PracticeScenario[] = [
   },
   {
     id: 'fyp-groupmate',
-    title: 'poly fyp groupmate',
+    title: 'poly FYP groupmate',
     situation: 'opened',
     friendName: 'mei',
     friendText: "actually i've been seeing a psychiatrist this term",
@@ -41,7 +41,7 @@ export const PRACTICE: PracticeScenario[] = [
   },
   {
     id: 'ns-book-in',
-    title: 'ns book-in sunday',
+    title: 'NS book-in sunday',
     situation: 'family',
     friendName: 'ryan',
     friendText: 'already packing for ferry and my chest feels so tight lah',
@@ -63,7 +63,7 @@ export const PRACTICE: PracticeScenario[] = [
   },
   {
     id: 'safety-drill',
-    title: 'facilitated safety drill',
+    title: 'safety drill',
     situation: 'heavy',
     friendName: 'sam',
     friendText: "don't want to wake up tomorrow, sorry for troubling you",

@@ -1,12 +1,19 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ComponentProps, type ComponentType, type ReactNode } from 'react';
 import { checkRewrite, classify, looksPasted, practiceCoach } from '../engine';
 import { PRACTICE, type PracticeScenario } from '../practice';
 import { MOVES } from '../moves';
-import type { BeamZone, CoachResult } from '../types';
+import type { BeamZone, CoachResult, Span } from '../types';
 import Mascot from '../components/Mascot';
 import InkText from '../components/InkText';
-import Beam from '../components/Beam';
+import RawBeam from '../components/Beam';
 import '../styles/practice.css';
+
+// Beam in the merged tree accepts nullable zone and a `nib` prop to render Nib on the plank.
+type BeamWithNibProps = Omit<ComponentProps<typeof RawBeam>, 'zone'> & {
+  zone: BeamZone | null;
+  nib?: boolean;
+};
+const Beam = RawBeam as unknown as ComponentType<BeamWithNibProps>;
 
 type Step = 'pick' | 'scenario' | 'coach' | 'retry';
 
@@ -16,6 +23,54 @@ function isSafetyDrill(s: PracticeScenario): boolean {
 
 function isOpenedScenario(s: PracticeScenario, coach: CoachResult | null): boolean {
   return s.situation === 'opened' || s.id === 'fyp-groupmate' || coach?.zone != null;
+}
+
+/** Trust UTF-16 offsets when exact; fall back to case-insensitive search if drifted. */
+function fixSpan(text: string, span: Span | null | undefined): Span | null {
+  if (!span || !span.text) return null;
+  if (
+    span.start >= 0 &&
+    span.end <= text.length &&
+    span.end > span.start &&
+    text.slice(span.start, span.end) === span.text
+  ) {
+    return span;
+  }
+  const idx = text.toLowerCase().indexOf(span.text.toLowerCase());
+  return idx >= 0 ? { start: idx, end: idx + span.text.length, text: text.slice(idx, idx + span.text.length) } : null;
+}
+
+/** Render draft text with lime <mark> spans for coach.highlight and optional coach.extra. */
+function renderMarkedDraft(text: string, highlight: Span | null | undefined, extra: Span | null | undefined): ReactNode {
+  const candidates = [fixSpan(text, highlight), fixSpan(text, extra)].filter((s): s is Span => s !== null);
+  if (candidates.length === 0) return text;
+
+  candidates.sort((a, b) => a.start - b.start || b.end - a.end);
+  const spans: Span[] = [];
+  for (const span of candidates) {
+    const prev = spans[spans.length - 1];
+    if (!prev || span.start >= prev.end) {
+      spans.push(span);
+    }
+  }
+
+  const parts: ReactNode[] = [];
+  let cursor = 0;
+  spans.forEach((span, idx) => {
+    if (span.start > cursor) {
+      parts.push(text.slice(cursor, span.start));
+    }
+    parts.push(
+      <mark key={`${span.start}-${span.end}`} className="pr-hl-mark" data-testid={idx === 0 ? 'hl-mark' : 'hl-mark-extra'}>
+        {text.slice(span.start, span.end)}
+      </mark>,
+    );
+    cursor = span.end;
+  });
+  if (cursor < text.length) {
+    parts.push(text.slice(cursor));
+  }
+  return parts;
 }
 
 function BackChevron() {
@@ -76,11 +131,10 @@ export default function PracticeScreen({
   const scenario = PRACTICE[scenarioIdx] ?? PRACTICE[0];
 
   const openScenario = (index: number) => {
-    const next = PRACTICE[index] ?? PRACTICE[0];
     coachReq.current++;
     retryReq.current++;
     setScenarioIdx(index);
-    setDraft(next.awkwardDraft);
+    setDraft('');
     setPasted(false);
     setAmbiguous(false);
     setCoach(null);
@@ -173,7 +227,9 @@ export default function PracticeScreen({
       void Promise.resolve(checkRewrite(scenario.situation, trimmed)).then((res) => {
         if (reqId !== retryReq.current) return;
         setNod(res.nod);
-        if (res.zone) setRetryZone(res.zone);
+        if (scenario.situation === 'opened') {
+          setRetryZone(res.zone);
+        }
       });
     }, 450);
 
@@ -181,12 +237,12 @@ export default function PracticeScreen({
   }, [step, retryText, draft, scenario.situation, coach?.zone, onBridge]);
 
   const talkFooter = (
-    <button type="button" className="talk-now" data-testid="talk-now" onClick={onTalk}>
+    <button type="button" className="talk-now pr-talk-now" data-testid="talk-now" onClick={onTalk}>
       talk to a person now
     </button>
   );
 
-  // 1 · Pick a fictional scenario
+  // 1 · Pick a fictional chat
   if (step === 'pick') {
     return (
       <section className="screen practice" data-testid="screen-practice" data-step="pick" aria-label="practice">
@@ -201,7 +257,7 @@ export default function PracticeScreen({
           <Mascot pose="ready" className="pr-pick-mascot" />
           <div className="pr-pick-titles">
             <h1 className="display">practice</h1>
-            <p className="pr-pick-sub">fictional. for peer supporters.</p>
+            <p className="pr-pick-sub">fictional chats.</p>
           </div>
         </div>
 
@@ -220,7 +276,6 @@ export default function PracticeScreen({
                   {safety && <SafetyIcon />}
                   <span className="pr-card-title">{item.title}</span>
                 </span>
-                <span className="pr-card-time">{item.time}</span>
               </button>
             );
           })}
@@ -232,7 +287,7 @@ export default function PracticeScreen({
     );
   }
 
-  // 2 · Scenario (normal draft OR facilitated safety drill)
+  // 2 · Scenario (normal draft OR safety drill)
   if (step === 'scenario') {
     const safety = isSafetyDrill(scenario);
     return (
@@ -254,7 +309,6 @@ export default function PracticeScreen({
           <div className="pr-bubble" data-testid="practice-friend-bubble">
             <div className="pr-bubble-meta">
               <span className="pr-bubble-name">{scenario.friendName}</span>
-              <span className="pr-bubble-time">{scenario.time}</span>
               <span className="pr-pill" data-testid="practice-fictional-pill">
                 fictional
               </span>
@@ -269,23 +323,25 @@ export default function PracticeScreen({
               <Mascot pose="capped" className="pr-safety-mascot" />
               <p className="pr-safety-line">this one needs a person.</p>
             </div>
-            <div className="grow" />
-            <div className="foot">
+
+            <div className="pr-cta-block">
               <button
                 type="button"
                 className="btn btn-ink"
                 data-testid="practice-open-bridge"
                 onClick={onBridge}
               >
-                open the bridge
+                see the safety steps
               </button>
-              {talkFooter}
             </div>
+
+            <div className="grow" />
+            <div className="foot">{talkFooter}</div>
           </>
         ) : (
           <>
             <div className="pr-draft-head">
-              <h2 className="pr-draft-label">your draft</h2>
+              <h2 className="pr-draft-label">write a fictional reply</h2>
               <Mascot pose="ready" className="pr-draft-mascot" />
             </div>
 
@@ -297,47 +353,70 @@ export default function PracticeScreen({
                   if (pasted) setPasted(false);
                 }}
                 testId="draft-input"
-                label="your draft"
-                placeholder="type your own reply"
+                label="write a fictional reply"
+                placeholder="type your reply"
               />
+            </div>
+
+            <div className="pr-chip-row">
+              <button
+                type="button"
+                className="pr-awkward-chip"
+                data-testid="practice-try-awkward"
+                onClick={() => {
+                  setDraft(scenario.awkwardDraft);
+                  setPasted(false);
+                }}
+              >
+                try the awkward one
+              </button>
             </div>
 
             {pasted && (
               <p className="pr-warn" role="alert" data-testid="practice-pasted-warn">
-                type your own words.
+                their text stays out. type yours.
               </p>
             )}
 
-            <div className="grow" />
-            <div className="foot">
+            <div className="pr-cta-block">
+              <p className="pr-cloud-note" data-testid="practice-cloud-note">
+                cloud practice · use made-up details.
+              </p>
               <button
                 type="button"
                 className="btn btn-ink"
                 data-testid="check-draft"
-                disabled={!draft.trim()}
+                disabled={!draft.trim() || pasted}
                 onClick={handleCheckDraft}
               >
                 check draft
               </button>
-              {talkFooter}
             </div>
+
+            <div className="grow" />
+            <div className="foot">{talkFooter}</div>
           </>
         )}
       </section>
     );
   }
 
-  // 3 · Coach
+  // 3 · Coach result
   if (step === 'coach') {
     const move = coach ? (MOVES[coach.move] ?? MOVES['name-weight']) : null;
     const showBeam = Boolean(coach) && isOpenedScenario(scenario, coach);
     const beamZone: BeamZone = coach?.zone ?? 'pity';
-    const sourceCaption = coaching ? 'checking…' : coach?.source === 'live' ? 'cloud practice' : 'practice';
+    const sourceCaption = coaching ? 'checking…' : coach?.source === 'live' ? 'AI practice feedback' : 'scripted practice';
 
     return (
       <section className="screen practice" data-testid="screen-practice" data-step="coach" aria-label="practice coach">
         <div className="pr-top">
-          <button type="button" className="back" data-testid="practice-back-scenario" onClick={() => setStep('scenario')}>
+          <button
+            type="button"
+            className="back"
+            data-testid="practice-back-scenario"
+            onClick={() => setStep('scenario')}
+          >
             <BackChevron />
             back
           </button>
@@ -350,19 +429,17 @@ export default function PracticeScreen({
           <div className="pr-checkin" role="note">
             <span>not sure they&apos;re safe?</span>
             <button type="button" className="pr-checkin-btn" onClick={onBridge}>
-              open the bridge
+              talk to a person
             </button>
           </div>
         )}
 
-        <div className={`pr-coach-draft${showBeam ? ' is-compact' : ''}`} aria-readonly="true">
-          <InkText
-            value={draft}
-            onChange={() => {}}
-            testId="practice-coach-draft"
-            label="your draft"
-            mark={coach?.highlight?.text ?? null}
-          />
+        <div
+          className={`pr-coach-paper${showBeam ? ' is-compact' : ''}`}
+          data-testid="practice-coach-draft"
+          aria-label="your draft"
+        >
+          <p className="pr-coach-paper-text">{renderMarkedDraft(draft, coach?.highlight, coach?.extra)}</p>
         </div>
 
         {coaching ? (
@@ -374,15 +451,13 @@ export default function PracticeScreen({
           <>
             {showBeam && (
               <div className="pr-beam-wrap">
-                <Mascot pose="tilt" className="pr-beam-mascot" />
-                <Beam zone={beamZone} animate size="sm" />
+                <Beam zone={beamZone} animate size="lg" nib />
               </div>
             )}
 
             {move && (
               <div className={`pr-move-stage${showBeam ? ' is-opened' : ''}`}>
                 <div className="pr-move-card" data-testid="move-card">
-                  <p className="pr-move-kicker">one move</p>
                   <h2 className="pr-move-title">{move.title}</h2>
                   <p className="pr-move-line">{move.line}</p>
                 </div>
@@ -392,68 +467,87 @@ export default function PracticeScreen({
           </>
         )}
 
-        <div className="grow" />
-        <div className="foot">
+        <div className="pr-cta-block">
           <button
             type="button"
             className="btn btn-ink"
-            data-testid="practice-try-reply"
+            data-testid="write-reply"
             disabled={coaching}
             onClick={handleStartRetry}
           >
-            try in your words
+            write my reply
           </button>
-          {talkFooter}
         </div>
+
+        <div className="grow" />
+        <div className="foot">{talkFooter}</div>
       </section>
     );
   }
 
-  // 4 · Retry
+  // 4 · Retry ("in your words")
   const move = coach ? (MOVES[coach.move] ?? MOVES['name-weight']) : null;
   const showRetryBeam = isOpenedScenario(scenario, coach);
+  const retryMark =
+    coach?.highlight?.text && retryText.toLowerCase().includes(coach.highlight.text.toLowerCase())
+      ? coach.highlight.text
+      : coach?.extra?.text && retryText.toLowerCase().includes(coach.extra.text.toLowerCase())
+        ? coach.extra.text
+        : null;
+  const nodCopy = showRetryBeam ? 'you left the choice with them' : "that's all you";
 
   return (
     <section className="screen practice" data-testid="screen-practice" data-step="retry" aria-label="in your words">
-      <div className="pr-rw-head">
-        <Mascot pose={nod ? 'nod' : 'ready'} className={`pr-rw-mascot${nod ? ' is-nodding' : ''}`} />
-        <div className="pr-rw-titles">
+      {showRetryBeam ? (
+        <div className="pr-rw-beam-head">
+          <div className="pr-rw-beam">
+            <Beam zone={retryZone} animate size="sm" nib />
+          </div>
           <h1 className="display">in your words</h1>
           {move && <p className="pr-rw-move">{move.title}</p>}
+          {move && <p className="pr-rw-move-line">{move.line}</p>}
         </div>
-      </div>
-
-      {showRetryBeam && (
-        <div className="pr-rw-beam">
-          <Beam zone={retryZone ?? coach?.zone ?? 'pity'} animate size="sm" />
+      ) : (
+        <div className="pr-rw-head">
+          <Mascot pose={nod ? 'nod' : 'ready'} className={`pr-rw-mascot${nod ? ' is-nodding' : ''}`} />
+          <div className="pr-rw-titles">
+            <h1 className="display">in your words</h1>
+            {move && <p className="pr-rw-move">{move.title}</p>}
+            {move && <p className="pr-rw-move-line">{move.line}</p>}
+          </div>
         </div>
       )}
 
+      <p className="pr-field-label">your reply</p>
       <div className="pr-rw-field">
         <InkText
           value={retryText}
           onChange={setRetryText}
           testId="rewrite-input"
-          label="in your words"
-          mark={coach?.highlight?.text ?? null}
-          placeholder="try it in your own words"
+          label="your reply"
+          mark={retryMark}
+          placeholder="type your reply"
         />
       </div>
 
       {retryPasted ? (
-        <p className="pr-warn" role="alert">
-          type your own words.
+        <p className="pr-warn" role="alert" data-testid="practice-retry-pasted-warn">
+          their text stays out. type yours.
         </p>
       ) : (
         <p className="pr-nod-line" aria-live="polite">
-          {nod && <span data-testid="nod">that&apos;s yours. nice.</span>}
+          {nod && <span data-testid="nod">{nodCopy}</span>}
         </p>
       )}
 
-      <div className="grow" />
-      <div className="foot">
+      <div className="pr-cta-block pr-retry-cta">
         <div className="pr-retry-actions">
-          <button type="button" className="btn btn-plain" data-testid="practice-retry-back" onClick={() => setStep('pick')}>
+          <button
+            type="button"
+            className="btn btn-plain"
+            data-testid="practice-retry-back"
+            onClick={() => setStep('pick')}
+          >
             back
           </button>
           <button
@@ -462,11 +556,13 @@ export default function PracticeScreen({
             data-testid="practice-next"
             onClick={handleNextScenario}
           >
-            next scenario
+            next chat
           </button>
         </div>
-        {talkFooter}
       </div>
+
+      <div className="grow" />
+      <div className="foot">{talkFooter}</div>
     </section>
   );
 }
