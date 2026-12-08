@@ -1,4 +1,4 @@
-import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import { MOVES } from '../moves';
 import { DIRECT_ASK_LINE, isDirectSafetyAsk } from '../safety';
 import type { BeamZone, CoachResult, SituationId, Span } from '../types';
@@ -21,7 +21,7 @@ export interface CoachScreenProps {
   demo?: boolean;
   onPlayed: () => void;
   onDismiss: () => void;
-  onWrite: () => void;
+  onWrite: (e?: MouseEvent<HTMLButtonElement>) => void;
   onCopy?: () => void | Promise<'ok' | 'fail' | 'blocked' | 'pasted'>;
   onTalk: () => void;
   caption?: string;
@@ -766,15 +766,18 @@ export default function CoachScreen({
     (isCalm || isGood || effectivePhase === 'beam' || effectivePhase === 'card' || effectivePhase === 'done');
   const isNibHolding = !pending && !isBeam && !isCalm && !isGood && showReveal;
 
-  // Announce the move once via aria-live polite region when the card appears.
+  // Announce the move (and any marked phrase) once via aria-live polite region when the card appears.
   useEffect(() => {
     if (pending || !move || !showCard) return;
-    const key = `${draft}|${coach.move}|${isGood}`;
+    const markedPhrases = [hl?.text, ex?.text].filter((t): t is string => Boolean(t && t.trim()));
+    const key = `${draft}|${coach.move}|${isGood}|${markedPhrases.join('|')}`;
     if (announcedFor.current === key) return;
     announcedFor.current = key;
     const line = isGood ? 'your draft already does this.' : move.line;
-    setAnnouncement(`${move.title}. ${line}`);
-  }, [pending, coach, move, showCard, draft, isGood]);
+    const markedPrefix =
+      markedPhrases.length > 0 ? `marked: ${markedPhrases.map((p) => `"${p}"`).join(' and ')}. ` : '';
+    setAnnouncement(`${markedPrefix}${move.title}. ${line}`);
+  }, [pending, coach, move, showCard, draft, isGood, hl?.text, ex?.text]);
 
   const handleDismiss = () => {
     setDismissed(true);

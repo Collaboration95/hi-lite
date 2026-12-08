@@ -81,7 +81,9 @@
   border-radius: 8px;
 }
 
-.coach-paper-text:focus {
+/* Programmatic focus target (tabIndex -1, not a tab stop): no ring, so the filmed sentence stays clean. */
+.coach-paper-text:focus,
+.coach-paper-text:focus-visible {
   outline: none;
 }
 

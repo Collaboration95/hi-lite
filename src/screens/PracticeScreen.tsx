@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type ClipboardEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type ClipboardEvent, type MouseEvent as ReactMouseEvent } from 'react';
 import { checkRewrite, classify, coachDraft, getFlags, looksPasted, practiceCoach } from '../engine';
 import { resolvePracticeCheckin, resolvePracticeRetryFeedback } from '../feedbackState';
 import { PRACTICE, type PracticeScenario } from '../practice';
@@ -50,9 +50,10 @@ function isPracticeStepState(state: unknown): state is PracticeHistoryState & { 
   return Boolean(state && typeof state === 'object' && isPracticeStep((state as PracticeHistoryState).practiceStep));
 }
 
-// Persists across App.tsx unmounting PracticeScreen while CrisisBridge is open.
+// Persists across App.tsx unmounting PracticeScreen while CrisisBridge is open or during Back/Forward.
 // Kept in memory only so practice text is never written to browser storage.
 let savedPracticeState: PracticeSnapshot | null = null;
+const savedScenarioCache = new Map<string, ScenarioCache>();
 
 function isSafetyDrill(s: PracticeScenario): boolean {
   return Boolean(s.safetyDrill) || s.id === 'safety-drill' || s.id === 'facilitated-safety-drill';
@@ -102,7 +103,25 @@ export default function PracticeScreen({
   onTalk(): void;
   onBridge(): void;
 }) {
-  const [initial] = useState<PracticeSnapshot | null>(() => savedPracticeState);
+  const [initial] = useState<PracticeSnapshot | null>(() => {
+    if (savedPracticeState) return savedPracticeState;
+    const st = window.history.state as PracticeHistoryState | null;
+    if (isPracticeStepState(st) && st.practiceStep !== 'pick' && st.scenarioId) {
+      const idx = PRACTICE.findIndex((s) => s.id === st.scenarioId);
+      const cached = idx >= 0 ? savedScenarioCache.get(PRACTICE[idx].id) : undefined;
+      if (cached) {
+        const nextStep: Step = st.practiceStep === 'coach' && !cached.coach ? 'scenario' : st.practiceStep;
+        return {
+          ...cached,
+          step: nextStep,
+          scenarioIdx: idx,
+          depth: typeof st.practiceDepth === 'number' ? st.practiceDepth : 1,
+          coachPlayed: nextStep === 'coach' && cached.coach !== null ? true : cached.coachPlayed,
+        };
+      }
+    }
+    return null;
+  });
   const [step, setStep] = useState<Step>(() => initial?.step ?? 'pick');
   const [scenarioIdx, setScenarioIdx] = useState<number>(() => initial?.scenarioIdx ?? 0);
   const [safetyReturned, setSafetyReturned] = useState<boolean>(() => initial?.safetyReturned ?? false);
@@ -152,7 +171,7 @@ export default function PracticeScreen({
   const pastePendingRef = useRef(false);
   const pasteTimerRef = useRef<number | null>(null);
   const retryBridgeSuppressedRef = useRef<string | null>(initial?.retryBridgeSuppressed ?? null);
-  const scenarioCacheRef = useRef<Map<string, ScenarioCache>>(new Map());
+  const hasLoadedScenarioRef = useRef<boolean>(initial !== null && initial.step !== 'pick');
   const depthRef = useRef<number>(
     initial?.depth ??
       (isPracticeStepState(window.history.state) && typeof window.history.state.practiceDepth === 'number'
@@ -176,7 +195,7 @@ export default function PracticeScreen({
     if (stepRef.current === 'pick') return;
     const current = PRACTICE[scenarioIdxRef.current];
     if (!current) return;
-    scenarioCacheRef.current.set(current.id, {
+    savedScenarioCache.set(current.id, {
       safetyReturned: safetyReturnedRef.current,
       draft: draftRef.current,
       pasted: pastedRef.current,
@@ -230,6 +249,7 @@ export default function PracticeScreen({
       retryReq.current++;
       clearPendingPaste();
       savedPracticeState = null;
+      hasLoadedScenarioRef.current = false;
       setPastePrompt(false);
       setStep('pick');
     };
@@ -238,7 +258,7 @@ export default function PracticeScreen({
       clearPendingPaste();
       savedPracticeState = null;
 
-      const sameScenario = targetIdx === scenarioIdxRef.current;
+      const sameScenario = targetIdx === scenarioIdxRef.current && hasLoadedScenarioRef.current;
       let resolvedCoach = coachRef.current;
 
       if (!sameScenario) {
@@ -246,7 +266,8 @@ export default function PracticeScreen({
         retryReq.current++;
         saveCurrentToCache();
         const nextScenario = PRACTICE[targetIdx] ?? PRACTICE[0];
-        const cached = scenarioCacheRef.current.get(nextScenario.id);
+        const cached = savedScenarioCache.get(nextScenario.id);
+        hasLoadedScenarioRef.current = true;
         setScenarioIdx(targetIdx);
         if (cached) {
           resolvedCoach = cached.coach;
@@ -332,6 +353,7 @@ export default function PracticeScreen({
 
     window.addEventListener('popstate', onPopState);
     return () => {
+      saveCurrentToCache();
       window.removeEventListener('popstate', onPopState);
       coachReq.current++;
       retryReq.current++;
@@ -407,7 +429,6 @@ export default function PracticeScreen({
 
   const handleBackFromPractice = () => {
     clearPendingPaste();
-    scenarioCacheRef.current.clear();
     savedPracticeState = null;
     depthRef.current = 0;
     onBack();
@@ -419,6 +440,7 @@ export default function PracticeScreen({
     retryReq.current++;
     clearPendingPaste();
     savedPracticeState = null;
+    hasLoadedScenarioRef.current = false;
     retryBridgeSuppressedRef.current = null;
     depthRef.current = 0;
     setSafetyReturned(false);
@@ -450,6 +472,8 @@ export default function PracticeScreen({
     savedPracticeState = null;
     retryBridgeSuppressedRef.current = null;
     const nextScenario = PRACTICE[index] ?? PRACTICE[0];
+    savedScenarioCache.delete(nextScenario.id);
+    hasLoadedScenarioRef.current = true;
     pushPracticeStep('scenario', nextScenario.id);
     setScenarioIdx(index);
     setSafetyReturned(false);
@@ -567,7 +591,8 @@ export default function PracticeScreen({
   const handleCoachPlayed = useCallback(() => setCoachPlayed(true), []);
   const handleDismissMove = useCallback(() => setCoachDismissed(true), []);
 
-  const handleStartRetry = () => {
+  const handleStartRetry = (e?: ReactMouseEvent<HTMLButtonElement>) => {
+    if (e && e.detail > 1) return;
     retryReq.current++;
     retryBridgeSuppressedRef.current = null;
     const initialZone: BeamZone | null =
