@@ -6,6 +6,23 @@
 
 /* ---------- stage shell ---------- */
 .stage.stage-wide {
+  --stage-text-col: 820fr;
+  --stage-art-col: 520fr;
+  --stage-gap: 64px;
+  --stage-head-h: 244px;
+  --stage-draft-title-h: 64px;
+  --stage-draft-label-h: 48px;
+  --stage-sentence-size: 44px;
+  --stage-sentence-lh: 1.32;
+  --stage-sentence-pad: 26px 30px 28px;
+  --stage-beam-top: 16px;
+  --stage-nib-w: 244px;
+  --stage-nib-h: 262px;
+  --stage-nib-hold-x: -82px;
+  --stage-nib-hold-y: 120px;
+  --stage-rw-mascot-top: 32px;
+  --stage-rw-nod-top: 312px;
+  --stage-rw-beam-nod-top: 346px;
   display: flex;
   justify-content: center;
   align-items: stretch;
@@ -27,7 +44,7 @@
 
 .stage.stage-wide .phone-stage {
   position: relative;
-  width: min(1140px, 92vw);
+  width: min(1452px, 95vw);
   height: 100vh;
   max-height: 100vh;
   background: transparent;
@@ -120,7 +137,8 @@
 }
 
 .stage-wide .phone-stage .ink-text:focus-within {
-  box-shadow: 0 9px 0 var(--ink);
+  transform: none;
+  box-shadow: 0 8px 0 var(--ink);
   outline: 3px solid var(--ink);
   outline-offset: 4px;
 }
@@ -275,109 +293,177 @@
   gap: 6px;
 }
 
-/* ---------- 3 · draft (single centred column max 760 px) ---------- */
+/* ---------- 3 · draft (SHARED STAGE TWO-COLUMN GRID: 820 | 64 | 520) ---------- */
 .stage-wide .phone-stage .screen.draft {
-  align-items: center;
+  display: grid;
+  grid-template-columns: var(--stage-text-col) var(--stage-art-col);
+  grid-template-rows:
+    calc(var(--stage-head-h) - var(--stage-draft-title-h) - var(--stage-draft-label-h))
+    var(--stage-draft-title-h)
+    var(--stage-draft-label-h)
+    auto
+    auto
+    auto
+    auto
+    auto
+    minmax(12px, 1fr)
+    auto;
+  grid-template-areas:
+    "back    ."
+    "title   ."
+    "label   ."
+    "paper   visual"
+    "cue     visual"
+    "checkin visual"
+    "warn    visual"
+    "action  visual"
+    ".       ."
+    "foot    foot";
+  column-gap: var(--stage-gap);
+  row-gap: 0;
+  align-items: start;
+  overflow: hidden;
 }
 
-.stage-wide .phone-stage .draft > .back,
-.stage-wide .phone-stage .draft > .display,
-.stage-wide .phone-stage .draft > .draft-box,
-.stage-wide .phone-stage .draft > .quiet-cue,
-.stage-wide .phone-stage .draft > .warn,
-.stage-wide .phone-stage .draft > .draft-action,
-.stage-wide .phone-stage .draft > .foot {
-  width: 100%;
-  max-width: 760px;
+.stage-wide .phone-stage .screen.draft .draft-box,
+.stage-wide .phone-stage .screen.draft .draft-head {
+  display: contents;
 }
 
-.stage-wide .phone-stage .draft > .back {
+.stage-wide .phone-stage .screen.draft > .back {
+  grid-area: back;
+  align-self: end;
+  justify-self: start;
   width: auto;
-  align-self: center;
-  margin-top: 20px;
-  /* Align to the left edge of the 760 px column */
-  margin-right: auto;
-  margin-left: max(0px, calc((100% - 760px) / 2 - 8px));
+  margin: 0 0 12px -6px;
 }
 
-.stage-wide .phone-stage .draft .display {
-  margin-top: 12px;
+.stage-wide .phone-stage .screen.draft > .display {
+  grid-area: title;
+  align-self: end;
+  margin: 0 0 6px;
+  font-size: 50px;
+  line-height: 1.06;
 }
 
-.stage-wide .phone-stage .draft .draft-box {
-  margin-top: 18px;
-}
-
-.stage-wide .phone-stage .draft .draft-label {
-  padding: 0 0 14px 4px;
+.stage-wide .phone-stage .screen.draft .draft-label {
+  grid-area: label;
+  align-self: end;
+  padding: 0 0 16px 2px;
   font-size: 23px;
+  line-height: 1.25;
 }
 
-.stage-wide .phone-stage .draft .draft-mascot {
-  width: 108px;
-  margin-right: 16px;
-  margin-bottom: -14px;
+.stage-wide .phone-stage .screen.draft .draft-mascot {
+  grid-column: 2;
+  grid-row: 4 / 9;
+  align-self: start;
+  justify-self: center;
+  width: var(--stage-nib-w);
+  margin: var(--stage-rw-mascot-top) 0 0;
 }
 
-.stage-wide .phone-stage .draft .ink-back,
-.stage-wide .phone-stage .draft .ink-text textarea {
-  padding: 24px 28px 26px;
-  font-size: 42px;
-  line-height: 1.32;
+.stage-wide .phone-stage .screen.draft .ink-text {
+  grid-area: paper;
+  margin: 0;
 }
 
-.stage-wide .phone-stage .draft .ink-text textarea {
+.stage-wide .phone-stage .screen.draft .ink-back,
+.stage-wide .phone-stage .screen.draft .ink-text textarea {
+  padding: var(--stage-sentence-pad);
+  font-size: var(--stage-sentence-size);
+  line-height: var(--stage-sentence-lh);
+  letter-spacing: 0;
+}
+
+.stage-wide .phone-stage .screen.draft .ink-text textarea {
   min-height: 204px;
 }
 
-.stage-wide .phone-stage .draft .quiet-cue {
+.stage-wide .phone-stage .screen.draft .quiet-cue {
+  grid-area: cue;
   margin-top: 18px;
-  padding: 0 6px;
+  padding: 0 4px;
   font-size: 22px;
   line-height: 1.35;
 }
 
-.stage-wide .phone-stage .draft .draft-action {
-  margin-top: 28px;
+.stage-wide .phone-stage .screen.draft .draft-checkin {
+  grid-area: checkin;
+  margin: 14px 0 0;
 }
 
-/* ---------- 4 · coach (TWO-COLUMN CSS GRID) ---------- */
+.stage-wide .phone-stage .screen.draft .draft-warn {
+  grid-area: warn;
+  margin-top: 14px;
+}
+
+.stage-wide .phone-stage .screen.draft .draft-action {
+  grid-area: action;
+  margin-top: 24px;
+}
+
+.stage-wide .phone-stage .screen.draft .grow {
+  display: none;
+}
+
+.stage-wide .phone-stage .screen.draft .foot {
+  grid-area: foot;
+  justify-self: center;
+  width: auto;
+}
+
+/* ---------- 4 · coach (SHARED STAGE TWO-COLUMN GRID: 820 | 64 | 520) ---------- */
 .stage-wide .phone-stage .screen.coach {
   display: grid;
-  grid-template-columns: minmax(0, 610px) minmax(440px, 1fr);
-  grid-template-rows: auto minmax(44px, 1fr) auto auto auto minmax(16px, 1fr) auto;
+  grid-template-columns: var(--stage-text-col) var(--stage-art-col);
+  grid-template-rows:
+    var(--stage-head-h)
+    auto
+    auto
+    auto
+    auto
+    minmax(12px, 1fr)
+    auto;
   grid-template-areas:
-    "caption caption"
-    ".       ."
+    "caption ."
     "paper   visual"
+    "checkin visual"
     "card    visual"
     "cta     visual"
     ".       ."
     "foot    foot";
-  column-gap: 36px;
+  column-gap: var(--stage-gap);
   row-gap: 0;
   align-items: start;
 }
 
 .stage-wide .phone-stage .screen.coach .coach-caption {
   grid-area: caption;
+  align-self: end;
+  justify-self: start;
+  margin: 0 0 16px 2px;
   font-size: 22px;
+  line-height: 1.25;
 }
 
 .stage-wide .phone-stage .screen.coach .coach-paper,
 .stage-wide .phone-stage .screen.coach.coach-beam-mode .coach-paper,
-.stage-wide .phone-stage .screen.coach.coach-loading .coach-paper {
+.stage-wide .phone-stage .screen.coach.coach-loading .coach-paper,
+.stage-wide .phone-stage .screen.coach.coach-calm .coach-paper {
   grid-area: paper;
+  --coach-text-size: var(--stage-sentence-size);
   margin-top: 0;
-  padding: 26px 30px 28px;
+  padding: var(--stage-sentence-pad);
   border-width: 4px;
   border-radius: 28px;
   box-shadow: 0 8px 0 var(--ink);
 }
 
 .stage-wide .phone-stage .screen.coach .coach-paper-text {
-  font-size: 44px;
-  line-height: 1.32;
+  font-size: var(--stage-sentence-size);
+  line-height: var(--stage-sentence-lh);
+  letter-spacing: 0;
 }
 
 /* Unwrap inner stage wrappers so card + Nib/beam place directly into grid areas */
@@ -390,7 +476,7 @@
 .stage-wide .phone-stage .screen.coach .coach-beam-card {
   grid-area: card;
   margin-top: 24px;
-  padding: 22px 60px 24px 24px;
+  padding: 22px 60px 24px 26px;
   border-width: 4px;
   border-radius: 28px;
   box-shadow: 0 8px 0 var(--ink);
@@ -422,24 +508,44 @@
 }
 
 .stage-wide .phone-stage .screen.coach .coach-slot {
-  grid-area: visual;
+  grid-column: 2;
+  grid-row: 2 / 6;
   align-self: center;
   justify-self: center;
-  width: 244px;
-  height: 262px;
-  margin-top: 0;
+  width: var(--stage-nib-w);
+  height: var(--stage-nib-h);
+  margin: 0;
 }
 
+/* Heavy coach while holding: Nib sits in the art column with his raised hand reaching the move card's lower-right edge. */
+.stage-wide .phone-stage .screen.coach .coach-slot.coach-nib-holding,
+.stage-wide .phone-stage .screen.coach.coach-heavy-mode:not(.coach-dismissed):not(.coach-calm):not(.coach-good):not([data-phase='wait']) .coach-slot {
+  grid-column: 2;
+  grid-row: 4 / 7;
+  align-self: start;
+  justify-self: start;
+  margin-top: var(--stage-nib-hold-y);
+  margin-left: var(--stage-nib-hold-x);
+  margin-right: 0;
+}
+
+/* When dismissed, Nib returns cleanly to the art column centre. */
+.stage-wide .phone-stage .screen.coach.coach-dismissed .coach-slot,
 .stage-wide .phone-stage .screen.coach .coach-card-stage.is-dismissed .coach-slot {
-  margin-top: 0;
+  grid-column: 2;
+  grid-row: 2 / 6;
+  align-self: center;
+  justify-self: center;
+  margin: 0;
 }
 
 .stage-wide .phone-stage .screen.coach .coach-slot-mascot {
-  width: 244px;
+  width: var(--stage-nib-w);
 }
 
 .stage-wide .phone-stage .screen.coach .coach-loading-stage {
-  grid-area: visual;
+  grid-column: 2;
+  grid-row: 2 / 6;
   align-self: center;
   justify-self: center;
   margin-top: 0;
@@ -449,14 +555,19 @@
   width: 200px;
 }
 
+/* Opened coach: beam + Nib vertically centred against draft + card, locked across dismiss and rewrite. */
 .stage-wide .phone-stage .screen.coach .beam {
-  grid-area: visual;
-  align-self: center;
+  grid-column: 2;
+  grid-row: 2 / 7;
+  align-self: start;
   justify-self: center;
+  margin-top: var(--stage-beam-top);
 }
 
 .stage-wide .phone-stage .screen.coach .coach-cta-wrap,
-.stage-wide .phone-stage .screen.coach.coach-beam-mode .coach-cta-wrap {
+.stage-wide .phone-stage .screen.coach.coach-beam-mode .coach-cta-wrap,
+.stage-wide .phone-stage .screen.coach.coach-dismissed .coach-cta-wrap,
+.stage-wide .phone-stage .screen.coach.coach-beam-mode.coach-dismissed .coach-cta-wrap {
   grid-area: cta;
   margin-top: 24px;
 }
@@ -466,6 +577,7 @@
 }
 
 .stage-wide .phone-stage .screen.coach .coach-checkin {
+  grid-area: checkin;
   margin-top: 14px;
   padding: 12px 18px;
   border-width: 3px;
@@ -475,6 +587,10 @@
 
 .stage-wide .phone-stage .screen.coach .coach-cta-btn {
   margin-top: 16px;
+}
+
+.stage-wide .phone-stage .screen.coach.coach-beam-mode .coach-cta-btn {
+  margin-top: 0;
 }
 
 .stage-wide .phone-stage .screen.coach .grow {
@@ -558,19 +674,23 @@
   box-shadow: 0 4px 0 var(--ink);
 }
 
-/* ---------- 5 · rewrite (TWO-COLUMN CSS GRID) ---------- */
+/* ---------- 5 · rewrite (SHARED STAGE TWO-COLUMN GRID: 820 | 64 | 520) ---------- */
 .stage-wide .phone-stage .screen.rewrite {
   display: grid;
-  grid-template-columns: minmax(0, 610px) minmax(440px, 1fr);
-  grid-template-rows: minmax(16px, 1fr) auto auto auto minmax(16px, 1fr) auto;
+  grid-template-columns: var(--stage-text-col) var(--stage-art-col);
+  grid-template-rows:
+    var(--stage-head-h)
+    auto
+    auto
+    minmax(12px, 1fr)
+    auto;
   grid-template-areas:
-    ".       ."
-    "head    visual"
+    "head    ."
     "editor  visual"
-    "actions nod"
+    "actions visual"
     ".       ."
     "foot    foot";
-  column-gap: 36px;
+  column-gap: var(--stage-gap);
   row-gap: 0;
   align-items: start;
   overflow: hidden;
@@ -584,13 +704,14 @@
 .stage-wide .phone-stage .screen.rewrite .rw-titles,
 .stage-wide .phone-stage .screen.rewrite .rw-opened-head {
   grid-area: head;
+  align-self: end;
   padding-bottom: 0;
-  margin-bottom: 24px;
+  margin-bottom: 16px;
 }
 
 .stage-wide .phone-stage .screen.rewrite .rw-titles .display,
 .stage-wide .phone-stage .screen.rewrite .rw-opened-head .display {
-  font-size: 46px;
+  font-size: 48px;
   line-height: 1.06;
 }
 
@@ -599,7 +720,7 @@
 }
 
 .stage-wide .phone-stage .screen.rewrite .rw-move-title {
-  font-size: 26px;
+  font-size: 27px;
   line-height: 1.2;
 }
 
@@ -610,20 +731,21 @@
 }
 
 .stage-wide .phone-stage .screen.rewrite .rw-mascot {
-  grid-area: visual;
-  align-self: end;
+  grid-column: 2;
+  grid-row: 2 / 5;
+  align-self: start;
   justify-self: center;
-  width: 228px;
-  margin-bottom: 8px;
+  width: var(--stage-nib-w);
+  margin: var(--stage-rw-mascot-top) 0 0;
 }
 
 .stage-wide .phone-stage .screen.rewrite .rw-beam-wrap {
-  grid-area: visual;
-  align-self: end;
+  grid-column: 2;
+  grid-row: 2 / 5;
+  align-self: start;
   justify-self: center;
   width: 100%;
-  margin-top: 0;
-  margin-bottom: 8px;
+  margin: var(--stage-beam-top) 0 0;
 }
 
 .stage-wide .phone-stage .screen.rewrite .rw-editor,
@@ -636,18 +758,20 @@
 .stage-wide .phone-stage .screen.rewrite .rw-editor textarea,
 .stage-wide .phone-stage .screen.rewrite.rw-opened .rw-editor .ink-back,
 .stage-wide .phone-stage .screen.rewrite.rw-opened .rw-editor textarea {
-  padding: 22px 26px 24px;
-  font-size: 36px;
-  line-height: 1.34;
+  padding: var(--stage-sentence-pad);
+  font-size: var(--stage-sentence-size);
+  line-height: var(--stage-sentence-lh);
+  letter-spacing: 0;
 }
 
 .stage-wide .phone-stage .screen.rewrite.rw-heavy .rw-editor textarea,
 .stage-wide .phone-stage .screen.rewrite.rw-opened .rw-editor textarea {
-  min-height: 210px;
+  min-height: 204px;
 }
 
 .stage-wide .phone-stage .screen.rewrite .rw-nod-line {
-  grid-area: nod;
+  grid-column: 2;
+  grid-row: 2 / 5;
   align-self: start;
   justify-self: center;
   font-size: 26px;
@@ -655,7 +779,11 @@
 }
 
 .stage-wide .phone-stage .screen.rewrite .rw-nod-line.is-shown {
-  margin-top: 18px;
+  margin-top: var(--stage-rw-nod-top);
+}
+
+.stage-wide .phone-stage .screen.rewrite.rw-opened .rw-nod-line.is-shown {
+  margin-top: var(--stage-rw-beam-nod-top);
 }
 
 .stage-wide .phone-stage .screen.rewrite .rw-actions,
@@ -803,15 +931,26 @@
   font-size: 24px;
 }
 
-/* ---------- 7 · crisis bridge (single centred column max 760 px, scroll ok, still) ---------- */
+/* ---------- 7 · crisis bridge (two-column stage body, zero scroll, grey & still) ---------- */
 .stage-wide .phone-stage .screen.bridge {
-  align-items: center;
-  padding-top: 24px;
-  padding-bottom: 24px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  grid-template-areas:
+    "top      top"
+    "contacts steps";
+  column-gap: 48px;
+  row-gap: 32px;
+  align-items: stretch;
+  align-content: center;
+  padding: 28px 24px;
+  overflow: hidden;
   background: transparent;
 }
 
 .stage-wide .phone-stage .bridge .bridge-top,
+.stage-wide .phone-stage .bridge .bridge-contacts,
+.stage-wide .phone-stage .bridge .bridge-head,
 .stage-wide .phone-stage .bridge .bridge-lead,
 .stage-wide .phone-stage .bridge .bridge-995,
 .stage-wide .phone-stage .bridge .bridge-adult,
@@ -819,56 +958,78 @@
 .stage-wide .phone-stage .bridge .bridge-steps,
 .stage-wide .phone-stage .bridge .bridge-foot {
   width: 100%;
-  max-width: 760px;
+  max-width: none;
 }
 
 .stage-wide .phone-stage .bridge .bridge-top {
-  min-height: 82px;
-  margin-bottom: 10px;
+  grid-area: top;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 24px;
+  min-height: 76px;
+  margin: 0;
 }
 
 .stage-wide .phone-stage .bridge .bridge-top .back {
-  left: -6px;
-  top: 6px;
-}
-
-.stage-wide .phone-stage .bridge .bridge-mascot {
-  width: 78px;
-}
-
-.stage-wide .phone-stage .bridge .bridge-lead {
-  max-width: 700px;
-  margin: 0 auto 18px;
-  font-size: 30px;
-  line-height: 1.24;
-  text-wrap: balance;
+  position: static;
+  flex: none;
+  align-self: center;
+  margin: 0;
+  padding: 10px 16px 10px 8px;
+  font-size: 24px;
+  white-space: nowrap;
 }
 
 .stage-wide .phone-stage .bridge .bridge-995 {
-  min-height: 82px;
-  padding: 18px 24px;
+  flex: 1;
+  width: auto;
+  min-height: 76px;
+  padding: 14px 28px;
   border-width: 4px;
-  border-radius: 24px;
+  border-radius: 22px;
   box-shadow: 0 6px 0 #120d2a;
-  font-size: 38px;
+  font-size: 36px;
   line-height: 1.12;
+}
+
+.stage-wide .phone-stage .bridge .bridge-contacts {
+  grid-area: contacts;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.stage-wide .phone-stage .bridge .bridge-head {
+  gap: 18px;
+}
+
+.stage-wide .phone-stage .bridge .bridge-mascot {
+  width: 82px;
+}
+
+.stage-wide .phone-stage .bridge .bridge-lead {
+  margin: 0;
+  font-size: 34px;
+  line-height: 1.22;
+  text-wrap: balance;
 }
 
 .stage-wide .phone-stage .bridge .bridge-adult {
   margin: 18px 0 0;
-  font-size: 22px;
-  line-height: 1.35;
+  font-size: 23px;
+  line-height: 1.38;
   text-wrap: balance;
 }
 
 .stage-wide .phone-stage .bridge .bridge-lines {
-  gap: 14px;
-  margin-top: 18px;
+  gap: 16px;
+  margin-top: 24px;
 }
 
 .stage-wide .phone-stage .bridge .line-btn {
-  min-height: 106px;
-  padding: 16px 20px;
+  min-height: 120px;
+  padding: 18px 22px;
   gap: 4px;
   border-width: 3.5px;
   border-radius: 22px;
@@ -880,39 +1041,49 @@
 }
 
 .stage-wide .phone-stage .bridge .line-num {
-  font-size: 26px;
+  font-size: 28px;
 }
 
 .stage-wide .phone-stage .bridge .line-note {
-  font-size: 22px;
+  font-size: 21px;
 }
 
 .stage-wide .phone-stage .bridge .bridge-steps {
-  margin-top: 18px;
-  gap: 12px;
+  grid-area: steps;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  margin: 0;
+  gap: 18px;
+}
+
+.stage-wide .phone-stage .bridge .bridge-step-list {
+  gap: 18px;
 }
 
 .stage-wide .phone-stage .bridge .bridge-steps li {
-  gap: 16px;
-  padding: 16px 20px;
+  gap: 18px;
+  padding: 22px 24px;
   border-width: 3px;
-  border-radius: 20px;
+  border-radius: 22px;
 }
 
 .stage-wide .phone-stage .bridge .step-n {
-  width: 36px;
-  height: 36px;
-  font-size: 22px;
+  width: 40px;
+  height: 40px;
+  font-size: 23px;
 }
 
 .stage-wide .phone-stage .bridge .step-text {
-  font-size: 22px;
-  line-height: 1.38;
+  font-size: 24px;
+  line-height: 1.4;
 }
 
 .stage-wide .phone-stage .bridge .bridge-foot {
-  padding-top: 20px;
-  font-size: 22px;
+  margin-top: auto;
+  padding-top: 22px;
+  text-align: left;
+  font-size: 24px;
 }
 
 /* ---------- 8 · practice (single centred column max 760 px) ---------- */
@@ -1134,23 +1305,65 @@
   padding: 16px 26px;
 }
 
-/* ---------- compact-height tuning for 1366×768 (zero overflow, all type minimums preserved) ---------- */
-@media (max-height: 860px) {
+/* ---------- proportional scaling for 1366×768 (zero overflow, continuity preserved) ---------- */
+@media (max-width: 1520px), (max-height: 860px) {
+  .stage.stage-wide {
+    --stage-gap: 48px;
+    --stage-head-h: 140px;
+    --stage-draft-title-h: 46px;
+    --stage-draft-label-h: 40px;
+    --stage-sentence-size: 36px;
+    --stage-sentence-lh: 1.28;
+    --stage-sentence-pad: 18px 22px 20px;
+    --stage-beam-top: 6px;
+    --stage-nib-w: 192px;
+    --stage-nib-h: 206px;
+    --stage-nib-hold-x: -64px;
+    --stage-nib-hold-y: 88px;
+    --stage-rw-mascot-top: 20px;
+    --stage-rw-nod-top: 240px;
+    --stage-rw-beam-nod-top: 278px;
+  }
+
   .stage-wide .phone-stage .screen {
-    padding: 18px 28px 14px;
+    padding: 16px 24px 12px;
   }
 
   .stage-wide .phone-stage .display {
-    font-size: 42px;
+    font-size: 40px;
   }
 
   .stage-wide .phone-stage .sub {
-    font-size: 22px;
+    font-size: 21px;
   }
 
   .stage-wide .phone-stage .btn {
-    padding: 15px 24px;
-    font-size: 24px;
+    padding: 14px 24px;
+    font-size: 23px;
+    border-radius: 20px;
+    box-shadow: 0 6px 0 var(--ink);
+  }
+
+  .stage-wide .phone-stage .btn-ink {
+    box-shadow: 0 6px 0 #120d2a;
+  }
+
+  .stage-wide .phone-stage .talk-now,
+  .stage-wide .phone-stage .link {
+    min-height: 44px;
+    padding: 8px 16px;
+    font-size: 20px;
+  }
+
+  .stage-wide .phone-stage .back {
+    min-height: 44px;
+    padding: 6px 12px 6px 4px;
+    font-size: 20px;
+  }
+
+  .stage-wide .phone-stage .ink-text {
+    border-radius: 24px;
+    box-shadow: 0 7px 0 var(--ink);
   }
 
   /* lock */
@@ -1211,162 +1424,153 @@
   }
 
   /* draft */
-  .stage-wide .phone-stage .draft > .back {
-    margin-top: 0;
+  .stage-wide .phone-stage .screen.draft > .back {
+    margin: 0 0 4px -6px;
   }
 
-  .stage-wide .phone-stage .draft .display {
-    margin-top: 4px;
+  .stage-wide .phone-stage .screen.draft > .display {
+    margin: 0 0 4px;
+    font-size: 38px;
   }
 
-  .stage-wide .phone-stage .draft .draft-box {
-    margin-top: 10px;
+  .stage-wide .phone-stage .screen.draft .draft-label {
+    padding: 0 0 14px 2px;
+    font-size: 20px;
   }
 
-  .stage-wide .phone-stage .draft .draft-mascot {
-    width: 84px;
-    margin-bottom: -10px;
+  .stage-wide .phone-stage .screen.draft .ink-text textarea {
+    min-height: 152px;
   }
 
-  .stage-wide .phone-stage .draft .draft-label {
-    padding-bottom: 10px;
-    font-size: 22px;
-  }
-
-  .stage-wide .phone-stage .draft .ink-back,
-  .stage-wide .phone-stage .draft .ink-text textarea {
-    padding: 18px 24px 20px;
-    font-size: 42px;
-    line-height: 1.26;
-  }
-
-  .stage-wide .phone-stage .draft .ink-text textarea {
-    min-height: 168px;
-  }
-
-  .stage-wide .phone-stage .draft .quiet-cue {
+  .stage-wide .phone-stage .screen.draft .quiet-cue {
     margin-top: 12px;
+    font-size: 19px;
   }
 
-  .stage-wide .phone-stage .draft .draft-action {
-    margin-top: 18px;
+  .stage-wide .phone-stage .screen.draft .draft-action {
+    margin-top: 16px;
   }
 
   /* coach */
-  .stage-wide .phone-stage .screen.coach {
-    grid-template-rows: auto minmax(34px, 1fr) auto auto auto minmax(10px, 1fr) auto;
+  .stage-wide .phone-stage .screen.coach .coach-caption {
+    margin: 0 0 14px 2px;
+    font-size: 20px;
   }
 
   .stage-wide .phone-stage .screen.coach .coach-paper,
-  .stage-wide .phone-stage .screen.coach.coach-beam-mode .coach-paper {
-    padding: 20px 26px 22px;
-  }
-
-  .stage-wide .phone-stage .screen.coach .coach-paper-text {
-    font-size: 42px;
-    line-height: 1.26;
+  .stage-wide .phone-stage .screen.coach.coach-beam-mode .coach-paper,
+  .stage-wide .phone-stage .screen.coach.coach-loading .coach-paper,
+  .stage-wide .phone-stage .screen.coach.coach-calm .coach-paper {
+    border-radius: 24px;
+    box-shadow: 0 7px 0 var(--ink);
   }
 
   .stage-wide .phone-stage .screen.coach .coach-move-card,
   .stage-wide .phone-stage .screen.coach .coach-beam-card {
     margin-top: 16px;
-    padding: 16px 64px 18px 24px;
+    padding: 16px 56px 18px 22px;
+    border-radius: 24px;
+    box-shadow: 0 7px 0 var(--ink);
   }
 
   .stage-wide .phone-stage .screen.coach .coach-move-title,
   .stage-wide .phone-stage .screen.coach .coach-beam-card .coach-move-title {
-    font-size: 44px;
-    line-height: 1.05;
+    font-size: 36px;
+    line-height: 1.06;
   }
 
   .stage-wide .phone-stage .screen.coach .coach-move-line {
     margin-top: 6px;
-    font-size: 23px;
-  }
-
-  .stage-wide .phone-stage .screen.coach .coach-slot {
-    width: 204px;
-    height: 220px;
-  }
-
-  .stage-wide .phone-stage .screen.coach .coach-slot-mascot {
-    width: 204px;
+    font-size: 21px;
   }
 
   .stage-wide .phone-stage .screen.coach .coach-cta-wrap,
-  .stage-wide .phone-stage .screen.coach.coach-beam-mode .coach-cta-wrap {
+  .stage-wide .phone-stage .screen.coach.coach-beam-mode .coach-cta-wrap,
+  .stage-wide .phone-stage .screen.coach.coach-dismissed .coach-cta-wrap,
+  .stage-wide .phone-stage .screen.coach.coach-beam-mode.coach-dismissed .coach-cta-wrap {
     margin-top: 16px;
+  }
+
+  .stage-wide .phone-stage .screen.coach .coach-nib-line {
+    font-size: 20px;
   }
 
   .stage-wide .phone-stage .screen.coach .coach-cta-btn {
     margin-top: 10px;
   }
 
+  .stage-wide .phone-stage .screen.coach.coach-beam-mode .coach-cta-btn {
+    margin-top: 0;
+  }
+
   /* beam */
   .stage-wide .phone-stage .beam.beam-lg .beam-stage,
   .stage-wide .phone-stage .beam.beam-sm .beam-stage {
-    height: 214px;
+    height: 204px;
     padding-bottom: 16px;
   }
 
   .stage-wide .phone-stage .beam.beam-lg .beam-arm,
   .stage-wide .phone-stage .beam.beam-sm .beam-arm {
-    bottom: 58px;
-    width: 356px;
-    margin-left: -178px;
+    bottom: 54px;
+    width: 332px;
+    margin-left: -166px;
   }
 
   .stage-wide .phone-stage .beam .beam-nib-wrap,
   .stage-wide .phone-stage .beam .beam-nib {
-    width: 90px;
+    width: 86px;
   }
 
   .stage-wide .phone-stage .beam .beam-fulcrum,
   .stage-wide .phone-stage .beam.beam-sm .beam-fulcrum {
-    width: 56px;
-    height: 42px;
+    width: 52px;
+    height: 39px;
   }
 
   .stage-wide .phone-stage .beam .beam-labels,
   .stage-wide .phone-stage .beam.beam-sm .beam-labels {
-    margin-top: 14px;
+    margin-top: 12px;
+    gap: 8px;
+  }
+
+  .stage-wide .phone-stage .beam .beam-tag,
+  .stage-wide .phone-stage .beam.beam-sm .beam-tag {
+    padding: 5px 10px;
+    font-size: 20px;
   }
 
   /* rewrite */
-  .stage-wide .phone-stage .screen.rewrite {
-    grid-template-rows: minmax(8px, 1fr) auto auto auto minmax(8px, 1fr) auto;
-  }
-
   .stage-wide .phone-stage .screen.rewrite .rw-titles,
   .stage-wide .phone-stage .screen.rewrite .rw-opened-head {
-    margin-bottom: 18px;
+    margin-bottom: 14px;
   }
 
   .stage-wide .phone-stage .screen.rewrite .rw-titles .display,
   .stage-wide .phone-stage .screen.rewrite .rw-opened-head .display {
-    font-size: 40px;
+    font-size: 38px;
+  }
+
+  .stage-wide .phone-stage .screen.rewrite .rw-move-box {
+    margin-top: 5px;
   }
 
   .stage-wide .phone-stage .screen.rewrite .rw-move-title {
-    font-size: 24px;
+    font-size: 23px;
   }
 
-  .stage-wide .phone-stage .screen.rewrite .rw-mascot {
-    width: 196px;
-  }
-
-  .stage-wide .phone-stage .screen.rewrite .rw-editor .ink-back,
-  .stage-wide .phone-stage .screen.rewrite .rw-editor textarea,
-  .stage-wide .phone-stage .screen.rewrite.rw-opened .rw-editor .ink-back,
-  .stage-wide .phone-stage .screen.rewrite.rw-opened .rw-editor textarea {
-    padding: 16px 22px 18px;
-    font-size: 32px;
-    line-height: 1.32;
+  .stage-wide .phone-stage .screen.rewrite .rw-move-line {
+    margin-top: 4px;
+    font-size: 19px;
   }
 
   .stage-wide .phone-stage .screen.rewrite.rw-heavy .rw-editor textarea,
   .stage-wide .phone-stage .screen.rewrite.rw-opened .rw-editor textarea {
-    min-height: 168px;
+    min-height: 152px;
+  }
+
+  .stage-wide .phone-stage .screen.rewrite .rw-nod-line {
+    font-size: 22px;
   }
 
   .stage-wide .phone-stage .screen.rewrite .rw-actions,
@@ -1377,13 +1581,19 @@
   }
 
   .stage-wide .phone-stage .screen.rewrite .rw-copy-status {
-    min-height: 24px;
+    min-height: 22px;
     margin-top: 6px;
+    font-size: 19px;
   }
 
   .stage-wide .phone-stage .screen.rewrite .rw-consent {
     margin-top: 4px;
     padding: 4px 10px;
+  }
+
+  .stage-wide .phone-stage .screen.rewrite .rw-consent-label,
+  .stage-wide .phone-stage .screen.rewrite .rw-consent-desc {
+    font-size: 19px;
   }
 
   /* sent */
@@ -1405,20 +1615,102 @@
     width: 84px;
   }
 
-  /* bridge */
-  .stage-wide .phone-stage .bridge .bridge-995 {
-    min-height: 72px;
-    padding: 14px 20px;
-    font-size: 36px;
+  /* bridge (1366×768: 64 px top row + two-column body, zero scroll) */
+  .stage-wide .phone-stage .screen.bridge {
+    padding: 24px 24px 20px;
+    column-gap: 36px;
+    row-gap: 24px;
+    align-content: start;
   }
 
-  .stage-wide .phone-stage .bridge .bridge-lead {
-    font-size: 26px;
-    margin-bottom: 14px;
+  .stage-wide .phone-stage .bridge .bridge-top {
+    height: 64px;
+    min-height: 64px;
+    gap: 18px;
+  }
+
+  .stage-wide .phone-stage .bridge .bridge-top .back {
+    font-size: 21px;
+  }
+
+  .stage-wide .phone-stage .bridge .bridge-995 {
+    height: 64px;
+    min-height: 64px;
+    padding: 8px 20px;
+    border-radius: 18px;
+    box-shadow: 0 5px 0 #120d2a;
+    font-size: 29px;
+  }
+
+  .stage-wide .phone-stage .bridge .bridge-head {
+    gap: 16px;
   }
 
   .stage-wide .phone-stage .bridge .bridge-mascot {
-    width: 66px;
+    width: 68px;
+  }
+
+  .stage-wide .phone-stage .bridge .bridge-lead {
+    font-size: 28px;
+    line-height: 1.22;
+  }
+
+  .stage-wide .phone-stage .bridge .bridge-adult {
+    margin-top: 14px;
+    font-size: 20px;
+    line-height: 1.36;
+  }
+
+  .stage-wide .phone-stage .bridge .bridge-lines {
+    gap: 14px;
+    margin-top: 18px;
+  }
+
+  .stage-wide .phone-stage .bridge .line-btn {
+    min-height: 108px;
+    padding: 14px 18px;
+    border-width: 3px;
+    border-radius: 18px;
+    box-shadow: 0 4px 0 var(--calm-ink);
+  }
+
+  .stage-wide .phone-stage .bridge .line-label {
+    font-size: 20px;
+  }
+
+  .stage-wide .phone-stage .bridge .line-num {
+    font-size: 25px;
+  }
+
+  .stage-wide .phone-stage .bridge .line-note {
+    font-size: 18px;
+  }
+
+  .stage-wide .phone-stage .bridge .bridge-steps,
+  .stage-wide .phone-stage .bridge .bridge-step-list {
+    gap: 16px;
+  }
+
+  .stage-wide .phone-stage .bridge .bridge-steps li {
+    gap: 16px;
+    padding: 18px 20px;
+    border-radius: 18px;
+  }
+
+  .stage-wide .phone-stage .bridge .step-n {
+    width: 34px;
+    height: 34px;
+    font-size: 20px;
+  }
+
+  .stage-wide .phone-stage .bridge .step-text {
+    font-size: 21px;
+    line-height: 1.38;
+  }
+
+  .stage-wide .phone-stage .bridge .bridge-foot {
+    padding-top: 16px;
+    font-size: 21px;
   }
 
   /* practice */
@@ -1500,6 +1792,229 @@
   .stage-wide .phone-stage .practice .pr-cta-block {
     margin-top: 10px;
     gap: 6px;
+  }
+}
+
+/* ---------- short stage tuning for 1200×700 (zero overflow, bridge above y=670) ---------- */
+@media (max-width: 1280px), (max-height: 730px) {
+  .stage.stage-wide {
+    --stage-gap: 40px;
+    --stage-head-h: 124px;
+    --stage-draft-title-h: 40px;
+    --stage-draft-label-h: 36px;
+    --stage-sentence-size: 32px;
+    --stage-sentence-lh: 1.26;
+    --stage-sentence-pad: 16px 20px 18px;
+    --stage-beam-top: 4px;
+    --stage-nib-w: 170px;
+    --stage-nib-h: 182px;
+    --stage-nib-hold-x: -54px;
+    --stage-nib-hold-y: 78px;
+    --stage-rw-mascot-top: 14px;
+    --stage-rw-nod-top: 210px;
+    --stage-rw-beam-nod-top: 252px;
+  }
+
+  .stage.stage-wide .phone-stage {
+    width: min(1452px, 96vw);
+  }
+
+  .stage-wide .phone-stage .screen {
+    padding: 14px 20px 10px;
+  }
+
+  .stage-wide .phone-stage .btn {
+    padding: 12px 20px;
+    font-size: 21px;
+  }
+
+  .stage-wide .phone-stage .screen.draft > .display {
+    font-size: 34px;
+  }
+
+  .stage-wide .phone-stage .screen.draft .draft-label {
+    padding: 0 0 12px 2px;
+    font-size: 18.5px;
+  }
+
+  .stage-wide .phone-stage .screen.draft .ink-text textarea,
+  .stage-wide .phone-stage .screen.rewrite.rw-heavy .rw-editor textarea,
+  .stage-wide .phone-stage .screen.rewrite.rw-opened .rw-editor textarea {
+    min-height: 136px;
+  }
+
+  .stage-wide .phone-stage .screen.coach .coach-caption {
+    margin: 0 0 12px 2px;
+    font-size: 18.5px;
+  }
+
+  .stage-wide .phone-stage .screen.coach .coach-move-card,
+  .stage-wide .phone-stage .screen.coach .coach-beam-card {
+    margin-top: 14px;
+    padding: 14px 54px 16px 20px;
+  }
+
+  .stage-wide .phone-stage .screen.coach .coach-move-title,
+  .stage-wide .phone-stage .screen.coach .coach-beam-card .coach-move-title {
+    font-size: 32px;
+  }
+
+  .stage-wide .phone-stage .screen.coach .coach-move-line {
+    font-size: 19px;
+  }
+
+  .stage-wide .phone-stage .screen.coach .coach-cta-wrap,
+  .stage-wide .phone-stage .screen.coach.coach-beam-mode .coach-cta-wrap,
+  .stage-wide .phone-stage .screen.coach.coach-dismissed .coach-cta-wrap,
+  .stage-wide .phone-stage .screen.coach.coach-beam-mode.coach-dismissed .coach-cta-wrap {
+    margin-top: 14px;
+  }
+
+  .stage-wide .phone-stage .beam.beam-lg .beam-stage,
+  .stage-wide .phone-stage .beam.beam-sm .beam-stage {
+    height: 184px;
+    padding-bottom: 14px;
+  }
+
+  .stage-wide .phone-stage .beam.beam-lg .beam-arm,
+  .stage-wide .phone-stage .beam.beam-sm .beam-arm {
+    bottom: 48px;
+    width: 296px;
+    margin-left: -148px;
+  }
+
+  .stage-wide .phone-stage .beam .beam-nib-wrap,
+  .stage-wide .phone-stage .beam .beam-nib {
+    width: 76px;
+  }
+
+  .stage-wide .phone-stage .beam .beam-fulcrum,
+  .stage-wide .phone-stage .beam.beam-sm .beam-fulcrum {
+    width: 46px;
+    height: 35px;
+  }
+
+  .stage-wide .phone-stage .beam .beam-tag,
+  .stage-wide .phone-stage .beam.beam-sm .beam-tag {
+    padding: 4px 8px;
+    font-size: 18px;
+  }
+
+  .stage-wide .phone-stage .screen.rewrite .rw-titles .display,
+  .stage-wide .phone-stage .screen.rewrite .rw-opened-head .display {
+    font-size: 34px;
+  }
+
+  .stage-wide .phone-stage .screen.rewrite .rw-move-title {
+    font-size: 21px;
+  }
+
+  .stage-wide .phone-stage .screen.rewrite .rw-move-line {
+    font-size: 18px;
+  }
+
+  .stage-wide .phone-stage .screen.rewrite .rw-actions,
+  .stage-wide .phone-stage .screen.rewrite.rw-opened .rw-actions,
+  .stage-wide .phone-stage .screen.rewrite .rw-nod-line.is-shown + .rw-actions,
+  .stage-wide .phone-stage .screen.rewrite.rw-opened .rw-nod-line.is-shown + .rw-actions {
+    margin-top: 12px;
+  }
+
+  .stage-wide .phone-stage .screen.rewrite .rw-copy-status {
+    min-height: 20px;
+    margin-top: 4px;
+    font-size: 17.5px;
+  }
+
+  .stage-wide .phone-stage .screen.rewrite .rw-consent-label,
+  .stage-wide .phone-stage .screen.rewrite .rw-consent-desc {
+    font-size: 17.5px;
+  }
+
+  /* bridge (1200×700: 64 px top row + two-column body, everything comfortably above y=670) */
+  .stage-wide .phone-stage .screen.bridge {
+    padding: 20px 20px 18px;
+    column-gap: 30px;
+    row-gap: 20px;
+    align-content: start;
+  }
+
+  .stage-wide .phone-stage .bridge .bridge-top {
+    height: 64px;
+    min-height: 64px;
+    gap: 16px;
+  }
+
+  .stage-wide .phone-stage .bridge .bridge-995 {
+    height: 64px;
+    min-height: 64px;
+    padding: 8px 18px;
+    font-size: 27px;
+  }
+
+  .stage-wide .phone-stage .bridge .bridge-mascot {
+    width: 60px;
+  }
+
+  .stage-wide .phone-stage .bridge .bridge-lead {
+    font-size: 25px;
+    line-height: 1.22;
+  }
+
+  .stage-wide .phone-stage .bridge .bridge-adult {
+    margin-top: 12px;
+    font-size: 19px;
+    line-height: 1.34;
+  }
+
+  .stage-wide .phone-stage .bridge .bridge-lines {
+    gap: 12px;
+    margin-top: 16px;
+  }
+
+  .stage-wide .phone-stage .bridge .line-btn {
+    min-height: 98px;
+    padding: 13px 16px;
+    border-radius: 16px;
+  }
+
+  .stage-wide .phone-stage .bridge .line-label {
+    font-size: 19px;
+  }
+
+  .stage-wide .phone-stage .bridge .line-num {
+    font-size: 23px;
+  }
+
+  .stage-wide .phone-stage .bridge .line-note {
+    font-size: 17px;
+  }
+
+  .stage-wide .phone-stage .bridge .bridge-steps,
+  .stage-wide .phone-stage .bridge .bridge-step-list {
+    gap: 14px;
+  }
+
+  .stage-wide .phone-stage .bridge .bridge-steps li {
+    gap: 14px;
+    padding: 16px 18px;
+    border-radius: 16px;
+  }
+
+  .stage-wide .phone-stage .bridge .step-n {
+    width: 32px;
+    height: 32px;
+    font-size: 19px;
+  }
+
+  .stage-wide .phone-stage .bridge .step-text {
+    font-size: 20px;
+    line-height: 1.36;
+  }
+
+  .stage-wide .phone-stage .bridge .bridge-foot {
+    padding-top: 14px;
+    font-size: 20px;
   }
 }
 

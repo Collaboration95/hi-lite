@@ -55,7 +55,7 @@
   position: relative;
   z-index: 6;
   font-family: var(--ui, 'Fredoka', ui-rounded, system-ui, sans-serif);
-  font-size: 26px;
+  font-size: var(--coach-text-size, 26px);
   font-weight: 500;
   line-height: 1.44;
   letter-spacing: -0.005em;
@@ -87,16 +87,35 @@
   pointer-events: none;
 }
 
+/* Felt-tip highlighter band: anchors its bottom edge to Nib's below-baseline marker tip
+ * and rises behind the lower ~60% of the x-height, scaling proportionally on phone and stage. */
 .coach-hl-bar {
   position: absolute;
   z-index: 1;
-  background: var(--hl, #e4ff3a);
-  border-radius: 5px 6px 5px 6px;
+  background: transparent;
+  pointer-events: none;
   transform-origin: left center;
 }
 
+.coach-hl-bar::before {
+  content: '';
+  position: absolute;
+  left: -2px;
+  right: -2px;
+  bottom: -1px;
+  height: calc(var(--coach-text-size, 26px) * 0.56);
+  background: var(--hl, #e4ff3a);
+  border-radius: calc(var(--coach-text-size, 26px) * 0.2);
+}
+
 .coach-hl-bar.is-drawing {
+  animation-name: none;
+}
+
+.coach-hl-bar.is-drawing::before {
   animation-name: coach-hl-draw;
+  animation-duration: inherit;
+  animation-delay: inherit;
   animation-timing-function: linear;
   animation-fill-mode: both;
 }
@@ -672,10 +691,10 @@
 /* ---------- keyframes ---------- */
 @keyframes coach-hl-draw {
   from {
-    transform: scaleX(0);
+    clip-path: inset(0 100% 0 0);
   }
   to {
-    transform: scaleX(1);
+    clip-path: inset(0 0 0 0);
   }
 }
 
@@ -731,6 +750,7 @@
     transition: none !important;
   }
   .coach-hl-bar.is-drawing,
+  .coach-hl-bar.is-drawing::before,
   .coach-move-card.is-pop,
   .coach-cta-wrap.is-pop,
   .coach[data-phase='card'] .coach-slot-mascot,
