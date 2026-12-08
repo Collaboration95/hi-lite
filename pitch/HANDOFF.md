@@ -53,3 +53,4 @@ Click, → or Space: next · ← back · 0: empty intro (press once to play the 
 - **R5b** Neon PDF audit: slide 10 headline contrast and "funding to seek", appendix fixes. Latest app bridge screen ("these lines are for you too") on slide 6; script line added. **23:12 SGT: media/deck.pdf pushed (df1d43f) and the build thread notified.**
 
 - 00:52 SGT: appendix card 2 headline now says "Your real draft never leaves the phone" (R8 judge panel flagged the old line as clashing with cloud practice). media/deck.pdf refreshed.
+- 01:12 SGT: R8c app screens; privacy card mentions the saved-count line. media/deck.pdf refreshed.
