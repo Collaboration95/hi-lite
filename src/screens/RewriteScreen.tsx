@@ -75,7 +75,7 @@ export default function RewriteScreen({
   const isAmbiguous = Boolean(text.trim()) && classify(text).level === 'ambiguous';
   const nodLine = isOpened ? 'you left the choice with them' : "that's all you";
   // On disclosure edit, reveal the nod caption on the exact same frame as the beam clack, nod, and label switch.
-  const showNod = isOpened ? nod && beamSettledZone === 'equal' : nod;
+  const showNod = !isAmbiguous && (isOpened ? nod && beamSettledZone === 'equal' : nod);
 
   // On disclosure edit, suppress the separate approval pop so the wooden beam clack owns the landing frame.
   useEffect(() => {
@@ -169,8 +169,8 @@ export default function RewriteScreen({
       ) : (
         <header className="rw-head">
           <Mascot
-            pose={nod ? 'nod' : isAmbiguous ? 'calm' : 'ready'}
-            className={`rw-mascot${nod ? ' is-nodding' : ''}`}
+            pose={isAmbiguous ? 'calm' : nod ? 'nod' : 'ready'}
+            className={`rw-mascot${!isAmbiguous && nod ? ' is-nodding' : ''}`}
           />
           <div className="rw-titles">
             <h1 className="display">edit your reply</h1>
@@ -234,7 +234,7 @@ export default function RewriteScreen({
 
       {isOpened && (
         <div className="rw-beam-wrap">
-          <Beam zone={zone} animate size="lg" nib onSettledZone={setBeamSettledZone} />
+          <Beam zone={zone} animate size="lg" nib calm={isAmbiguous} onSettledZone={setBeamSettledZone} />
         </div>
       )}
 

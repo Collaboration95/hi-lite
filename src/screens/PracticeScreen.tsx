@@ -537,7 +537,7 @@ export default function PracticeScreen({
           highlight: null,
           sigh: null,
           move: fallbackMove,
-          zone: scenario.situation === 'opened' ? 'pity' : null,
+          zone: null,
           source: 'demo',
         });
       });
@@ -553,7 +553,7 @@ export default function PracticeScreen({
     setRetryText(draft);
     setRetryPasted(false);
     setNod(false);
-    setRetryZone(coach?.zone ?? (scenario.situation === 'opened' ? 'pity' : null));
+    setRetryZone(coach ? coach.zone : null);
     pushPracticeStep('retry', scenario.id);
     setStep('retry');
   };
@@ -571,7 +571,7 @@ export default function PracticeScreen({
     if (!trimmed || trimmed === draft.trim()) {
       setNod(false);
       setRetryPasted(false);
-      setRetryZone(coach?.zone ?? (scenario.situation === 'opened' ? 'pity' : null));
+      setRetryZone(coach ? coach.zone : null);
       return;
     }
 
@@ -593,7 +593,7 @@ export default function PracticeScreen({
       setRetryPasted(false);
       void Promise.resolve(checkRewrite(scenario.situation, trimmed)).then((res) => {
         if (reqId !== retryReq.current) return;
-        setNod(res.nod);
+        setNod(safety.level === 'none' && res.nod);
         if (scenario.situation === 'opened') {
           setRetryZone(res.zone);
         }
@@ -657,6 +657,7 @@ export default function PracticeScreen({
   // 2 · Scenario (normal draft OR safety drill)
   if (step === 'scenario') {
     const safety = isSafetyDrill(scenario);
+    const isDraftAmbiguous = Boolean(draft.trim()) && classify(draft).level === 'ambiguous';
     return (
       <section
         className="screen practice"
@@ -728,8 +729,22 @@ export default function PracticeScreen({
           <>
             <div className="pr-draft-head">
               <h2 className="pr-draft-label">write a fictional reply</h2>
-              <Mascot pose="ready" className="pr-draft-mascot" />
+              <Mascot pose={isDraftAmbiguous ? 'calm' : 'ready'} className="pr-draft-mascot" />
             </div>
+
+            {isDraftAmbiguous && (
+              <div className="draft-checkin pr-checkin" role="status" data-testid="practice-draft-checkin">
+                <p className="draft-checkin-text">worried about your safety or theirs?</p>
+                <button
+                  type="button"
+                  className="draft-help-btn"
+                  data-testid="practice-draft-checkin-talk"
+                  onClick={handleTalk}
+                >
+                  talk to a person
+                </button>
+              </div>
+            )}
 
             <div className="pr-draft-field" onPaste={handleDraftPaste}>
               <InkText
@@ -852,7 +867,7 @@ export default function PracticeScreen({
           situation={scenario.situation}
           draft={draft}
           coach={coach}
-          checkin={false}
+          checkin={classify(draft).level !== 'none'}
           played={coachPlayed}
           onPlayed={handleCoachPlayed}
           onDismiss={handleDismissMove}
@@ -867,6 +882,8 @@ export default function PracticeScreen({
   // 4 · Retry ("in your words")
   const move = coach ? (MOVES[coach.move] ?? MOVES['name-weight']) : null;
   const showRetryBeam = isOpenedScenario(scenario, coach);
+  const isRetryAmbiguous = Boolean(retryText.trim()) && classify(retryText).level === 'ambiguous';
+  const showRetryNod = !isRetryAmbiguous && nod;
   const retryMark =
     coach?.highlight?.text && retryText.toLowerCase().includes(coach.highlight.text.toLowerCase())
       ? coach.highlight.text
@@ -891,7 +908,7 @@ export default function PracticeScreen({
       {showRetryBeam ? (
         <div className="pr-rw-beam-head">
           <div className="pr-rw-beam">
-            <Beam zone={retryZone} animate size="sm" nib />
+            <Beam zone={retryZone} animate size="sm" nib calm={isRetryAmbiguous} />
           </div>
           <h1 className="display">in your words</h1>
           {move && <p className="pr-rw-move">{move.title}</p>}
@@ -899,12 +916,29 @@ export default function PracticeScreen({
         </div>
       ) : (
         <div className="pr-rw-head">
-          <Mascot pose={nod ? 'nod' : 'ready'} className={`pr-rw-mascot${nod ? ' is-nodding' : ''}`} />
+          <Mascot
+            pose={isRetryAmbiguous ? 'calm' : showRetryNod ? 'nod' : 'ready'}
+            className={`pr-rw-mascot${showRetryNod ? ' is-nodding' : ''}`}
+          />
           <div className="pr-rw-titles">
             <h1 className="display">in your words</h1>
             {move && <p className="pr-rw-move">{move.title}</p>}
             {move && <p className="pr-rw-move-line">{move.line}</p>}
           </div>
+        </div>
+      )}
+
+      {isRetryAmbiguous && (
+        <div className="draft-checkin pr-checkin" role="status" data-testid="practice-retry-checkin">
+          <p className="draft-checkin-text">worried about your safety or theirs?</p>
+          <button
+            type="button"
+            className="draft-help-btn"
+            data-testid="practice-retry-checkin-talk"
+            onClick={handleTalk}
+          >
+            talk to a person
+          </button>
         </div>
       )}
 
@@ -926,14 +960,14 @@ export default function PracticeScreen({
         </p>
       ) : (
         <p className="pr-nod-line" aria-live="polite">
-          {nod && <span data-testid="nod">{nodCopy}</span>}
+          {showRetryNod && <span data-testid="nod">{nodCopy}</span>}
         </p>
       )}
 
       <div className="pr-cta-block pr-retry-cta">
         <button
           type="button"
-          className={`btn ${nod ? 'btn-hl' : 'btn-ink'}`}
+          className={`btn ${showRetryNod ? 'btn-hl' : 'btn-ink'}`}
           data-testid="practice-next"
           onClick={handleNextScenario}
         >

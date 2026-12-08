@@ -1,6 +1,6 @@
 import type { BeamZone, CoachResult, MoveId, SituationId, Span } from './types.ts';
 import { MOVES } from './moves.ts';
-import { coachRules } from './coach.ts';
+import { coachRules, isPureAcknowledgment } from './coach.ts';
 import { getPracticeScenario } from './practice.ts';
 import { classify } from './safety.ts';
 
@@ -141,6 +141,20 @@ export function applyRulesGuardrail(
 ): CoachResult {
   const rules = coachRules(situation, draft);
   const { zone, move } = modelResult;
+  const hasSafetyRisk = classify(draft).level !== 'none';
+
+  if (hasSafetyRisk) {
+    return {
+      highlight: rules.highlight,
+      ...(rules.extra ? { extra: rules.extra } : {}),
+      sigh: null,
+      move: rules.move,
+      good: false,
+      zone: situation === 'opened' && (rules.zone === 'pity' || rules.zone === 'avoid') ? rules.zone : null,
+      source: 'live',
+    };
+  }
+
   const highlight = zone === 'equal' ? null : modelResult.highlight;
 
   if (situation === 'opened') {
@@ -173,7 +187,31 @@ export function applyRulesGuardrail(
         source: 'live',
       };
     }
+    if (
+      zone === null ||
+      (zone === 'pity' && (highlight === null || isPureAcknowledgment(draft))) ||
+      (zone === 'avoid' && isPureAcknowledgment(draft))
+    ) {
+      return {
+        highlight: null,
+        sigh: null,
+        move: 'offer-choice',
+        good: false,
+        zone: null,
+        source: 'live',
+      };
+    }
     if (zone === 'equal') {
+      if (modelResult.highlight !== null) {
+        return {
+          highlight: modelResult.highlight,
+          sigh: null,
+          move: 'offer-choice',
+          good: false,
+          zone: null,
+          source: 'live',
+        };
+      }
       return {
         highlight: null,
         sigh: null,
@@ -237,10 +275,14 @@ export function validatePractice(
 
   let zone: BeamZone | null = null;
   if (situation === 'opened') {
-    if (typeof v.zone !== 'string') return null;
-    const normalizedZone = tolerant ? v.zone.trim().toLowerCase() : v.zone;
-    if (!VALID_ZONES.has(normalizedZone as BeamZone)) return null;
-    zone = normalizedZone as BeamZone;
+    if (v.zone === null && v.span === null) {
+      zone = null;
+    } else {
+      if (typeof v.zone !== 'string') return null;
+      const normalizedZone = tolerant ? v.zone.trim().toLowerCase() : v.zone;
+      if (!VALID_ZONES.has(normalizedZone as BeamZone)) return null;
+      zone = normalizedZone as BeamZone;
+    }
   } else {
     if (!tolerant && v.zone !== null) return null;
     zone = null;
