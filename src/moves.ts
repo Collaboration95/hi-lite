@@ -8,15 +8,19 @@ export const MOVES: Record<MoveId, Move> = {
   'dont-fix-yet': { id: 'dont-fix-yet', title: "don't fix yet", line: 'listen first, advice can wait' },
   'offer-to-stay': { id: 'offer-to-stay', title: 'offer to stay', line: "let them know you're here now" },
   'drop-the-at-least': { id: 'drop-the-at-least', title: "drop the 'at least'", line: 'skip the silver lining for now' },
+  'offer-choice': { id: 'offer-choice', title: 'offer choice, not pity', line: 'let them decide what changes' },
+  'keep-them-in': { id: 'keep-them-in', title: 'keep them in', line: 'thank them, then treat them the same' },
 };
 
 export const SITUATIONS: Situation[] = [
-  { id: 'exam', label: 'exam spiral' },
+  { id: 'heavy', label: 'heavy text' },
+  { id: 'opened', label: 'they opened up' },
   { id: 'numb', label: 'exhausted / numb' },
   { id: 'family', label: 'family / NS' },
-  { id: 'ghost', label: 'ghosting' },
-  { id: 'safety', label: 'scared for their safety' },
 ];
+
+/** Quiet cue under the draft box for heavy-text chips (SPEC screen 2). */
+export const HEAVY_CUE = 'could "done" mean more? you can ask directly.';
 
 // Storyboard sample text (PACK.md). Fictional.
 export const DEMO = {
@@ -26,6 +30,14 @@ export const DEMO = {
   draft: "don't stress bro, sleep early can already",
   rewrite: 'eh sounds damn heavy lah. still awake? want to vent or just sit on call?',
   friendReply: 'actually yeah, can call for 10 mins?',
+};
+
+/** Second beat: a groupmate discloses. Fictional. */
+export const DEMO_OPENED = {
+  friendName: 'mei',
+  friendText: "actually I've been seeing a psychiatrist",
+  draft: "poor thing, we'll take your slides",
+  rewrite: 'thanks for telling us. still keen on Part B or want to split?',
 };
 
 // Never 6389 2222.

@@ -1,20 +1,26 @@
-// Shared contracts. Changing this file needs the orchestrator's OK.
+// Shared contracts (v2). Changing this file needs the orchestrator's OK.
 
-export type SituationId = 'exam' | 'numb' | 'family' | 'ghost' | 'safety';
+/** Everyday chips. "I'm worried they may be unsafe" is not a situation: it routes straight to the crisis bridge. */
+export type SituationId = 'heavy' | 'opened' | 'numb' | 'family';
 
 export interface Situation {
   id: SituationId;
   label: string; // UI chip text, lowercase
 }
 
-/** The six human-written listening moves. The model may only pick one by id. */
+/** Balance Beam zones for "they opened up": Avoid ← Equal teammate → Pity. */
+export type BeamZone = 'avoid' | 'equal' | 'pity';
+
+/** Human-written listening moves. Rules or the model may only pick one by id. */
 export type MoveId =
   | 'name-weight'
   | 'say-what-you-hear'
   | 'ask-one-thing'
   | 'dont-fix-yet'
   | 'offer-to-stay'
-  | 'drop-the-at-least';
+  | 'drop-the-at-least'
+  | 'offer-choice' // disclosure, pity zone
+  | 'keep-them-in'; // disclosure, avoid zone
 
 export interface Move {
   id: MoveId;
@@ -30,18 +36,23 @@ export interface Span {
 }
 
 export interface CoachResult {
-  /** The minimising phrase to highlight (the squeak). null if nothing to flag. */
+  /** The phrase to highlight (the squeak). null if nothing to flag. */
   highlight: Span | null;
-  /** Optional phrase the mascot sighs at first (the laugh beat). */
+  /** Optional phrase Nib sighs at first (the laugh beat). Heavy-text only. */
   sigh: Span | null;
   move: MoveId;
-  source: 'demo' | 'live';
+  /** Balance Beam position. Set for 'opened' (and practice disclosure scenarios); null otherwise. */
+  zone: BeamZone | null;
+  /** 'rules' = on-device rules (everyday). 'live' = cloud model (fictional practice only). 'demo' = scripted fallback. */
+  source: 'rules' | 'live' | 'demo';
 }
 
 export interface NodResult {
-  /** true when the rewrite no longer minimises and does at least one listening move. */
+  /** true when the rewrite no longer minimises/pities and does at least one listening move. */
   nod: boolean;
-  source: 'demo' | 'live';
+  /** For 'opened': where the rewrite sits on the beam ('equal' = levelled). null otherwise. */
+  zone: BeamZone | null;
+  source: 'rules' | 'live' | 'demo';
 }
 
 export type SafetyLevel = 'clear' | 'ambiguous' | 'none';
@@ -55,7 +66,8 @@ export type Screen =
   | 'lock' // 1:14 am notification (demo only)
   | 'situation'
   | 'draft'
-  | 'highlight'
+  | 'coach' // the wow: squeak + one move card (heavy) or Balance Beam (opened)
   | 'rewrite'
-  | 'sent' // the friend's reply (demo only)
+  | 'sent' // the fictional chat with the friend's Dramatised reply (demo only)
   | 'practice';
+// The crisis bridge is an overlay state, not a Screen: it can open from any screen.
