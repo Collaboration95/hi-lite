@@ -1,3 +1,4 @@
+// STUB (shell slice)
 import type { CoachResult, MoveId, NodResult, SituationId } from './types.ts';
 import { scriptedCoach, scriptedNod } from './coach.ts';
 import { classify } from './safety.ts';
@@ -9,7 +10,7 @@ export function validateCoach(value: unknown, draft: string): CoachResult | null
   if (typeof v.phrase !== 'string' || typeof v.move !== 'string' || !moves.has(v.move as MoveId)) return null;
   const start = v.phrase ? draft.indexOf(v.phrase) : -1;
   if (v.phrase && start < 0) return null;
-  return { highlight: start < 0 ? null : { start, end: start + v.phrase.length, text: v.phrase }, sigh: null, move: v.move as MoveId, source: 'live' };
+  return { highlight: start < 0 ? null : { start, end: start + v.phrase.length, text: v.phrase }, sigh: null, move: v.move as MoveId, zone: null, source: 'live' };
 }
 async function request(task: 'coach' | 'nod', situation: SituationId, draft: string): Promise<unknown> {
   const controller = new AbortController();
@@ -28,22 +29,22 @@ export function forcedDemo(): boolean { return new URLSearchParams(globalThis.lo
 export function isLive(): boolean { return live && !forcedDemo(); }
 export function probeLive(): Promise<boolean> {
   if (forcedDemo()) return Promise.resolve(false);
-  return probe ??= request('coach', 'exam', 'hello').then(value => {
+  return probe ??= request('coach', 'heavy', 'hello').then(value => {
     live = validateCoach(value, 'hello') !== null;
     return live;
   }).catch(() => { live = false; return false; });
 }
 export async function coachDraft(situation: SituationId, draft: string): Promise<CoachResult> {
   const fallback = scriptedCoach(situation, draft);
-  if (situation === 'safety' || classify(draft).level !== 'none' || !isLive()) return fallback;
+  if (classify(draft).level !== 'none' || !isLive()) return fallback;
   try { return validateCoach(await request('coach', situation, draft), draft) ?? fallback; } catch { return fallback; }
 }
 export async function checkRewrite(situation: SituationId, text: string): Promise<NodResult> {
   const fallback = scriptedNod(text);
-  if (situation === 'safety' || classify(text).level !== 'none' || !isLive()) return fallback;
+  if (classify(text).level !== 'none' || !isLive()) return fallback;
   try {
     const result = await request('nod', situation, text);
     if (!result || typeof result !== 'object' || typeof (result as Record<string, unknown>).nod !== 'boolean') return fallback;
-    return { nod: (result as { nod: boolean }).nod, source: 'live' };
+    return { nod: (result as { nod: boolean }).nod, zone: null, source: 'live' };
   } catch { return fallback; }
 }

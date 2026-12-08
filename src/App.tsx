@@ -1,34 +1,44 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { checkRewrite, classify, coachDraft, getFlags, looksPasted, probeLive } from './engine';
-import { DEMO } from './moves';
-import { capClick, pop } from './sound';
-import type { CoachResult, Screen, SituationId } from './types';
-import PhoneFrame from './components/PhoneFrame';
-import SupportSheet from './components/SupportSheet';
+import { checkRewrite, classify, coachDraft, getFlags, logCopy, looksPasted } from './engine';
+import { DEMO, DEMO_OPENED } from './moves';
+import { pop } from './sound';
+import type { BeamZone, CoachResult, Screen, SituationId } from './types';
+import CrisisBridge from './components/CrisisBridge';
 import DemoTag from './components/DemoTag';
-import LockScreen from './screens/LockScreen';
-import SituationScreen from './screens/SituationScreen';
+import PhoneFrame from './components/PhoneFrame';
+import CoachScreen from './screens/CoachScreen';
 import DraftScreen from './screens/DraftScreen';
-import HighlightScreen from './screens/HighlightScreen';
+import LockScreen from './screens/LockScreen';
+import PracticeScreen from './screens/PracticeScreen';
 import RewriteScreen from './screens/RewriteScreen';
 import SentScreen from './screens/SentScreen';
-import PracticeScreen from './screens/PracticeScreen';
+import SituationScreen from './screens/SituationScreen';
 
-const SCREENS: Screen[] = ['lock', 'situation', 'draft', 'highlight', 'rewrite', 'sent', 'practice'];
+const SCREENS: Screen[] = ['lock', 'situation', 'draft', 'coach', 'rewrite', 'sent', 'practice'];
+const CHIPS: SituationId[] = ['heavy', 'opened', 'numb', 'family'];
+
+function demoFor(sit: SituationId | null) {
+  return sit === 'opened' ? DEMO_OPENED : DEMO;
+}
 
 function startState() {
   const q = new URLSearchParams(window.location.search);
   const flags = getFlags();
   const asked = q.get('screen') as Screen | null;
   const jump = asked && SCREENS.includes(asked) ? asked : null;
+  const askedChip = q.get('chip') as SituationId | null;
+  const chip = askedChip && CHIPS.includes(askedChip) ? askedChip : null;
   const screen: Screen = q.get('practice') === '1' ? 'practice' : (jump ?? (flags.demo ? 'lock' : 'situation'));
-  const deep = jump !== null && ['draft', 'highlight', 'rewrite', 'sent'].includes(jump);
+  const deep = jump !== null && ['draft', 'coach', 'rewrite', 'sent'].includes(jump);
+  const situation: SituationId | null = chip ?? (deep ? 'heavy' : null);
+  const sample = demoFor(situation);
   return {
     flags,
     screen,
-    situation: (deep ? 'exam' : null) as SituationId | null,
-    draft: deep || flags.demo ? DEMO.draft : '',
-    rewrite: jump === 'rewrite' || jump === 'sent' ? DEMO.rewrite : '',
+    situation,
+    draft: deep || flags.demo ? sample.draft : '',
+    rewrite: jump === 'sent' ? sample.rewrite : jump === 'rewrite' ? sample.draft : '',
+    bridge: q.get('bridge') === '1',
   };
 }
 
@@ -44,54 +54,50 @@ export default function App() {
   const [played, setPlayed] = useState(false);
   const [rewrite, setRewrite] = useState(init.rewrite);
   const [nod, setNod] = useState(false);
-  const [sheet, setSheet] = useState(false);
-  const [live, setLive] = useState<boolean | null>(null);
+  const [rewriteZone, setRewriteZone] = useState<BeamZone | null>(null);
+  const [bridge, setBridge] = useState(init.bridge);
   const coachReq = useRef(0);
 
-  useEffect(() => {
-    let alive = true;
-    if (!flags.demo) void probeLive().then((ok) => alive && setLive(ok));
-    return () => {
-      alive = false;
-    };
-  }, [flags.demo]);
-  const scripted = flags.demo || live === false;
-
-  const openSheet = useCallback(() => {
-    capClick();
-    setSheet(true);
+  // Crisis bridge is still and silent — no animation, no sound.
+  const openBridge = useCallback(() => {
+    setBridge(true);
   }, []);
 
-  const runCoach = useCallback(
-    (sit: SituationId, text: string) => {
-      const id = ++coachReq.current;
-      setCoach(null);
-      setPlayed(false);
-      void coachDraft(sit, text).then((r) => {
-        if (id === coachReq.current) setCoach(r);
-      });
-    },
-    [],
-  );
+  const runCoach = useCallback((sit: SituationId, text: string) => {
+    const id = ++coachReq.current;
+    setCoach(null);
+    setPlayed(false);
+    void Promise.resolve(coachDraft(sit, text)).then((r) => {
+      if (id === coachReq.current) {
+        setCoach(r);
+        setRewriteZone(r.zone);
+      }
+    });
+  }, []);
 
-  // A ?screen= jump into the middle of the flow still needs a coach result.
+  // A ?screen= jump into coach or rewrite still needs a coach result.
   useEffect(() => {
-    if ((screen === 'highlight' || screen === 'rewrite') && !coach && coachReq.current === 0) {
-      runCoach(situation ?? 'exam', draft);
+    if ((screen === 'coach' || screen === 'rewrite') && !coach && coachReq.current === 0) {
+      runCoach(situation ?? 'heavy', draft);
     }
   }, [screen, coach, situation, draft, runCoach]);
 
-  const go = (s: Screen) => {
-    setSheet(false);
+  const go = useCallback((s: Screen) => {
+    setBridge(false);
     setScreen(s);
-  };
+  }, []);
 
   const pickSituation = (id: SituationId) => {
-    if (id === 'safety') {
-      openSheet();
-      return;
-    }
+    coachReq.current++;
     setSituation(id);
+    setDraft(flags.demo ? demoFor(id).draft : '');
+    setRewrite('');
+    setPasted(false);
+    setCheckin(false);
+    setCoach(null);
+    setPlayed(false);
+    setNod(false);
+    setRewriteZone(null);
     go('draft');
   };
 
@@ -103,17 +109,18 @@ export default function App() {
     }
     const safety = classify(draft);
     if (safety.level === 'clear') {
-      openSheet();
+      openBridge();
       return;
     }
     setCheckin(safety.level === 'ambiguous');
-    runCoach(situation ?? 'exam', draft);
-    go('highlight');
+    runCoach(situation ?? 'heavy', draft);
+    go('coach');
   };
 
   const toRewrite = () => {
-    setRewrite((r) => (r.trim() ? r : draft));
+    setRewrite(draft);
     setNod(false);
+    setRewriteZone(coach?.zone ?? (situation === 'opened' ? 'pity' : null));
     go('rewrite');
   };
 
@@ -127,20 +134,25 @@ export default function App() {
   const judgeRewrite = useCallback(
     async (text: string) => {
       if (classify(text).level === 'clear') {
-        openSheet();
+        openBridge();
         return;
       }
-      const r = await checkRewrite(situation ?? 'exam', text);
+      const sit = situation ?? 'heavy';
+      const r = await Promise.resolve(checkRewrite(sit, text));
+      if (sit === 'opened') {
+        setRewriteZone(r.zone ?? (r.nod ? 'equal' : 'pity'));
+      }
       setNod((was) => {
         if (r.nod && !was) pop();
         return r.nod;
       });
     },
-    [situation, openSheet],
+    [situation, openBridge],
   );
 
   const copy = () => {
     void navigator.clipboard?.writeText(rewrite).catch(() => {});
+    logCopy();
     if (flags.demo) window.setTimeout(() => go('sent'), 420);
   };
 
@@ -152,18 +164,20 @@ export default function App() {
     setCoach(null);
     setPlayed(false);
     setNod(false);
+    setRewriteZone(null);
     setCheckin(false);
     setPasted(false);
     go(flags.demo ? 'lock' : 'situation');
   };
 
-  // Presenter shortcut, demo only: ctrl+. types the storyboard text into the box on screen.
+  // Presenter shortcut, demo only: ctrl+. types the storyboard text into the active box.
   const typing = useRef(0);
   useEffect(() => {
     if (!flags.demo) return;
     const onKey = (e: KeyboardEvent) => {
       if (!(e.ctrlKey && e.key === '.')) return;
-      const target = screen === 'draft' ? DEMO.draft : screen === 'rewrite' ? DEMO.rewrite : null;
+      const sample = demoFor(situation);
+      const target = screen === 'draft' ? sample.draft : screen === 'rewrite' ? sample.rewrite : null;
       const set = screen === 'draft' ? setDraft : screen === 'rewrite' ? setRewrite : null;
       const from = screen === 'draft' ? draft : rewrite;
       if (!target || !set) return;
@@ -182,24 +196,32 @@ export default function App() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [flags.demo, screen, draft, rewrite]);
+  }, [flags.demo, screen, situation, draft, rewrite]);
+
+  const activeSituation: SituationId = situation ?? 'heavy';
 
   let body;
-  if (sheet) {
-    body = <SupportSheet onClose={() => setSheet(false)} />;
+  if (bridge) {
+    body = <CrisisBridge onClose={() => setBridge(false)} />;
   } else {
-    const talk = openSheet;
     switch (screen) {
       case 'lock':
-        body = <LockScreen onOpen={() => go('situation')} onTalk={talk} />;
+        body = <LockScreen onOpen={() => go('situation')} onTalk={openBridge} />;
         break;
       case 'situation':
-        body = <SituationScreen onPick={pickSituation} onPractice={() => go('practice')} onTalk={talk} />;
+        body = (
+          <SituationScreen
+            onPick={pickSituation}
+            onUnsafe={openBridge}
+            onPractice={() => go('practice')}
+            onTalk={openBridge}
+          />
+        );
         break;
       case 'draft':
         body = (
           <DraftScreen
-            situation={situation ?? 'exam'}
+            situation={activeSituation}
             draft={draft}
             pasted={pasted}
             onChange={(t) => {
@@ -208,14 +230,14 @@ export default function App() {
             }}
             onSubmit={submitDraft}
             onBack={() => go('situation')}
-            onTalk={talk}
+            onTalk={openBridge}
           />
         );
         break;
-      case 'highlight':
+      case 'coach':
         body = (
-          <HighlightScreen
-            situation={situation ?? 'exam'}
+          <CoachScreen
+            situation={activeSituation}
             draft={draft}
             coach={coach}
             checkin={checkin}
@@ -223,35 +245,43 @@ export default function App() {
             onPlayed={() => setPlayed(true)}
             onDismiss={dismissMove}
             onWrite={toRewrite}
-            onTalk={talk}
+            onTalk={openBridge}
+            caption="on-device rules"
           />
         );
         break;
       case 'rewrite':
         body = (
           <RewriteScreen
+            situation={activeSituation}
             draft={draft}
             coach={coach}
             text={rewrite}
             nod={nod}
-            onChange={(t) => {
-              setRewrite(t);
-            }}
+            zone={rewriteZone}
+            onChange={(t) => setRewrite(t)}
             onJudge={judgeRewrite}
             onCopy={copy}
             onStartOver={flags.demo ? undefined : startOver}
-            onTalk={talk}
+            onTalk={openBridge}
           />
         );
         break;
       case 'sent':
-        body = <SentScreen text={rewrite || DEMO.rewrite} onStartOver={startOver} onTalk={talk} />;
+        body = (
+          <SentScreen
+            situation={activeSituation}
+            text={rewrite || demoFor(activeSituation).rewrite}
+            onStartOver={startOver}
+            onTalk={openBridge}
+          />
+        );
         break;
       case 'practice':
-        body = <PracticeScreen onBack={() => go('situation')} onTalk={talk} />;
+        body = <PracticeScreen onBack={() => go('situation')} onTalk={openBridge} onBridge={openBridge} />;
         break;
     }
   }
 
-  return <PhoneFrame corner={scripted && !flags.clean ? <DemoTag /> : null}>{body}</PhoneFrame>;
+  return <PhoneFrame corner={flags.demo && !flags.clean ? <DemoTag /> : null}>{body}</PhoneFrame>;
 }

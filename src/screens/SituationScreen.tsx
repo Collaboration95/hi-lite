@@ -3,49 +3,61 @@ import type { SituationId } from '../types';
 import Mascot from '../components/Mascot';
 import TalkNow from '../components/TalkNow';
 
-function CapIcon() {
+function WarningIcon() {
   return (
-    <svg className="chip-icon" viewBox="0 0 24 28" aria-hidden="true">
-      <path d="M5 26V9Q5 3 11 3h2q6 0 6 6v17Z" fill="#bdb8cb" stroke="#2b2350" strokeWidth="2.6" strokeLinejoin="round" />
-      <rect x="17.5" y="6" width="4" height="12" rx="2" fill="#d6d3de" stroke="#2b2350" strokeWidth="2.2" />
+    <svg className="unsafe-icon" viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        d="M12 3.2 21.4 19.6a1.4 1.4 0 0 1-1.2 2.1H3.8a1.4 1.4 0 0 1-1.2-2.1L12 3.2Z"
+        fill="#fff8ec"
+        stroke="#2b2350"
+        strokeWidth="2.5"
+        strokeLinejoin="round"
+      />
+      <path d="M12 9.4v5.2" stroke="#2b2350" strokeWidth="2.6" strokeLinecap="round" />
+      <circle cx="12" cy="17.8" r="1.4" fill="#2b2350" />
     </svg>
   );
 }
 
-export default function SituationScreen({
-  onPick,
-  onPractice,
-  onTalk,
-}: {
+interface Props {
   onPick: (id: SituationId) => void;
+  onUnsafe: () => void;
   onPractice: () => void;
   onTalk: () => void;
-}) {
+}
+
+export default function SituationScreen({ onPick, onUnsafe, onPractice, onTalk }: Props) {
   return (
     <section className="screen situation" data-testid="screen-situation" aria-label="pick the situation">
       <div className="sit-head">
-        <Mascot pose="ready" className="sit-mascot enter-hop" />
+        <Mascot pose="peek" className="sit-mascot enter-hop" />
         <h1 className="display">what's happening?</h1>
         <p className="sub">their text stays out</p>
       </div>
+
       <div className="chips">
+        <button type="button" className="chip chip-unsafe" data-testid="unsafe" onClick={onUnsafe}>
+          <WarningIcon />
+          <span>I'm worried they may be unsafe</span>
+        </button>
+
         {SITUATIONS.map((s) => (
           <button
             key={s.id}
             type="button"
-            className={`chip${s.id === 'safety' ? ' chip-safety' : ''}`}
+            className="chip"
             data-testid={`chip-${s.id}`}
             onClick={() => onPick(s.id)}
           >
-            {s.id === 'safety' && <CapIcon />}
             {s.label}
           </button>
         ))}
       </div>
+
       <div className="grow" />
       <div className="foot">
         <button type="button" className="link" data-testid="practice-entry" onClick={onPractice}>
-          practice first
+          practice
         </button>
         <TalkNow onClick={onTalk} />
       </div>

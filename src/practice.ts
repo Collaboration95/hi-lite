@@ -1,3 +1,4 @@
+// STUB (shell slice)
 import type { MoveId, SituationId } from './types';
 
 export interface PracticeScenario {
@@ -18,7 +19,7 @@ export const PRACTICE: PracticeScenario[] = [
   {
     id: 'h2-chem-prelims',
     title: 'h2 chem prelims',
-    situation: 'exam',
+    situation: 'heavy',
     friendName: 'jun',
     friendText: "cannot absorb organic chem anymore honestly i'm so done lol",
     time: '1:14 am',
@@ -62,7 +63,7 @@ export const PRACTICE: PracticeScenario[] = [
   {
     id: 'facilitated-safety-drill',
     title: 'facilitated safety drill',
-    situation: 'safety',
+    situation: 'heavy',
     friendName: 'sam',
     friendText: 'dont think i can do this anymore, sorry for troubling you',
     time: '12:28 am',

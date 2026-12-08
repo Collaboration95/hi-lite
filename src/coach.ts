@@ -1,3 +1,4 @@
+// STUB (shell slice)
 import type { CoachResult, MoveId, NodResult, SituationId, Span } from './types.ts';
 
 // Ordered alternatives favour longer matches when they start at the same position.
@@ -25,10 +26,10 @@ export function scriptedCoach(situation: SituationId, draft: string): CoachResul
   const sighMatch = /\bsleep early can already\b/i.exec(draft);
   return { highlight: first ? span(draft, first.match) : null,
     sigh: sighMatch && first && sighMatch.index !== first.match.index ? span(draft, sighMatch) : null,
-    move: first?.move ?? (situation === 'numb' ? 'offer-to-stay' : 'ask-one-thing'), source: 'demo' };
+    move: first?.move ?? (situation === 'numb' ? 'offer-to-stay' : 'ask-one-thing'), zone: null, source: 'demo' };
 }
 export function scriptedNod(text: string): NodResult {
   const listening = /\b(?:heavy|tough|hard|rough|painful|lonely|exhausted|overwhelmed|sounds|hear you|here for you|stay with you|sit (?:with you|on call)|(?:call|listen|vent)\b)/i.test(text)
     || /\b(?:what|how|when|where|why|want to|would you)\b[^?]*\?/i.test(text);
-  return { nod: !scriptedCoach('exam', text).highlight && listening, source: 'demo' };
+  return { nod: !scriptedCoach('heavy', text).highlight && listening, zone: null, source: 'demo' };
 }
