@@ -1,0 +1,425 @@
+{
+  "version": 1,
+  "defaults": {
+    "viewport": {
+      "width": 1920,
+      "height": 1080,
+      "deviceScaleFactor": 1
+    },
+    "fps": 30,
+    "crossfadeFrames": 6,
+    "cursor": {
+      "rest": { "x": 1860, "y": 540 },
+      "moveMs": 280,
+      "returnDelayMs": 220
+    },
+    "labels": {
+      "dramatised": {
+        "text": "Dramatised demo",
+        "position": "top-right",
+        "insetTop": 64,
+        "insetRight": 64,
+        "fontSize": 28
+      },
+      "callout": {
+        "position": "lower-left",
+        "x": 72,
+        "y": 920,
+        "fontSize": 26
+      }
+    }
+  },
+  "videos": {
+    "demo": {
+      "title": "Hi-Lite v2 — Product Demo (45 s)",
+      "targetDurationSec": 45,
+      "output": "media/raw/demo.mp4",
+      "crossfadeFrames": 6,
+      "dramatisedPill": {
+        "text": "Dramatised demo",
+        "start": 0,
+        "end": null
+      },
+      "music": {
+        "enabled": true,
+        "relativeDb": -26,
+        "muteWindows": []
+      },
+      "segments": [
+        {
+          "id": "01-lock",
+          "name": "Kai lock screen opener",
+          "pickup": "/?demo=1&clean=1&screen=lock&stage=1",
+          "waitFor": "[data-testid='screen-lock']",
+          "durationSec": 4.0,
+          "actions": [],
+          "callouts": [],
+          "expectedAudio": []
+        },
+        {
+          "id": "02-kai",
+          "name": "Kai heavy text -> coach -> scripted edit -> demo chat",
+          "pickup": "/?demo=1&clean=1&screen=draft&stage=1",
+          "waitFor": "[data-testid='screen-draft']",
+          "durationSec": 20.0,
+          "actions": [
+            {
+              "at": 3.0,
+              "type": "click",
+              "selector": "[data-testid='check-draft']",
+              "label": "Check draft"
+            },
+            {
+              "at": 11.0,
+              "type": "click",
+              "selector": "[data-testid='write-reply']",
+              "label": "Edit my reply"
+            },
+            {
+              "at": 11.25,
+              "type": "keypress",
+              "key": "Control+.",
+              "label": "Scripted Kai edit"
+            },
+            {
+              "at": 16.0,
+              "type": "click",
+              "selector": "[data-testid='copy']",
+              "label": "Copy reply"
+            },
+            {
+              "at": 17.0,
+              "type": "click",
+              "selector": "[data-testid='send-demo']",
+              "label": "Send in demo"
+            }
+          ],
+          "callouts": [
+            {
+              "start": 0.0,
+              "end": 11.2,
+              "text": "On-device rules",
+              "position": "lower-left"
+            },
+            {
+              "start": 11.2,
+              "end": 13.85,
+              "text": "On-device rules · Scripted student typing",
+              "position": "lower-left"
+            },
+            {
+              "start": 13.85,
+              "end": 20.2,
+              "text": "On-device rules",
+              "position": "lower-left"
+            }
+          ],
+          "expectedAudio": [
+            { "name": "sigh", "approxSec": 3.46 },
+            { "name": "squeak", "approxSec": 4.26 },
+            { "name": "cardSnap", "approxSec": 5.06 },
+            { "name": "pop", "approxSec": 14.23 }
+          ]
+        },
+        {
+          "id": "03-mei",
+          "name": "Situation -> they opened up -> balance beam -> scripted edit -> demo chat",
+          "pickup": "/?demo=1&clean=1&screen=situation&stage=1",
+          "waitFor": "[data-testid='screen-situation']",
+          "durationSec": 21.0,
+          "actions": [
+            {
+              "at": 0.35,
+              "type": "click",
+              "selector": "[data-testid='chip-opened']",
+              "label": "they opened up"
+            },
+            {
+              "at": 0.85,
+              "type": "click",
+              "selector": "[data-testid='check-draft']",
+              "label": "Check draft"
+            },
+            {
+              "at": 5.0,
+              "type": "click",
+              "selector": "[data-testid='write-reply']",
+              "label": "Edit my reply"
+            },
+            {
+              "at": 5.25,
+              "type": "keypress",
+              "key": "Control+.",
+              "label": "Scripted Mei edit"
+            },
+            {
+              "at": 12.0,
+              "type": "click",
+              "selector": "[data-testid='copy']",
+              "label": "Copy reply"
+            },
+            {
+              "at": 13.0,
+              "type": "click",
+              "selector": "[data-testid='send-demo']",
+              "label": "Send in demo"
+            }
+          ],
+          "callouts": [
+            {
+              "start": 0.35,
+              "end": 5.2,
+              "text": "On-device rules",
+              "position": "lower-left"
+            },
+            {
+              "start": 5.2,
+              "end": 7.15,
+              "text": "On-device rules · Scripted student typing",
+              "position": "lower-left"
+            },
+            {
+              "start": 7.15,
+              "end": 21.0,
+              "text": "On-device rules",
+              "position": "lower-left"
+            }
+          ],
+          "expectedAudio": [
+            { "name": "squeak", "approxSec": 1.75 },
+            { "name": "cardSnap", "approxSec": 3.02 },
+            { "name": "clack", "approxSec": 8.08 }
+          ]
+        }
+      ]
+    },
+    "walkthrough": {
+      "title": "Hi-Lite v2 — Full Walkthrough (82 s)",
+      "targetDurationSec": 82,
+      "output": "media/raw/walkthrough.mp4",
+      "crossfadeFrames": 6,
+      "dramatisedPill": {
+        "text": "Dramatised demo",
+        "start": 0,
+        "end": null
+      },
+      "music": {
+        "enabled": true,
+        "relativeDb": -26,
+        "muteWindows": [
+          { "start": 5.7, "end": 18.3 }
+        ]
+      },
+      "segments": [
+        {
+          "id": "01-safety-kai",
+          "name": "Situation -> Crisis Bridge (silent) -> heavy text -> Kai full flow",
+          "pickup": "/?demo=1&clean=1&screen=situation&stage=1",
+          "waitFor": "[data-testid='screen-situation']",
+          "durationSec": 42.0,
+          "actions": [
+            {
+              "at": 6.0,
+              "type": "click",
+              "selector": "[data-testid='unsafe']",
+              "label": "I'm worried they may be unsafe"
+            },
+            {
+              "at": 18.0,
+              "type": "click",
+              "selector": "[data-testid='bridge-close']",
+              "label": "Back from bridge"
+            },
+            {
+              "at": 19.25,
+              "type": "click",
+              "selector": "[data-testid='chip-heavy']",
+              "label": "heavy text"
+            },
+            {
+              "at": 24.0,
+              "type": "click",
+              "selector": "[data-testid='check-draft']",
+              "label": "Check draft"
+            },
+            {
+              "at": 32.0,
+              "type": "click",
+              "selector": "[data-testid='write-reply']",
+              "label": "Edit my reply"
+            },
+            {
+              "at": 32.25,
+              "type": "keypress",
+              "key": "Control+.",
+              "label": "Scripted Kai edit"
+            },
+            {
+              "at": 37.5,
+              "type": "click",
+              "selector": "[data-testid='copy']",
+              "label": "Copy reply"
+            },
+            {
+              "at": 38.5,
+              "type": "click",
+              "selector": "[data-testid='send-demo']",
+              "label": "Send in demo"
+            }
+          ],
+          "callouts": [
+            {
+              "start": 0.0,
+              "end": 6.0,
+              "text": "Human help before typing",
+              "position": "lower-left"
+            },
+            {
+              "start": 6.0,
+              "end": 18.0,
+              "text": "Bring in a trusted adult",
+              "position": "lower-left"
+            },
+            {
+              "start": 18.0,
+              "end": 24.0,
+              "text": "On-device rules · Type your reply only",
+              "position": "lower-left"
+            },
+            {
+              "start": 24.0,
+              "end": 32.0,
+              "text": "On-device rules · Nib marks one phrase",
+              "position": "lower-left"
+            },
+            {
+              "start": 32.0,
+              "end": 42.2,
+              "text": "On-device rules · Scripted student typing → Copied into the demo chat",
+              "position": "lower-left"
+            }
+          ],
+          "expectedAudio": [
+            { "name": "sigh", "approxSec": 24.46 },
+            { "name": "squeak", "approxSec": 25.26 },
+            { "name": "cardSnap", "approxSec": 26.06 },
+            { "name": "pop", "approxSec": 35.23 }
+          ]
+        },
+        {
+          "id": "02-mei",
+          "name": "Mei prefilled draft -> Pity -> scripted edit -> Equal teammate",
+          "pickup": "/?demo=1&clean=1&chip=opened&stage=1",
+          "waitFor": "[data-testid='screen-draft']",
+          "durationSec": 15.0,
+          "actions": [
+            {
+              "at": 2.0,
+              "type": "click",
+              "selector": "[data-testid='check-draft']",
+              "label": "Check draft"
+            },
+            {
+              "at": 8.0,
+              "type": "click",
+              "selector": "[data-testid='write-reply']",
+              "label": "Edit my reply"
+            },
+            {
+              "at": 8.25,
+              "type": "keypress",
+              "key": "Control+.",
+              "label": "Scripted Mei edit"
+            }
+          ],
+          "callouts": [
+            {
+              "start": 0.0,
+              "end": 8.0,
+              "text": "On-device rules · Let your teammate choose",
+              "position": "lower-left"
+            },
+            {
+              "start": 8.0,
+              "end": 15.2,
+              "text": "On-device rules · Scripted student typing → Equal teammate",
+              "position": "lower-left"
+            }
+          ],
+          "expectedAudio": [
+            { "name": "squeak", "approxSec": 2.9 },
+            { "name": "cardSnap", "approxSec": 4.17 },
+            { "name": "clack", "approxSec": 11.08 }
+          ]
+        },
+        {
+          "id": "03-practice",
+          "name": "Practice picker -> Poly FYP groupmate -> awkward -> coach -> manual edit",
+          "pickup": "/?demo=1&clean=1&practice=1&stage=1",
+          "waitFor": "[data-testid='screen-practice']",
+          "durationSec": 25.0,
+          "actions": [
+            {
+              "at": 2.0,
+              "type": "click",
+              "selector": "[data-testid='practice-card-fyp-groupmate']",
+              "label": "Poly FYP groupmate"
+            },
+            {
+              "at": 4.0,
+              "type": "click",
+              "selector": "[data-testid='practice-try-awkward']",
+              "label": "Try the awkward one"
+            },
+            {
+              "at": 6.0,
+              "type": "click",
+              "selector": "[data-testid='check-draft']",
+              "label": "Check draft"
+            },
+            {
+              "at": 13.0,
+              "type": "click",
+              "selector": "[data-testid='write-reply']",
+              "label": "Edit my reply"
+            },
+            {
+              "at": 14.0,
+              "type": "type",
+              "selector": "[data-testid='rewrite-input']",
+              "clearFirst": true,
+              "text": "still keen on Part B or want to split?",
+              "durationSec": 5.8,
+              "label": "Manual Part B edit"
+            }
+          ],
+          "callouts": [
+            {
+              "start": 0.0,
+              "end": 8.0,
+              "text": "Scripted practice · Fictional chats",
+              "position": "lower-left"
+            },
+            {
+              "start": 8.0,
+              "end": 13.0,
+              "text": "Scripted practice · One cue to try",
+              "position": "lower-left"
+            },
+            {
+              "start": 13.0,
+              "end": 25.0,
+              "text": "Scripted practice · Try again in your own words",
+              "position": "lower-left"
+            }
+          ],
+          "expectedAudio": [
+            { "name": "squeak", "approxSec": 6.9 },
+            { "name": "cardSnap", "approxSec": 8.17 },
+            { "name": "clack", "approxSec": 20.8 }
+          ]
+        }
+      ]
+    }
+  }
+}
