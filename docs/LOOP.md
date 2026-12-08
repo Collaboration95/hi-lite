@@ -31,3 +31,4 @@ One line per round or heartbeat. Newest last. Times SGT.
 - 23:07 · R5 merged: practice AI guardrail, hostile-draft rules, App trust (copy my reply, rewrite check-in + paste block, sent guard, bridge self line). 282 tests ✓ · shots ✓ · v2@ba921e1. R5b launched (Sol R4: phone sweep, beam sync, stage chat, dismiss, demo text). Practice back-stack slice + R3 judges still running.
 - 23:12 · Slides delivered media/deck.pdf (23 pp; 1–12 spoken, 13–23 appendix), script pitch/script.txt ~4:45. Open item for user: [team name] in script opener. R5 practice back-stack merged (282 tests ✓).
 - 23:17 · heartbeat: R5b + R3 judge panel running; not BLOCKED; nothing to start.
+- 23:29 · R5b merged + reviewed (contact sheets OK). MILESTONE DEPLOY main@d621016 live ✓ (practice AI live: 'poor thing…' → pity/offer-choice). EVAL R5 logged. Launching R6 re-audits (Sol, Astra, judges) on local preview.

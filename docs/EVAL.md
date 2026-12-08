@@ -35,3 +35,12 @@
 2. Wow beats not yet re-verified frame by frame for the video.
 3. Judge-panel view of R3/R4 still missing.
 **Next:** R5 practice-AI guardrail; Sol (incl. filming notes) + Astra R4 re-audits → R5 fixes.
+
+## Round 5 · 23:30 SGT · main@d621016 (milestone deploy, live)
+**Scores (R4 re-audit, input to R5):** Sol 8/10 projector, 7/10 video · Astra 7/10. R3 judge panel still out.
+**Shipped:** R5 practice-AI guardrail (rules override the model on addressed choice / good drafts / missed pity-avoid phrases; 12/12 live correct), hostile/dismissive drafts no longer praised, App trust ("copy my reply", rewrite check-in + paste block, sent guard, bridge self line), practice back-stack. R5b (Sol filming notes): phone sweep keeps Nib clear of line 2, disclosure beam syncs label/tilt/card lift on one beat, phone coach/edit same pivot y, stage chat 960 px / 34 px, stage dismiss fades in place, opened demo text "still keen on Part B or want to split?". 282 tests, 19 shots, 0 console errors, live practice 200 ("poor thing" → pity / offer-choice).
+**Top 3 weaknesses**
+1. Wow beats need a frame-by-frame check against the shot list (media lane).
+2. No fresh judge-panel score since R1.
+3. Sol/Astra have not seen R5/R5b.
+**Next:** R6 re-audits (Sol, Astra, 5-persona judges) on local preview → R6 fixes.
