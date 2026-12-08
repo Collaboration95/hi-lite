@@ -19,6 +19,7 @@ export interface CoachScreenProps {
   onPlayed: () => void;
   onDismiss: () => void;
   onWrite: () => void;
+  onCopy?: () => void | Promise<'ok' | 'fail' | 'blocked' | 'pasted'>;
   onTalk: () => void;
   caption?: string;
 }
@@ -119,6 +120,7 @@ export default function CoachScreen({
   onPlayed,
   onDismiss,
   onWrite,
+  onCopy,
   onTalk,
   caption = 'on-device rules',
 }: CoachScreenProps) {
@@ -154,8 +156,10 @@ export default function CoachScreen({
   const [extraMarked, setExtraMarked] = useState(() => Boolean(!pending && played && ex));
   const [beamZone, setBeamZone] = useState<BeamZone | null>(() => (!pending && played ? targetZone : null));
   const [dismissed, setDismissed] = useState(false);
+  const [copyState, setCopyState] = useState<'idle' | 'ok' | 'fail'>('idle');
   const [announcement, setAnnouncement] = useState('');
   const announcedFor = useRef<string | null>(null);
+  const copyingRef = useRef(false);
 
   const reduced = prefersReducedMotion();
   const effectivePhase: Phase = pending ? 'wait' : played || reduced ? 'done' : phase;
@@ -170,6 +174,7 @@ export default function CoachScreen({
 
   useEffect(() => {
     setDismissed(false);
+    setCopyState('idle');
   }, [coach, draft]);
 
   const scale = () => {
@@ -662,6 +667,21 @@ export default function CoachScreen({
     onDismiss();
   };
 
+  const handleCopy = async () => {
+    if (!onCopy || copyingRef.current || !draft.trim()) return;
+    copyingRef.current = true;
+    try {
+      const res = await onCopy();
+      if (res === 'ok') {
+        setCopyState('ok');
+      } else if (res === 'fail') {
+        setCopyState('fail');
+      }
+    } finally {
+      copyingRef.current = false;
+    }
+  };
+
   // Build draft segments with highlight, extra, and sigh spans.
   const segments: ReactNode[] = [];
   {
@@ -858,11 +878,18 @@ export default function CoachScreen({
             type="button"
             className="btn btn-ink coach-cta-btn"
             data-testid="write-reply"
-            onClick={onWrite}
+            onClick={isGood && onCopy ? () => void handleCopy() : onWrite}
             tabIndex={showReveal ? 0 : -1}
           >
-            {isGood ? 'use my reply' : 'edit my reply'}
+            {isGood ? 'copy my reply' : 'edit my reply'}
           </button>
+          {isGood && copyState !== 'idle' && (
+            <p className="coach-copy-status" role="status" aria-live="polite" data-testid="copy-status">
+              {copyState === 'ok'
+                ? 'copied. paste it in WhatsApp.'
+                : "couldn't copy. use your phone's copy."}
+            </p>
+          )}
           {isGood && (
             <button
               type="button"

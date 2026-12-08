@@ -7,6 +7,22 @@ import '../styles/flow.css';
 
 const OPENED_REPLY = 'ok can, I keep Part B';
 
+const HOSTILE_PATTERNS: RegExp[] = [
+  /\b(?:don['’]?t|do not|dont|dun|never|stop)\s+(?:call|text|message|msg|dm|contact|talk to|bother|annoy)\s+me\b/i,
+  /\bleave me alone\b/i,
+  /\bwhy are you like this\b/i,
+  /\b(?:shut up|go away|get lost|f+u+c+k\s*off|piss off|screw you|i hate you)\b/i,
+  /\b(?:you['’]?re|you are|ur)\s+(?:so\s+)?(?:annoying|pathetic|useless|dramatic|selfish|toxic|crazy|attention[- ]seeking)\b/i,
+  /\b(?:stop|quit)\s+(?:whining|complaining|crying|being dramatic|bothering me)\b/i,
+  /\bnot my problem\b/i,
+  /\bi\s+(?:don['’]?t|do not|dont|dun)\s+care\b/i,
+  /\bblock(?:ing)?\s+you\b/i,
+];
+
+function isHostileText(text: string): boolean {
+  return HOSTILE_PATTERNS.some((p) => p.test(text));
+}
+
 interface Props {
   situation: SituationId;
   text: string;
@@ -39,10 +55,11 @@ export default function SentScreen({
     typeof window !== 'undefined' &&
     typeof window.matchMedia === 'function' &&
     window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const showReply = nodded && !isHostileText(text);
   const [localSent, setLocalSent] = useState(Boolean(sentProp));
   const sent = sentProp ?? localSent;
   const mountedSent = useRef(sent);
-  const [step, setStep] = useState(() => (sent && nodded ? 2 : 0));
+  const [step, setStep] = useState(() => (sent && showReply ? 2 : 0));
 
   useEffect(() => {
     if (sentProp === undefined) {
@@ -55,7 +72,7 @@ export default function SentScreen({
   }, [situation, text, sentProp]);
 
   useEffect(() => {
-    if (!sent || !nodded) {
+    if (!sent || !showReply) {
       setStep(0);
       return;
     }
@@ -71,7 +88,7 @@ export default function SentScreen({
       window.clearTimeout(a);
       window.clearTimeout(b);
     };
-  }, [sent, nodded, calm]);
+  }, [sent, showReply, calm]);
 
   const handleSend = () => {
     mountedSent.current = false;
@@ -105,7 +122,7 @@ export default function SentScreen({
           </div>
         )}
 
-        {sent && nodded && step === 1 && (
+        {sent && showReply && step === 1 && (
           <div className="bubble them typing" aria-hidden="true">
             <i />
             <i />
@@ -113,7 +130,7 @@ export default function SentScreen({
           </div>
         )}
 
-        {sent && nodded && step === 2 && (
+        {sent && showReply && step === 2 && (
           <div className="bubble them reply sent-reply" data-testid="friend-reply">
             <span className="bubble-drama" data-testid="dramatised">
               dramatised
@@ -123,7 +140,7 @@ export default function SentScreen({
           </div>
         )}
 
-        {sent && !nodded && (
+        {sent && !showReply && (
           <p className="sent-copied" data-testid="reply-copied">
             reply copied
           </p>
@@ -148,7 +165,7 @@ export default function SentScreen({
         </div>
       ) : (
         <div className="sent-foot">
-          {nodded ? (
+          {showReply ? (
             <div className="sent-nib">
               <Mascot pose={step === 2 ? 'nod' : 'ready'} className="sent-mascot" />
               {step === 2 && <p className="sent-nib-line">that was all you</p>}

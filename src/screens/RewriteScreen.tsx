@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { copyConsent, setCopyConsent } from '../engine';
+import { classify, copyConsent, setCopyConsent } from '../engine';
 import { MOVES } from '../moves';
 import type { BeamZone, CoachResult, SituationId } from '../types';
 import Beam from '../components/Beam';
@@ -17,7 +17,7 @@ interface Props {
   typing?: boolean;
   onChange: (t: string) => void;
   onJudge: (t: string) => Promise<void>;
-  onCopy: () => Promise<'ok' | 'fail' | 'blocked'>;
+  onCopy: () => Promise<'ok' | 'fail' | 'blocked' | 'pasted'>;
   onStartOver?: () => void;
   onTalk: () => void;
 }
@@ -63,12 +63,14 @@ export default function RewriteScreen({
 }: Props) {
   const move = coach ? MOVES[coach.move] : null;
   const [copyState, setCopyState] = useState<'idle' | 'ok' | 'fail'>('idle');
+  const [pasted, setPasted] = useState(false);
   const [consent, setConsent] = useState<boolean>(() => copyConsent());
   const touched = useRef(false);
   const copyingRef = useRef(false);
   const backRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const isOpened = situation === 'opened';
+  const isAmbiguous = Boolean(text.trim()) && classify(text).level === 'ambiguous';
   const nodLine = isOpened ? 'you left the choice with them' : "that's all you";
 
   // Autofocus the prefilled editor on entry with caret at the end.
@@ -84,9 +86,10 @@ export default function RewriteScreen({
     }
   }, []);
 
-  // Clear copy status whenever the reply text changes.
+  // Clear copy status and paste warning whenever the reply text changes.
   useEffect(() => {
     setCopyState('idle');
+    setPasted(false);
   }, [text]);
 
   // Live on-device check 600 ms after the last keystroke (and after ctrl+. demo typing finishes).
@@ -110,8 +113,14 @@ export default function RewriteScreen({
     try {
       const res = await onCopy();
       if (res === 'ok') {
+        setPasted(false);
         setCopyState('ok');
+      } else if (res === 'pasted') {
+        setCopyState('idle');
+        setPasted(true);
+        inputRef.current?.focus({ preventScroll: true });
       } else if (res === 'fail') {
+        setPasted(false);
         setCopyState('fail');
         const el = inputRef.current;
         if (el) {
@@ -148,7 +157,10 @@ export default function RewriteScreen({
         </header>
       ) : (
         <header className="rw-head">
-          <Mascot pose={nod ? 'nod' : 'ready'} className={`rw-mascot${nod ? ' is-nodding' : ''}`} />
+          <Mascot
+            pose={nod ? 'nod' : isAmbiguous ? 'calm' : 'ready'}
+            className={`rw-mascot${nod ? ' is-nodding' : ''}`}
+          />
           <div className="rw-titles">
             <h1 className="display">edit your reply</h1>
             {move && (
@@ -167,29 +179,52 @@ export default function RewriteScreen({
         </div>
       )}
 
-      <div className="ink-text rw-editor">
-        <div className="ink-back" ref={backRef} aria-hidden="true">
-          {renderMarked(text, marks)}
-          {'\n'}
+      <div className="rw-editor-wrap">
+        {isAmbiguous && (
+          <div className="rw-checkin" role="status" data-testid="rewrite-checkin">
+            <p className="rw-checkin-text">worried about your safety or theirs?</p>
+            <button
+              type="button"
+              className="rw-checkin-btn"
+              data-testid="rewrite-checkin-talk"
+              onClick={onTalk}
+            >
+              talk to a person
+            </button>
+          </div>
+        )}
+
+        <div className="ink-text rw-editor">
+          <div className="ink-back" ref={backRef} aria-hidden="true">
+            {renderMarked(text, marks)}
+            {'\n'}
+          </div>
+          <textarea
+            ref={inputRef}
+            data-testid="rewrite-input"
+            aria-label="edit your reply"
+            value={text}
+            placeholder="type your reply"
+            spellCheck={false}
+            autoCapitalize="off"
+            rows={isOpened ? 3 : 4}
+            onChange={(e) => {
+              touched.current = true;
+              setCopyState('idle');
+              setPasted(false);
+              onChange(e.target.value);
+            }}
+            onScroll={(e) => {
+              if (backRef.current) backRef.current.scrollTop = e.currentTarget.scrollTop;
+            }}
+          />
         </div>
-        <textarea
-          ref={inputRef}
-          data-testid="rewrite-input"
-          aria-label="edit your reply"
-          value={text}
-          placeholder="type your reply"
-          spellCheck={false}
-          autoCapitalize="off"
-          rows={isOpened ? 3 : 4}
-          onChange={(e) => {
-            touched.current = true;
-            setCopyState('idle');
-            onChange(e.target.value);
-          }}
-          onScroll={(e) => {
-            if (backRef.current) backRef.current.scrollTop = e.currentTarget.scrollTop;
-          }}
-        />
+
+        {pasted && (
+          <div className="warn rw-warn" role="alert" data-testid="rewrite-pasted-warn">
+            <p className="rw-warn-text">their text stays out. type yours.</p>
+          </div>
+        )}
       </div>
 
       <p className={`rw-nod-line${nod ? ' is-shown' : ''}`} aria-live="polite">

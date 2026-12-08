@@ -18,6 +18,23 @@ import SituationScreen from './screens/SituationScreen';
 const SCREENS: Screen[] = ['lock', 'situation', 'draft', 'coach', 'rewrite', 'sent', 'practice'];
 const CHIPS: SituationId[] = ['heavy', 'opened', 'numb', 'family'];
 
+// Defense-in-depth guard: hostile or dismissive text must never trigger Nib's nod or a happy friend reply.
+const HOSTILE_PATTERNS: RegExp[] = [
+  /\b(?:don['’]?t|do not|dont|dun|never|stop)\s+(?:call|text|message|msg|dm|contact|talk to|bother|annoy)\s+me\b/i,
+  /\bleave me alone\b/i,
+  /\bwhy are you like this\b/i,
+  /\b(?:shut up|go away|get lost|f+u+c+k\s*off|piss off|screw you|i hate you)\b/i,
+  /\b(?:you['’]?re|you are|ur)\s+(?:so\s+)?(?:annoying|pathetic|useless|dramatic|selfish|toxic|crazy|attention[- ]seeking)\b/i,
+  /\b(?:stop|quit)\s+(?:whining|complaining|crying|being dramatic|bothering me)\b/i,
+  /\bnot my problem\b/i,
+  /\bi\s+(?:don['’]?t|do not|dont|dun)\s+care\b/i,
+  /\bblock(?:ing)?\s+you\b/i,
+];
+
+function isHostileDraft(text: string): boolean {
+  return HOSTILE_PATTERNS.some((p) => p.test(text));
+}
+
 function demoFor(sit: SituationId | null): { draft: string; rewrite: string } {
   switch (sit) {
     case 'opened':
@@ -401,27 +418,38 @@ export default function App() {
         openBridge();
         return;
       }
+      if (looksPasted(text)) {
+        setNod(false);
+        return;
+      }
       const r = await Promise.resolve(checkRewrite(sit, text));
+      const hostile = isHostileDraft(text);
       if (sit === 'opened') {
         setRewriteZone(r.zone);
       }
       setNod((was) => {
-        if (r.nod && !was) pop();
-        return r.nod;
+        const nextNod = !hostile && r.nod;
+        if (nextNod && !was) pop();
+        return nextNod;
       });
     },
     [situation, openBridge],
   );
 
-  const copy = async (): Promise<'ok' | 'fail' | 'blocked'> => {
-    if (demoTyping) return 'blocked';
-    const copiedText = rewrite;
+  const copyText = async (
+    copiedText: string,
+    source: 'coach' | 'rewrite',
+  ): Promise<'ok' | 'fail' | 'blocked' | 'pasted'> => {
+    if (source === 'rewrite' && demoTyping) return 'blocked';
     const trimmed = copiedText.trim();
     if (!trimmed) return 'blocked';
     if (classify(copiedText).level === 'clear' && bridgeSeenText.current !== trimmed) {
       bridgeSeenText.current = trimmed;
       openBridge();
       return 'blocked';
+    }
+    if (looksPasted(copiedText)) {
+      return 'pasted';
     }
     if (!navigator.clipboard?.writeText) {
       return 'fail';
@@ -432,7 +460,9 @@ export default function App() {
       return 'fail';
     }
     const sit = situation ?? 'heavy';
-    const didNod = checkRewrite(sit, copiedText).nod;
+    const didNod =
+      !isHostileDraft(copiedText) &&
+      (source === 'coach' ? Boolean(coachRef.current?.good) : checkRewrite(sit, copiedText).nod);
     logCopy();
     if (flags.demo) {
       setSentText(copiedText);
@@ -599,6 +629,7 @@ export default function App() {
             onPlayed={() => setPlayed(true)}
             onDismiss={dismissMove}
             onWrite={toRewrite}
+            onCopy={() => copyText(draft, 'coach')}
             onTalk={openBridge}
             caption="on-device rules"
           />
@@ -623,7 +654,7 @@ export default function App() {
               setRewrite(t);
             }}
             onJudge={judgeRewrite}
-            onCopy={copy}
+            onCopy={() => copyText(rewrite, 'rewrite')}
             onStartOver={flags.demo ? undefined : startOver}
             onTalk={openBridge}
           />
