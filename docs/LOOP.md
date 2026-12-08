@@ -21,3 +21,4 @@ One line per round or heartbeat. Newest last. Times SGT.
 - 21:57 · heartbeat: R3 (5 Neon slices) running; not BLOCKED; nothing to start.
 - 22:12 · R3 merged (stage mode, rules coverage, safety-before-paste, numb/family demos, privacy sheet, calm check-in, bridge adult examples, practice full wow). 234 tests ✓ · shots 19/19, 0 console errors ✓ · secrets ✓. Not deployed (D7). Local preview on 127.0.0.1:5181 with live AI. R3 re-audits out: Sol, Astra, Neon judges (all local). Noted for R4: Nib holds an empty card pose in stage coach; calm-mode Nib should be neutral, not smiling.
 - 22:17 · R3 re-audits: Sol 7/10 projector, 6/10 video; Astra 7/10. EVAL R3 written. R4 launched: 5 Neon slices (rules trust, coach fidelity, App trust, bridge-first + draft help, practice guard). R4b (stage continuity) after B/D merge.
+- 22:18 · heartbeat: R4 (5 Neon) + R3 judge panel running; not BLOCKED; nothing to start.
