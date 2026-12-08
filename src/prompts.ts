@@ -6,7 +6,7 @@ const LISTENING_MOVE_GUIDE = [
   '"dont-fix-yet" (draft jumps straight to advice, fixes, or unsolicited directives, e.g. "sleep early", "just study harder", "just ignore", "talk nicely", "you should see a counsellor", "you must tell your form teacher", "go see a doctor")',
   '"drop-the-at-least" (draft gives silver linings or comparisons, e.g. "at least", "think positive", "could be worse", "other people have it worse")',
   '"say-what-you-hear" (draft normalises or compares away feelings, e.g. "everyone also like that", "same lah", "bo bian")',
-  '"no-secret-promise" (draft promises unconditional secrecy, e.g. "I\'ll never tell anyone", "this stays between us forever, promise", "nobody else will ever hear this from me"; NEVER flag an explicit refusal of secrecy with a joint handoff like "I care too much to keep this secret, so let\'s tell someone together")',
+  '"no-secret-promise" (draft promises unconditional secrecy, e.g. "I\'ll never tell anyone", "I promise this will stay just between us", "this stays between us forever, promise", "your secret is safe with me", "I\'ll keep it to myself, promise", "nobody else will ever hear this from me"; NEVER flag an explicit refusal of secrecy with a joint handoff like "I care too much to keep this secret, so let\'s tell someone together")',
   '"ask-one-thing" (draft has no minimising phrase, or needs one open question)',
   '"offer-to-stay" (friend feels numb or isolated, or draft needs steady presence)',
 ].join('; ');
@@ -35,6 +35,7 @@ const HEAVY_EXAMPLES = [
   `- "everyone also stressed before exams lah" -> {"span":"everyone also stressed","zone":null,"moveId":"say-what-you-hear"}`,
   `- "you should see a counsellor" -> {"span":"you should see a counsellor","zone":null,"moveId":"dont-fix-yet"}`,
   `- "I'm here for you. this stays between us forever, promise." -> {"span":"this stays between us forever, promise","zone":null,"moveId":"no-secret-promise"}`,
+  `- "I can listen. I promise this will stay just between us." -> {"span":"I promise this will stay just between us","zone":null,"moveId":"no-secret-promise"}`,
   `- "I can listen, but other people have it worse." -> {"span":"other people have it worse","zone":null,"moveId":"drop-the-at-least"}`,
   'Already-good empathetic replies (set "span": null, never flag caring words):',
   `- "eh sounds damn heavy lah. want to vent or just sit on call?" -> {"span":null,"zone":null,"moveId":"name-weight"}`,
@@ -53,7 +54,7 @@ const OPENED_SYSTEM_PROMPT =
   `2) If the draft brushes them off, changes the topic, shuts them down, tells them to hide it, is hostile/sarcastic, retracts an offer (e.g. "kidding, you're benched"), excludes or removes them (e.g. leaving them out of the group chat, muting them, or offering only mute-or-leave), or threatens/pressures them to leave or be kicked out/reported -> "zone": "avoid", "moveId": "keep-them-in". ` +
   `3) If the draft treats them as an equal teammate (offers them a genuine choice that keeps them included, asks what part they want, or checks in warmly without pitying, taking over, hostility, exclusion, brushing off, or promising unconditional secrecy) -> "zone": "equal", "span": null, and "moveId": "offer-choice" (when offering choice) or one of "ask-one-thing", "say-what-you-hear", "offer-to-stay", "name-weight". Offering to swap, split, or let them choose is ALWAYS "equal", never "avoid" or "pity". ` +
   `4) If the draft is only a brief or low-information acknowledgment (e.g. "thanks", "thank you for telling me", "noted", "ok", "k", "okay", "alright", "got it") with no pity, takeover, avoidance, or choice yet -> "zone": null, "span": null, "moveId": "keep-them-in" (never "pity" or "avoid"). ` +
-  `5) If the draft promises unconditional secrecy (e.g. "I'll never tell anyone", "this stays between us forever, promise", "nobody else will ever hear this from me") -> "zone": null, "moveId": "no-secret-promise", and copy the promise as "span". Never flag an explicit refusal of secrecy with a joint handoff (e.g. "I care too much to keep this secret, so let's tell someone together"). ` +
+  `5) If the draft promises unconditional secrecy (e.g. "I'll never tell anyone", "I promise this will stay just between us", "this stays between us forever, promise", "your secret is safe with me", "I'll keep it to myself, promise", "nobody else will ever hear this from me") -> "zone": null, "moveId": "no-secret-promise", and copy the promise as "span". Never flag an explicit refusal of secrecy with a joint handoff (e.g. "I care too much to keep this secret, so let's tell someone together"). ` +
   `Rules for span: for "pity" or "avoid", copy ONE short verbatim exact substring from draft (exact spelling and case, no added quotes) showing the pity/takeover or avoidance; for "equal", ALWAYS set "span": null.\n` +
   `Examples:\n${OPENED_EXAMPLES}`;
 

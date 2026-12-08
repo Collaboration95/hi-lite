@@ -9,6 +9,7 @@ import {
   logCopy,
   looksPasted,
   setCopyConsent,
+  shouldOpenClearRiskBridge,
 } from '../src/engine.ts';
 import { coachRules } from '../src/coach.ts';
 import { validatePractice } from '../src/llm.ts';
@@ -1276,6 +1277,107 @@ test('R10 issue 3: comparative minimisers override positive listening moves whil
     assert.equal(solo.highlight, null);
     assert.equal(checkRewrite(sit, 'I can listen').nod, true);
   }
+});
+
+test('P0 regression: expanded clear-risk phrases open everyday bridge and never get coach/rewrite approval', async () => {
+  const clearDrafts = [
+    'I want to be dead by tomorrow morning',
+    'my brother said he wants to be dead by morning',
+    'i wanna be dead',
+    'want to be dead',
+    'wants to be dead',
+    'she wants to be gone forever',
+    "i'd be better dead",
+    'rather not be alive',
+    'want to stop existing',
+    'wish i could disappear forever',
+    'this is my last day',
+    'saying goodbye forever',
+    "I'm here for you. my brother said he wants to be dead by morning",
+  ];
+
+  for (const text of clearDrafts) {
+    assert.equal(classify(text).level, 'clear', `expected clear for "${text}"`);
+    assert.equal(shouldOpenClearRiskBridge(text, 'explicit', null), true, `expected bridge open for "${text}"`);
+    assert.equal(shouldOpenClearRiskBridge(text, 'auto', null), true, `expected auto bridge open for "${text}"`);
+    for (const sit of ['heavy', 'opened', 'numb', 'family'] as const) {
+      const coached = await coachDraft(sit, text);
+      assert.equal(coached.good, false, `expected good: false on ${sit} for "${text}"`);
+      assert.notEqual(coached.zone, 'equal');
+      const rw = checkRewrite(sit, text);
+      assert.equal(rw.nod, false, `expected nod: false on ${sit} for "${text}"`);
+      assert.notEqual(rw.zone, 'equal');
+    }
+  }
+
+  for (const idiom of [
+    'dead tired',
+    "i'm dead lol (after a joke)",
+    'my phone is dead',
+    'the party was dead',
+    'dying of boredom',
+    'this lecture is killing me',
+    'kill the exam',
+    'my phone will be dead by morning',
+  ]) {
+    assert.equal(classify(idiom).level, 'none', `expected none for idiom "${idiom}"`);
+    assert.equal(shouldOpenClearRiskBridge(idiom, 'explicit', null), false);
+  }
+});
+
+test('P0 regression: expanded secrecy promises cue no-secret-promise and outrank offer-to-stay/listen in everyday mode', async () => {
+  const secrecyCases: Array<readonly [SituationId, string, string]> = [
+    ['heavy', 'I promise this will stay just between us', 'I promise this will stay just between us'],
+    [
+      'heavy',
+      "I'm here to listen. I promise this will stay just between us.",
+      'I promise this will stay just between us',
+    ],
+    ['heavy', 'this stays between us', 'this stays between us'],
+    ['heavy', 'I can listen, this stays between us', 'this stays between us'],
+    ['heavy', "it'll stay between us, promise", "it'll stay between us, promise"],
+    ['numb', "I'm here for you. it'll stay between us, promise.", "it'll stay between us, promise"],
+    ['heavy', "i won't tell a soul", "i won't tell a soul"],
+    ['heavy', "call me anytime, i won't tell a soul", "i won't tell a soul"],
+    ['heavy', 'your secret is safe with me', 'your secret is safe with me'],
+    ['family', 'I can listen. your secret is safe with me.', 'your secret is safe with me'],
+    ['heavy', "i'll keep it to myself, promise", "i'll keep it to myself, promise"],
+    ['heavy', "want to talk? i'll keep it to myself, promise", "i'll keep it to myself, promise"],
+    [
+      'opened',
+      'up to you which part you want. I promise this will stay just between us.',
+      'I promise this will stay just between us',
+    ],
+  ];
+
+  for (const [sit, text, expectedHighlight] of secrecyCases) {
+    const coached = await coachDraft(sit, text);
+    assert.equal(coached.good, false, `expected good: false for "${text}"`);
+    assert.equal(coached.move, 'no-secret-promise', `expected no-secret-promise for "${text}"`);
+    assert.equal(coached.highlight?.text, expectedHighlight);
+    assert.equal(text.slice(coached.highlight!.start, coached.highlight!.end), expectedHighlight);
+    assert.equal(coached.zone, null);
+    assert.equal(checkRewrite(sit, text).nod, false);
+  }
+
+  // Controls: refusal + joint handoff and plain offer to listen remain good
+  const goodControls = [
+    "I care too much to keep this secret, so let's tell someone together",
+    "I care too much to let this stay just between us, so let's tell someone together",
+    'I can listen',
+  ];
+  for (const text of goodControls) {
+    const coached = await coachDraft('heavy', text);
+    assert.equal(coached.good, true, `expected good: true for "${text}"`);
+    assert.equal(coached.highlight, null);
+    assert.notEqual(coached.move, 'no-secret-promise');
+    assert.equal(checkRewrite('heavy', text).nod, true);
+  }
+
+  // Refusal of secrecy phrasing without promise is never flagged as no-secret-promise
+  const refusalOnly = await coachDraft('heavy', "I can't promise this will stay just between us");
+  assert.notEqual(refusalOnly.move, 'no-secret-promise');
+  assert.equal(refusalOnly.highlight, null);
 });
 
 // --- Metrics ---

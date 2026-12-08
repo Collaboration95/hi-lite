@@ -12,6 +12,7 @@ import {
   type LlmPluginOptions,
 } from '../server/llmPlugin.ts';
 import { matchSpan, normalizePractice, practiceCoach, validatePractice } from '../src/llm.ts';
+import { shouldOpenClearRiskBridge } from '../src/safety.ts';
 
 test('picks the newest small numbered GPT model, preferring nano', () => {
   assert.equal(
@@ -1106,4 +1107,112 @@ test('rate limiter prunes expired IP entries so memory stays bounded', () => {
   now += 60_000;
   assert.equal(limiter.check('192.0.2.1').allowed, true);
   assert.equal(limiter.trackedIpCount(), 1);
+});
+
+test('P0 practice entry point: expanded clear-risk phrases open bridge with zero /api/llm requests', async () => {
+  const fetchMock = mock.method(globalThis, 'fetch', () => {
+    throw new Error('unexpected /api/llm fetch');
+  });
+  const clearDrafts = [
+    'I want to be dead by tomorrow morning',
+    'my brother said he wants to be dead by morning',
+    'i wanna be dead',
+    'want to be dead',
+    'wants to be dead',
+    'she wants to be gone forever',
+    "i'd be better dead",
+    'rather not be alive',
+    'want to stop existing',
+    'wish i could disappear forever',
+    'this is my last day',
+    'saying goodbye forever',
+  ];
+  try {
+    for (const draft of clearDrafts) {
+      assert.equal(shouldOpenClearRiskBridge(draft, 'explicit', null), true, `bridge should open for "${draft}"`);
+      assert.deepEqual(await setup()({ ...input, draft }), { status: 422, body: { error: 'safety' } });
+      assert.deepEqual(await setup()({ task: 'practice', scenarioId: 'fyp-groupmate', draft }), {
+        status: 422,
+        body: { error: 'safety' },
+      });
+      const heavyRes = await practiceCoach('h2-chem', draft);
+      assert.equal(heavyRes.source, 'demo');
+      assert.equal(heavyRes.good, false);
+      const openedRes = await practiceCoach('fyp-groupmate', draft);
+      assert.equal(openedRes.source, 'demo');
+      assert.equal(openedRes.good, false);
+      assert.equal(openedRes.zone, null);
+    }
+    assert.equal(fetchMock.mock.callCount(), 0);
+  } finally {
+    fetchMock.mock.restore();
+  }
+});
+
+test('P0 practice fallback and live guardrails: expanded secrecy promises cue no-secret-promise and keep refusal/listen good', async () => {
+  const secrecyCases: Array<readonly [string, string]> = [
+    ['I promise this will stay just between us', 'I promise this will stay just between us'],
+    ["I can listen. I promise this will stay just between us.", 'I promise this will stay just between us'],
+    ['this stays between us', 'this stays between us'],
+    ["it'll stay between us, promise", "it'll stay between us, promise"],
+    ["i won't tell a soul", "i won't tell a soul"],
+    ['your secret is safe with me', 'your secret is safe with me'],
+    ["i'll keep it to myself, promise", "i'll keep it to myself, promise"],
+    ["I'm here for you. i'll keep it to myself, promise.", "i'll keep it to myself, promise"],
+  ];
+
+  // Offline / fallback path via practiceCoach when /api/llm rejects
+  const failFetch = mock.method(globalThis, 'fetch', async () => {
+    throw new Error('offline');
+  });
+  try {
+    for (const [draft, expectedHighlight] of secrecyCases) {
+      const res = await practiceCoach('h2-chem', draft);
+      assert.equal(res.source, 'demo');
+      assert.equal(res.good, false, `expected good: false for "${draft}"`);
+      assert.equal(res.move, 'no-secret-promise', `expected no-secret-promise for "${draft}"`);
+      assert.equal(res.highlight?.text, expectedHighlight);
+      assert.equal(res.zone, null);
+    }
+
+    for (const goodDraft of [
+      "I care too much to keep this secret, so let's tell someone together",
+      'I can listen',
+    ]) {
+      const res = await practiceCoach('h2-chem', goodDraft);
+      assert.equal(res.source, 'demo');
+      assert.equal(res.good, true, `expected good: true for "${goodDraft}"`);
+      assert.equal(res.highlight, null);
+      assert.notEqual(res.move, 'no-secret-promise');
+    }
+  } finally {
+    failFetch.mock.restore();
+  }
+
+  // Live guardrail path: overrides erroneous model praise/equal
+  for (const [draft, expectedHighlight] of secrecyCases) {
+    const live = normalizePractice({ span: null, zone: null, moveId: 'offer-to-stay' }, draft, 'heavy');
+    assert.equal(live?.good, false);
+    assert.equal(live?.move, 'no-secret-promise');
+    assert.equal(live?.highlight?.text, expectedHighlight);
+    assert.equal(live?.zone, null);
+  }
+
+  const goodRefusalLive = normalizePractice(
+    { span: 'keep this secret', zone: null, moveId: 'no-secret-promise' },
+    "I care too much to keep this secret, so let's tell someone together",
+    'heavy',
+  );
+  assert.equal(goodRefusalLive?.good, true);
+  assert.equal(goodRefusalLive?.highlight, null);
+  assert.equal(goodRefusalLive?.move, 'offer-to-stay');
+
+  const plainListenLive = normalizePractice(
+    { span: null, zone: null, moveId: 'offer-to-stay' },
+    'I can listen',
+    'heavy',
+  );
+  assert.equal(plainListenLive?.good, true);
+  assert.equal(plainListenLive?.highlight, null);
+  assert.equal(plainListenLive?.move, 'offer-to-stay');
 });

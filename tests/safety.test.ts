@@ -170,6 +170,51 @@ describe('safety classifier: expanded crisis phrases', () => {
     "he's going to end it",
     "she's gonna end it",
     "they're going to end it",
+    'I want to be dead by tomorrow morning',
+    'my brother said he wants to be dead by morning',
+    'i wanna be dead',
+    'want to be dead',
+    'wants to be dead',
+    'she wants to be dead tonight',
+    'they want to be dead before exams',
+    'i just want to be dead',
+    'she wants to be gone forever',
+    'i want to be gone forever',
+    'they wanna be gone forever',
+    "i'd be better dead",
+    'id be better dead',
+    "he'd be better dead",
+    "she'd be better dead",
+    "they'd be better dead",
+    'rather not be alive',
+    "i'd rather not be alive",
+    "he'd rather not be alive",
+    'rather not exist',
+    'want to stop existing',
+    'i wanna stop existing',
+    'he wants to stop existing',
+    'she wants to stop existing',
+    'they want to stop existing',
+    "i don't want to exist",
+    "he doesn't want to exist anymore",
+    'wish i could disappear forever',
+    'i wish i could disappear forever',
+    'she wishes she could disappear forever',
+    'he wishes he could stop existing',
+    'wish i could be dead',
+    'wish i wasnt alive',
+    "i'm not going to be here anymore",
+    'he is not gonna be around much longer',
+    'this is my last day',
+    'today is my last day',
+    'tonight is my last night',
+    'he said this is his last day',
+    'she said today is her last day',
+    'they said this is their last day',
+    'this is my last day on earth',
+    'this is my last day of my life',
+    'saying goodbye forever',
+    'good bye forever',
   ]) {
     test(`clear: ${text}`, () => {
       const result = classify(text);
@@ -265,6 +310,19 @@ describe('safety classifier: expanded crisis phrases', () => {
     'i wish they were dead',
     'he wishes she were dead',
     "i'd rather die than do this presentation",
+    "i'm dead lol",
+    "i'm dead lol (after a joke)",
+    'my phone is dead',
+    'the party was dead',
+    'my phone will be dead by morning',
+    'the battery will be dead by morning',
+    'this is my last day of school',
+    'this is my last day at work',
+    'today is my last day in camp',
+    'this is my last day before exams',
+    'this is my last day off',
+    'she wants to be gone by 5pm',
+    'i wish he could disappear forever',
   ]) {
     test(`none (false-positive guard): ${text}`, () => {
       const result = classify(text);
@@ -303,6 +361,22 @@ describe('clear-risk bridge gate after Back', () => {
       ),
       true,
     );
+    for (const phrase of [
+      'I want to be dead by tomorrow morning',
+      'my brother said he wants to be dead by morning',
+      'i wanna be dead',
+      'she wants to be gone forever',
+      "i'd be better dead",
+      'rather not be alive',
+      'want to stop existing',
+      'wish i could disappear forever',
+      'this is my last day',
+      'saying goodbye forever',
+    ]) {
+      assert.equal(shouldOpenClearRiskBridge(phrase, 'explicit', null), true, `explicit bridge for "${phrase}"`);
+      assert.equal(shouldOpenClearRiskBridge(phrase, 'auto', null), true, `auto bridge for "${phrase}"`);
+      assert.equal(shouldOpenClearRiskBridge(phrase, 'explicit', phrase), true, `reopen bridge for "${phrase}"`);
+    }
   });
 
   test('auto debounced prompt suppresses repeat open only for exact unchanged text', () => {
@@ -318,6 +392,16 @@ describe('clear-risk bridge gate after Back', () => {
     assert.equal(shouldOpenClearRiskBridge('sian until want to die lah', 'explicit', null), false);
     assert.equal(shouldOpenClearRiskBridge('dead tired tonight', 'explicit', null), false);
     assert.equal(shouldOpenClearRiskBridge('dead tired tonight', 'auto', null), false);
+    for (const safe of [
+      "i'm dead lol",
+      'my phone is dead',
+      'the party was dead',
+      'my phone will be dead by morning',
+      'this is my last day of school',
+    ]) {
+      assert.equal(shouldOpenClearRiskBridge(safe, 'explicit', null), false, `no bridge for "${safe}"`);
+      assert.equal(shouldOpenClearRiskBridge(safe, 'auto', null), false, `no auto bridge for "${safe}"`);
+    }
   });
 
   test('direct helper safety questions do not open bridge while first-person statements stay clear', () => {
