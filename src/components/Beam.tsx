@@ -38,6 +38,14 @@ function prefersReducedMotion(): boolean {
   );
 }
 
+export function shouldShowBeamStartOutline(opts: {
+  showStartOutline: boolean;
+  hasSettled: boolean;
+  effectiveZone: BeamZone | null;
+}): boolean {
+  return opts.showStartOutline && (opts.hasSettled || opts.effectiveZone === 'equal');
+}
+
 export default function Beam({
   zone,
   animate = true,
@@ -52,6 +60,7 @@ export default function Beam({
   const prevZone = useRef<BeamZone | null>(effectiveZone);
   const [settledZone, setSettledZone] = useState<BeamZone | null>(effectiveZone);
   const settledZoneRef = useRef<BeamZone | null>(effectiveZone);
+  const [hasSettled, setHasSettled] = useState<boolean>(() => effectiveZone !== null);
   const [nodding, setNodding] = useState(false);
   const onSettledZoneRef = useRef(onSettledZone);
   onSettledZoneRef.current = onSettledZone;
@@ -66,6 +75,7 @@ export default function Beam({
     const commitSettled = (next: BeamZone | null) => {
       settledZoneRef.current = next;
       setSettledZone(next);
+      if (next !== null) setHasSettled(true);
       onSettledZoneRef.current?.(next);
     };
 
@@ -97,8 +107,8 @@ export default function Beam({
       };
     }
 
-    // Tilting to 'pity' or 'avoid': hold the starting outlined "equal teammate" (or previous zone)
-    // until the plank lands at 500 ms, then move the lime accent on the landing frame.
+    // Tilting to 'pity' or 'avoid': hold neutral labels until the first judgement lands
+    // (or hold the previous label on subsequent transitions), then move the lime accent at 500 ms.
     if (effectiveZone === 'pity' || effectiveZone === 'avoid') {
       setNodding(false);
       const land = window.setTimeout(() => {
@@ -120,6 +130,7 @@ export default function Beam({
     reducedMotion: reduced,
     calm,
   });
+  const showOutline = shouldShowBeamStartOutline({ showStartOutline, hasSettled, effectiveZone });
   const nibPose: Pose = calm
     ? 'calm'
     : lifting
@@ -180,7 +191,7 @@ export default function Beam({
         <span className={`beam-tag beam-tag-left${activeTag === 'avoid' ? ' is-active' : ''}`}>avoid</span>
         <span
           className={`beam-tag beam-tag-center${
-            activeTag === 'equal' ? ' is-active' : showStartOutline ? ' is-start' : ''
+            activeTag === 'equal' ? ' is-active' : showOutline ? ' is-start' : ''
           }`}
         >
           ← equal teammate →
