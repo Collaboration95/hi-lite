@@ -64,3 +64,4 @@ One line per round or heartbeat. Newest last. Times SGT.
 - 01:17 · heartbeat: R9a + R9b running; not BLOCKED; nothing to start.
 - 01:31 · R9a merged (Nib size flash gone, stopAllSounds on bridge open, sent footer 0 px drift, phone approval slot 0 px, wrapped sweep hop, Situation still on bridge return; storyboard shots 16/17 byte-identical). 493 tests ✓ · shots ✓ · secrets ✓. R9b running.
 - 01:39 · R9b merged (App.tsx conflict resolved; removed focus-visible ring on .coach-paper-text — showed as a box round the filmed sentence). 493 tests ✓ · shots ✓ (16/17 identical) · secrets ✓. DEPLOY main@a88af07 live ✓. Launching R10: judges + Astra regression.
+- 01:40 · heartbeat: R10 judges + Astra regression running; not BLOCKED; nothing to start.
