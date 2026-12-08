@@ -62,3 +62,12 @@
 3. Long drafts push edit/help off-screen on phone.
 **Next:** R7a (Sol: practice beam during check-in, approval on landing, sent badge) + R7b (Astra: safety, state binding, long drafts, exclusion/sarcasm, direct-ask question, ack cue, Singlish variants).
 **R7 shipped (main@33f29bc, milestone deploy, live):** R7a (practice beam unscored during check-in, approval on equal landing, "sent in this demo") + R7b (third-person / not-waking-up safety phrases, approval bound to exact text + calm return after bridge, long drafts scroll on phone, exclusion/withdrawn offers + sarcasm → avoid, direct helper question = calm direct-ask line, neutral thanks → "keep them in", Singlish/punctuation variants). 424 tests, shots ok; live: third-person unsafe → 422 safety, choice → equal, whole-project takeover → pity.
+
+## Round 8 · 01:05 SGT · main@171ad87 (milestone deploy, live)
+**Scores:** Neon judges 8.48 (PS 9.06; R6 8.19/8.86) · Sol 9.0/10 projector, 9.2/10 video · Astra 7/10 (16/16 old fails, 20/20 regressions, 17/25 new pass).
+**Shipped:** R8a (coach outer scroll on short phones, practice direct-ask line) + R8b (decided-to-die first/third person → bridge, whole-draft risk check before direct-ask, secrecy promises → "don't promise secrecy", "wake up late" false positive removed, "noted"/"ok" neutral, directives → "ask before you fix", direct-ask line adds "or you're still worried"). README hero/slides link fixed; deck slide 15 "real draft" (slides). 458 tests, shots ok.
+**Top 3 weaknesses**
+1. Remaining safety phrasing edges (judges: "don't want to be alive", "rather be dead", "better off without me").
+2. Pilot observability: privacy sheet doesn't show saved copy count; safety drill has no facilitator debrief.
+3. Media not yet made.
+**Next:** R8c (judges' small items), then pre-media deploy ~06:30 and media at 07:00.
