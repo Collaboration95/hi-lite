@@ -17,3 +17,12 @@
 2. Rules coverage: unmatched "opened" drafts default to equal; everyday SG phrasing misses.
 3. Paste blocker runs before the safety gate; ambiguous check-in still playful; no in-app privacy page; practice lacks the full wow.
 **Next (R3, running):** stage mode · rule coverage · App safety order + numb/family demos + privacy sheet · calm check-in + bridge adult examples · practice uses CoachScreen. Then Sol + Astra + judge re-audit.
+
+## Round 3 · 22:50 SGT · v2@8724aad (local preview, not deployed per D7)
+**Scores:** Sol projector **7/10** (was 5) · Sol wow-in-1080p-video **6/10** · Astra "use at 1 am" **7/10** (was 6) · Neon judges: pending.
+**Works:** stage mode at ≥1200×700; safety before paste; calm check-in; privacy sheet; practice plays the full wow with live AI; rule coverage for subtle stigma + SG minimisers. 234 tests, 19 shots, 0 console errors.
+**Top 3 weaknesses**
+1. The beam's payoff fires early (levels mid-typing; clack on a flat plank) and the sweep sprite crosses line 2 — the two wow beats are not yet frame-clean for video.
+2. Trust gaps: beam false positives ("thanks" → pity; refusal → equal), bridge re-trap when typing the bridge's own question, "copied" shown on clipboard failure, browser Back exits.
+3. Stage layout continuity: the sentence moves between draft/coach/edit; Nib holds an empty card; bridge needs scrolling at 1200×700.
+**Next (R4, running):** rules trust + good drafts · coach fidelity (sweep lane, beam sync, card hold, calm neutral Nib, focus) · App trust (bridge loop, copy, Back, send-in-demo composer, debounced beam) · bridge-first layout + draft help · practice paste guard + pending caption. Then R4b stage continuity, then milestone deploy.
