@@ -40,6 +40,16 @@ export const DEMO_OPENED = {
   rewrite: 'thanks for telling us. still keen on Part B or want to split?',
 };
 
+export const DEMO_NUMB = {
+  draft: 'just sleep it off bro, tmr will be better',
+  rewrite: "sounds like you're running on empty. want company on call or just space tonight?",
+};
+
+export const DEMO_FAMILY = {
+  draft: 'at least you still got a roof over your head',
+  rewrite: 'that clash sounds rough. want to rant or want me to just listen?',
+};
+
 // Never 6389 2222.
 export const SUPPORT = [
   { id: '995', name: '995', note: 'immediate danger', href: 'tel:995' },

@@ -59,3 +59,15 @@ export function logCopy(): void {
     // ignore storage failures
   }
 }
+
+export function clearLocalData(): void {
+  memoryConsent = false;
+  const s = getStorage();
+  if (!s) return;
+  try {
+    s.removeItem(COPIES_KEY);
+    s.removeItem(CONSENT_KEY);
+  } catch {
+    // ignore storage failures (private mode / quota)
+  }
+}

@@ -2,6 +2,7 @@ import { SITUATIONS } from '../moves';
 import type { SituationId } from '../types';
 import Mascot from '../components/Mascot';
 import TalkNow from '../components/TalkNow';
+import '../styles/privacy.css';
 
 function WarningIcon() {
   return (
@@ -23,10 +24,11 @@ interface Props {
   onPick: (id: SituationId) => void;
   onUnsafe: () => void;
   onPractice: () => void;
+  onPrivacy: () => void;
   onTalk: () => void;
 }
 
-export default function SituationScreen({ onPick, onUnsafe, onPractice, onTalk }: Props) {
+export default function SituationScreen({ onPick, onUnsafe, onPractice, onPrivacy, onTalk }: Props) {
   return (
     <section className="screen situation" data-testid="screen-situation" aria-label="pick the situation">
       <div className="sit-head">
@@ -56,9 +58,17 @@ export default function SituationScreen({ onPick, onUnsafe, onPractice, onTalk }
 
       <div className="grow" />
       <div className="foot">
-        <button type="button" className="link" data-testid="practice-entry" onClick={onPractice}>
-          practice
-        </button>
+        <div className="sit-links">
+          <button type="button" className="link" data-testid="practice-entry" onClick={onPractice}>
+            practice
+          </button>
+          <span className="sit-links-dot" aria-hidden="true">
+            ·
+          </span>
+          <button type="button" className="link sit-privacy" data-testid="privacy-entry" onClick={onPrivacy}>
+            privacy
+          </button>
+        </div>
         <TalkNow onClick={onTalk} />
       </div>
     </section>

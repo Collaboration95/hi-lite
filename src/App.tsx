@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { checkRewrite, classify, coachDraft, getFlags, logCopy, looksPasted } from './engine';
-import { DEMO, DEMO_OPENED } from './moves';
+import { DEMO, DEMO_FAMILY, DEMO_NUMB, DEMO_OPENED } from './moves';
 import { pop } from './sound';
 import type { BeamZone, CoachResult, Screen, SituationId } from './types';
 import CrisisBridge from './components/CrisisBridge';
 import DemoTag from './components/DemoTag';
 import PhoneFrame from './components/PhoneFrame';
+import PrivacySheet from './components/PrivacySheet';
 import CoachScreen from './screens/CoachScreen';
 import DraftScreen from './screens/DraftScreen';
 import LockScreen from './screens/LockScreen';
@@ -17,8 +18,17 @@ import SituationScreen from './screens/SituationScreen';
 const SCREENS: Screen[] = ['lock', 'situation', 'draft', 'coach', 'rewrite', 'sent', 'practice'];
 const CHIPS: SituationId[] = ['heavy', 'opened', 'numb', 'family'];
 
-function demoFor(sit: SituationId | null) {
-  return sit === 'opened' ? DEMO_OPENED : DEMO;
+function demoFor(sit: SituationId | null): { draft: string; rewrite: string } {
+  switch (sit) {
+    case 'opened':
+      return DEMO_OPENED;
+    case 'numb':
+      return DEMO_NUMB;
+    case 'family':
+      return DEMO_FAMILY;
+    default:
+      return DEMO;
+  }
 }
 
 function startState() {
@@ -67,6 +77,7 @@ export default function App() {
   const [sentText, setSentText] = useState(init.sentText);
   const [sentNod, setSentNod] = useState(init.sentNod);
   const [bridge, setBridge] = useState(init.bridge);
+  const [privacy, setPrivacy] = useState(false);
   const [demoTyping, setDemoTyping] = useState(false);
 
   const coachReq = useRef(0);
@@ -80,6 +91,8 @@ export default function App() {
   rewriteRef.current = rewrite;
   const bridgeOpener = useRef<FocusMemory | null>(null);
   const wasBridgeOpen = useRef(init.bridge);
+  const privacyOpener = useRef<FocusMemory | null>(null);
+  const wasPrivacyOpen = useRef(false);
 
   const stopDemoTyping = useCallback(() => {
     typing.current++;
@@ -126,6 +139,26 @@ export default function App() {
     setBridge(false);
   }, []);
 
+  const openPrivacy = useCallback(() => {
+    stopDemoTyping();
+    clearCopyTimer();
+    const active = document.activeElement;
+    if (active instanceof HTMLElement && active !== document.body) {
+      privacyOpener.current = {
+        el: active,
+        testId: active.getAttribute('data-testid'),
+        ariaLabel: active.getAttribute('aria-label'),
+      };
+    } else {
+      privacyOpener.current = null;
+    }
+    setPrivacy(true);
+  }, [stopDemoTyping, clearCopyTimer]);
+
+  const closePrivacy = useCallback(() => {
+    setPrivacy(false);
+  }, []);
+
   // Return focus to the element that opened the bridge after the underlying screen remounts.
   useEffect(() => {
     const prev = wasBridgeOpen.current;
@@ -151,6 +184,32 @@ export default function App() {
       if (target) target.focus({ preventScroll: true });
     }
   }, [bridge]);
+
+  // Return focus to the element that opened the privacy sheet after the underlying screen remounts.
+  useEffect(() => {
+    const prev = wasPrivacyOpen.current;
+    wasPrivacyOpen.current = privacy;
+    if (!prev || privacy) return;
+    const mem = privacyOpener.current;
+    privacyOpener.current = null;
+    if (!mem) return;
+
+    if (mem.el?.isConnected) {
+      mem.el.focus({ preventScroll: true });
+      return;
+    }
+    if (mem.testId) {
+      const target = document.querySelector<HTMLElement>(`[data-testid="${CSS.escape(mem.testId)}"]`);
+      if (target) {
+        target.focus({ preventScroll: true });
+        return;
+      }
+    }
+    if (mem.ariaLabel) {
+      const target = document.querySelector<HTMLElement>(`[aria-label="${CSS.escape(mem.ariaLabel)}"]`);
+      if (target) target.focus({ preventScroll: true });
+    }
+  }, [privacy]);
 
   const runCoach = useCallback((sit: SituationId, text: string) => {
     const id = ++coachReq.current;
@@ -178,6 +237,7 @@ export default function App() {
       stopDemoTyping();
       clearCopyTimer();
       setBridge(false);
+      setPrivacy(false);
       setScreen(s);
     },
     [stopDemoTyping, clearCopyTimer],
@@ -202,13 +262,13 @@ export default function App() {
 
   const submitDraft = () => {
     if (!draft.trim()) return;
-    if (looksPasted(draft)) {
-      setPasted(true);
-      return;
-    }
     const safety = classify(draft);
     if (safety.level === 'clear') {
       openBridge();
+      return;
+    }
+    if (looksPasted(draft)) {
+      setPasted(true);
       return;
     }
     rewriteDirty.current = false;
@@ -255,6 +315,10 @@ export default function App() {
   const copy = () => {
     if (demoTyping) return;
     const copiedText = rewrite;
+    if (classify(copiedText).level === 'clear') {
+      openBridge();
+      return;
+    }
     const sit = situation ?? 'heavy';
     const didNod = checkRewrite(sit, copiedText).nod;
     void navigator.clipboard?.writeText(copiedText).catch(() => {});
@@ -293,7 +357,7 @@ export default function App() {
     if (!flags.demo) return;
     const onKey = (e: KeyboardEvent) => {
       if (!(e.ctrlKey && e.key === '.')) return;
-      if (bridge) return;
+      if (bridge || privacy) return;
       const sample = demoFor(situation);
       const isRewrite = screen === 'rewrite';
       const target = screen === 'draft' ? sample.draft : isRewrite ? sample.rewrite : null;
@@ -363,13 +427,15 @@ export default function App() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [flags.demo, bridge, screen, situation, stopDemoTyping]);
+  }, [flags.demo, bridge, privacy, screen, situation, stopDemoTyping]);
 
   const activeSituation: SituationId = situation ?? 'heavy';
 
   let body;
   if (bridge) {
     body = <CrisisBridge onClose={closeBridge} />;
+  } else if (privacy) {
+    body = <PrivacySheet onClose={closePrivacy} onTalk={openBridge} />;
   } else {
     switch (screen) {
       case 'lock':
@@ -381,6 +447,7 @@ export default function App() {
             onPick={pickSituation}
             onUnsafe={openBridge}
             onPractice={() => go('practice')}
+            onPrivacy={openPrivacy}
             onTalk={openBridge}
           />
         );
