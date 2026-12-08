@@ -3,18 +3,20 @@ import { DEMO, DEMO_OPENED } from '../moves';
 import type { SituationId } from '../types';
 import Mascot from '../components/Mascot';
 import TalkNow from '../components/TalkNow';
+import '../styles/flow.css';
 
 const OPENED_REPLY = 'ok can, I keep Part B';
 
 interface Props {
   situation: SituationId;
   text: string;
+  nodded: boolean;
   onStartOver: () => void;
   onTalk: () => void;
 }
 
-/** Demo only: fictional chat with the helper's rewrite and a dramatised friend reply. */
-export default function SentScreen({ situation, text, onStartOver, onTalk }: Props) {
+/** Demo only: fictional chat with the helper's copied text and (if nodded) a dramatised friend reply. */
+export default function SentScreen({ situation, text, nodded, onStartOver, onTalk }: Props) {
   const isOpened = situation === 'opened';
   const friendName = isOpened ? DEMO_OPENED.friendName : DEMO.friendName;
   const friendText = isOpened ? DEMO_OPENED.friendText : DEMO.friendText;
@@ -23,18 +25,29 @@ export default function SentScreen({ situation, text, onStartOver, onTalk }: Pro
   const sentTime = isOpened ? '9:42 pm' : '1:16 am';
   const replyTime = isOpened ? '9:43 pm' : '1:17 am';
 
-  const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const [step, setStep] = useState(calm ? 2 : 0);
+  const calm =
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const [step, setStep] = useState(() => (nodded && calm ? 2 : 0));
 
   useEffect(() => {
-    if (calm) return;
+    if (!nodded) {
+      setStep(0);
+      return;
+    }
+    if (calm) {
+      setStep(2);
+      return;
+    }
+    setStep(0);
     const a = window.setTimeout(() => setStep(1), 400);
     const b = window.setTimeout(() => setStep(2), 1100);
     return () => {
       window.clearTimeout(a);
       window.clearTimeout(b);
     };
-  }, [calm]);
+  }, [nodded, calm]);
 
   return (
     <section className="screen sent" data-testid="screen-sent" aria-label="your chat">
@@ -43,6 +56,7 @@ export default function SentScreen({ situation, text, onStartOver, onTalk }: Pro
           {friendName[0]}
         </span>
         <span className="chat-name">{friendName}</span>
+        <span className="chat-drama">dramatised chat</span>
       </header>
 
       <div className="bubbles" aria-live="polite">
@@ -51,12 +65,12 @@ export default function SentScreen({ situation, text, onStartOver, onTalk }: Pro
           <time>{inTime}</time>
         </div>
 
-        <div className="bubble me">
+        <div className="bubble me" data-testid="sent-bubble">
           {text}
           <time>{sentTime}</time>
         </div>
 
-        {step === 1 && (
+        {nodded && step === 1 && (
           <div className="bubble them typing" aria-hidden="true">
             <i />
             <i />
@@ -64,27 +78,38 @@ export default function SentScreen({ situation, text, onStartOver, onTalk }: Pro
           </div>
         )}
 
-        {step === 2 && (
-          <div className="reply-row">
-            <div className="bubble them reply" data-testid="friend-reply">
-              {friendReply}
-              <time>{replyTime}</time>
-            </div>
-            <span className="pill-drama" data-testid="dramatised">
-              Dramatised
+        {nodded && step === 2 && (
+          <div className="bubble them reply sent-reply" data-testid="friend-reply">
+            <span className="bubble-drama" data-testid="dramatised">
+              dramatised
             </span>
+            <span className="bubble-reply-text">{friendReply}</span>
+            <time>{replyTime}</time>
           </div>
+        )}
+
+        {!nodded && (
+          <p className="sent-copied" data-testid="reply-copied">
+            reply copied
+          </p>
         )}
       </div>
 
       <div className="grow" />
       <div className="sent-foot">
-        <Mascot pose="nod" className="sent-mascot" />
+        {nodded ? (
+          <div className="sent-nib">
+            <Mascot pose="nod" className="sent-mascot" />
+            <p className="sent-nib-line">that was all you</p>
+          </div>
+        ) : (
+          <Mascot pose="ready" className="sent-mascot" />
+        )}
         <button type="button" className="btn btn-quiet" data-testid="start-over" onClick={onStartOver}>
           start over
         </button>
       </div>
-      <div className="foot">
+      <div className="foot flow-foot">
         <TalkNow onClick={onTalk} />
       </div>
     </section>

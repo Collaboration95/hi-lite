@@ -1,0 +1,294 @@
+/* RewriteScreen + SentScreen layout & polish (v2).
+ * Prompt Fu feel: cream paper, thick ink outlines, solid offset shadows, lime highlighter only.
+ */
+
+/* ---------- RewriteScreen ---------- */
+.rewrite {
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.rewrite .rw-head {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.rewrite .rw-mascot {
+  width: 78px;
+  flex: none;
+}
+
+.rewrite .rw-titles {
+  flex: 1;
+  min-width: 0;
+  padding-bottom: 4px;
+}
+
+.rewrite .rw-opened-head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.rewrite .rw-opened-head .display {
+  font-size: 27px;
+  line-height: 1.06;
+}
+
+.rewrite .rw-move-box {
+  margin-top: 4px;
+}
+
+.rewrite .rw-move-title {
+  font-size: 16.5px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--ink);
+}
+
+.rewrite .rw-move-line {
+  margin-top: 8px;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.28;
+  color: var(--ink-soft);
+}
+
+.rewrite .rw-editor {
+  margin-top: 0;
+}
+
+.rewrite.rw-opened .rw-editor {
+  margin-top: 10px;
+}
+
+.rewrite.rw-opened .rw-editor .ink-back,
+.rewrite.rw-opened .rw-editor textarea {
+  padding: 12px 15px 13px;
+  font-size: 19px;
+  line-height: 1.38;
+}
+
+.rewrite.rw-opened .rw-editor textarea {
+  min-height: 82px;
+}
+
+.rewrite.rw-heavy .rw-editor textarea {
+  min-height: 138px;
+}
+
+.rewrite .rw-beam-wrap {
+  margin-top: 10px;
+}
+
+.rewrite .rw-nod-line {
+  margin: 0;
+  min-height: 0;
+  height: 0;
+  overflow: hidden;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
+  color: var(--ink);
+}
+
+.rewrite .rw-nod-line.is-shown {
+  height: auto;
+  min-height: 24px;
+  margin-top: 12px;
+  overflow: visible;
+}
+
+.rewrite .rw-nod-line span {
+  display: inline-block;
+  animation: rise 0.28s ease-out both;
+}
+
+.rewrite .rw-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  margin-top: 22px;
+}
+
+.rewrite .rw-nod-line.is-shown + .rw-actions {
+  margin-top: 14px;
+}
+
+.rewrite.rw-opened .rw-actions {
+  margin-top: 16px;
+}
+
+.rewrite.rw-opened .rw-nod-line.is-shown + .rw-actions {
+  margin-top: 12px;
+}
+
+.rewrite .rw-copy-status {
+  min-height: 22px;
+  margin-top: 8px;
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
+  color: var(--ink);
+}
+
+.rewrite .rw-consent {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  align-self: center;
+  min-height: 44px;
+  margin-top: 6px;
+  padding: 6px 10px;
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.rewrite .rw-consent input {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  flex: none;
+  border-radius: 6px;
+  border: 2.5px solid var(--ink);
+  background: var(--paper);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.rewrite .rw-consent input:checked {
+  background: var(--hl);
+}
+
+.rewrite .rw-consent input:checked::after {
+  content: "";
+  width: 6px;
+  height: 11px;
+  border: solid var(--ink);
+  border-width: 0 2.6px 2.6px 0;
+  transform: rotate(45deg) translate(-1px, -1px);
+}
+
+.rewrite .rw-consent-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: left;
+}
+
+.rewrite .rw-consent-label {
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--ink);
+}
+
+.rewrite .rw-consent-desc {
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--ink-soft);
+}
+
+.rewrite .rw-start-over {
+  margin-top: 4px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ---------- SentScreen ---------- */
+.sent .chat-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 12px;
+  border-bottom: 2.5px solid var(--line);
+}
+
+.sent .chat-drama {
+  margin-left: auto;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink-soft);
+  letter-spacing: 0.01em;
+}
+
+.sent .sent-reply {
+  display: flex;
+  flex-direction: column;
+  align-self: flex-start;
+  max-width: 86%;
+  animation: reply-in 0.4s ease-out both;
+}
+
+.sent .bubble-drama {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--ink-soft);
+  letter-spacing: 0.01em;
+}
+
+.sent .bubble-reply-text {
+  display: block;
+}
+
+.sent .sent-copied {
+  align-self: center;
+  margin-top: 14px;
+  padding: 8px 16px;
+  border-radius: 14px;
+  background: var(--paper);
+  border: 2.5px solid var(--ink);
+  box-shadow: 0 3px 0 var(--ink);
+  font-size: 15.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.sent .sent-foot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 4px;
+}
+
+.sent .sent-nib {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  min-width: 0;
+}
+
+.sent .sent-nib-line {
+  margin-bottom: 10px;
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--ink);
+}
+
+.sent .btn-quiet {
+  min-height: 44px;
+  flex: none;
+}
+
+/* ---------- Shared 44px footer target ---------- */
+.flow-foot .talk-now {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}

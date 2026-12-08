@@ -32,14 +32,23 @@ function startState() {
   const deep = jump !== null && ['draft', 'coach', 'rewrite', 'sent'].includes(jump);
   const situation: SituationId | null = chip ?? (deep ? 'heavy' : null);
   const sample = demoFor(situation);
+  const initialRewrite = jump === 'sent' ? sample.rewrite : jump === 'rewrite' ? sample.draft : '';
   return {
     flags,
     screen,
     situation,
     draft: deep || flags.demo ? sample.draft : '',
-    rewrite: jump === 'sent' ? sample.rewrite : jump === 'rewrite' ? sample.draft : '',
+    rewrite: initialRewrite,
+    sentText: jump === 'sent' ? sample.rewrite : '',
+    sentNod: jump === 'sent',
     bridge: q.get('bridge') === '1',
   };
+}
+
+interface FocusMemory {
+  el: HTMLElement | null;
+  testId: string | null;
+  ariaLabel: string | null;
 }
 
 export default function App() {
@@ -55,13 +64,93 @@ export default function App() {
   const [rewrite, setRewrite] = useState(init.rewrite);
   const [nod, setNod] = useState(false);
   const [rewriteZone, setRewriteZone] = useState<BeamZone | null>(null);
+  const [sentText, setSentText] = useState(init.sentText);
+  const [sentNod, setSentNod] = useState(init.sentNod);
   const [bridge, setBridge] = useState(init.bridge);
+  const [demoTyping, setDemoTyping] = useState(false);
+
   const coachReq = useRef(0);
+  const typing = useRef(0);
+  const typingTimer = useRef<number | null>(null);
+  const copyTimer = useRef<number | null>(null);
+  const rewriteDirty = useRef(false);
+  const draftRef = useRef(draft);
+  draftRef.current = draft;
+  const rewriteRef = useRef(rewrite);
+  rewriteRef.current = rewrite;
+  const bridgeOpener = useRef<FocusMemory | null>(null);
+  const wasBridgeOpen = useRef(init.bridge);
+
+  const stopDemoTyping = useCallback(() => {
+    typing.current++;
+    if (typingTimer.current !== null) {
+      window.clearTimeout(typingTimer.current);
+      typingTimer.current = null;
+    }
+    setDemoTyping(false);
+  }, []);
+
+  const clearCopyTimer = useCallback(() => {
+    if (copyTimer.current !== null) {
+      window.clearTimeout(copyTimer.current);
+      copyTimer.current = null;
+    }
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (typingTimer.current !== null) window.clearTimeout(typingTimer.current);
+      if (copyTimer.current !== null) window.clearTimeout(copyTimer.current);
+    };
+  }, []);
 
   // Crisis bridge is still and silent — no animation, no sound.
+  // Remember what opened it so focus returns there when it closes.
   const openBridge = useCallback(() => {
+    stopDemoTyping();
+    clearCopyTimer();
+    const active = document.activeElement;
+    if (active instanceof HTMLElement && active !== document.body) {
+      bridgeOpener.current = {
+        el: active,
+        testId: active.getAttribute('data-testid'),
+        ariaLabel: active.getAttribute('aria-label'),
+      };
+    } else {
+      bridgeOpener.current = null;
+    }
     setBridge(true);
+  }, [stopDemoTyping, clearCopyTimer]);
+
+  const closeBridge = useCallback(() => {
+    setBridge(false);
   }, []);
+
+  // Return focus to the element that opened the bridge after the underlying screen remounts.
+  useEffect(() => {
+    const prev = wasBridgeOpen.current;
+    wasBridgeOpen.current = bridge;
+    if (!prev || bridge) return;
+    const mem = bridgeOpener.current;
+    bridgeOpener.current = null;
+    if (!mem) return;
+
+    if (mem.el?.isConnected) {
+      mem.el.focus({ preventScroll: true });
+      return;
+    }
+    if (mem.testId) {
+      const target = document.querySelector<HTMLElement>(`[data-testid="${CSS.escape(mem.testId)}"]`);
+      if (target) {
+        target.focus({ preventScroll: true });
+        return;
+      }
+    }
+    if (mem.ariaLabel) {
+      const target = document.querySelector<HTMLElement>(`[aria-label="${CSS.escape(mem.ariaLabel)}"]`);
+      if (target) target.focus({ preventScroll: true });
+    }
+  }, [bridge]);
 
   const runCoach = useCallback((sit: SituationId, text: string) => {
     const id = ++coachReq.current;
@@ -70,7 +159,9 @@ export default function App() {
     void Promise.resolve(coachDraft(sit, text)).then((r) => {
       if (id === coachReq.current) {
         setCoach(r);
-        setRewriteZone(r.zone);
+        if (!rewriteDirty.current) {
+          setRewriteZone(r.zone);
+        }
       }
     });
   }, []);
@@ -82,16 +173,24 @@ export default function App() {
     }
   }, [screen, coach, situation, draft, runCoach]);
 
-  const go = useCallback((s: Screen) => {
-    setBridge(false);
-    setScreen(s);
-  }, []);
+  const go = useCallback(
+    (s: Screen) => {
+      stopDemoTyping();
+      clearCopyTimer();
+      setBridge(false);
+      setScreen(s);
+    },
+    [stopDemoTyping, clearCopyTimer],
+  );
 
   const pickSituation = (id: SituationId) => {
     coachReq.current++;
+    rewriteDirty.current = false;
     setSituation(id);
     setDraft(flags.demo ? demoFor(id).draft : '');
     setRewrite('');
+    setSentText('');
+    setSentNod(false);
     setPasted(false);
     setCheckin(false);
     setCoach(null);
@@ -112,35 +211,38 @@ export default function App() {
       openBridge();
       return;
     }
+    rewriteDirty.current = false;
     setCheckin(safety.level === 'ambiguous');
     runCoach(situation ?? 'heavy', draft);
     go('coach');
   };
 
   const toRewrite = () => {
+    rewriteDirty.current = false;
     setRewrite(draft);
     setNod(false);
     setRewriteZone(coach?.zone ?? (situation === 'opened' ? 'pity' : null));
     go('rewrite');
   };
 
-  const dismissMove = () => {
-    coachReq.current++;
-    setCoach(null);
-    setPlayed(false);
-    go('draft');
-  };
+  // CoachScreen closes the move card in place on ×; App does not navigate away.
+  const dismissMove = useCallback(() => {}, []);
 
   const judgeRewrite = useCallback(
     async (text: string) => {
+      const sit = situation ?? 'heavy';
+      if (!text.trim()) {
+        setNod(false);
+        if (sit === 'opened') setRewriteZone(null);
+        return;
+      }
       if (classify(text).level === 'clear') {
         openBridge();
         return;
       }
-      const sit = situation ?? 'heavy';
       const r = await Promise.resolve(checkRewrite(sit, text));
       if (sit === 'opened') {
-        setRewriteZone(r.zone ?? (r.nod ? 'equal' : 'pity'));
+        setRewriteZone(r.zone);
       }
       setNod((was) => {
         if (r.nod && !was) pop();
@@ -151,16 +253,31 @@ export default function App() {
   );
 
   const copy = () => {
-    void navigator.clipboard?.writeText(rewrite).catch(() => {});
+    if (demoTyping) return;
+    const copiedText = rewrite;
+    const sit = situation ?? 'heavy';
+    const didNod = checkRewrite(sit, copiedText).nod;
+    void navigator.clipboard?.writeText(copiedText).catch(() => {});
     logCopy();
-    if (flags.demo) window.setTimeout(() => go('sent'), 420);
+    if (flags.demo) {
+      setSentText(copiedText);
+      setSentNod(didNod);
+      clearCopyTimer();
+      copyTimer.current = window.setTimeout(() => {
+        copyTimer.current = null;
+        go('sent');
+      }, 420);
+    }
   };
 
   const startOver = () => {
     coachReq.current++;
+    rewriteDirty.current = false;
     setSituation(null);
     setDraft(flags.demo ? DEMO.draft : '');
     setRewrite('');
+    setSentText('');
+    setSentNod(false);
     setCoach(null);
     setPlayed(false);
     setNod(false);
@@ -171,38 +288,88 @@ export default function App() {
   };
 
   // Presenter shortcut, demo only: ctrl+. types the storyboard text into the active box.
-  const typing = useRef(0);
+  // Heavy ≈ 2.4 s total, disclosure ('opened') ≈ 1.8 s total. Copy is disabled while typing.
   useEffect(() => {
     if (!flags.demo) return;
     const onKey = (e: KeyboardEvent) => {
       if (!(e.ctrlKey && e.key === '.')) return;
+      if (bridge) return;
       const sample = demoFor(situation);
-      const target = screen === 'draft' ? sample.draft : screen === 'rewrite' ? sample.rewrite : null;
-      const set = screen === 'draft' ? setDraft : screen === 'rewrite' ? setRewrite : null;
-      const from = screen === 'draft' ? draft : rewrite;
+      const isRewrite = screen === 'rewrite';
+      const target = screen === 'draft' ? sample.draft : isRewrite ? sample.rewrite : null;
+      const set = screen === 'draft' ? setDraft : isRewrite ? setRewrite : null;
+      const from = screen === 'draft' ? draftRef.current : rewriteRef.current;
       if (!target || !set) return;
       e.preventDefault();
+
+      stopDemoTyping();
+      let common = 0;
+      while (common < from.length && common < target.length && from[common] === target[common]) {
+        common++;
+      }
+      const delCount = from.length - common;
+      const addCount = target.length - common;
+      if (delCount === 0 && addCount === 0) return;
+
       const run = ++typing.current;
-      let cur = from;
+      const totalMs = situation === 'opened' ? 1800 : 2400;
+      const delBudget = delCount > 0 ? Math.min(Math.round(totalMs * 0.2), delCount * 12) : 0;
+      const addBudget = Math.max(120, totalMs - delBudget);
+      const startTime = performance.now();
+
+      if (isRewrite) rewriteDirty.current = true;
+      setDemoTyping(true);
+
+      let delDone = 0;
+      let addDone = 0;
+
       const step = () => {
         if (run !== typing.current) return;
-        if (cur && !target.startsWith(cur)) cur = cur.slice(0, -1);
-        else if (cur.length < target.length) cur = target.slice(0, cur.length + 1);
-        else return;
-        set(cur);
-        window.setTimeout(step, target.startsWith(cur) ? 48 + Math.random() * 40 : 16);
+        const elapsed = performance.now() - startTime;
+
+        if (delDone < delCount) {
+          // Advance deletions smoothly so we stay right on the delBudget schedule.
+          const expectedDel = delBudget > 0 ? Math.ceil((elapsed / delBudget) * delCount) : delCount;
+          delDone = Math.min(delCount, Math.max(delDone + 1, expectedDel));
+          set(from.slice(0, from.length - delDone));
+          const nextTime = delBudget * (delDone / delCount);
+          const delay = Math.max(8, Math.round(nextTime - (performance.now() - startTime)));
+          typingTimer.current = window.setTimeout(step, delay);
+          return;
+        }
+
+        if (addDone < addCount) {
+          const addElapsed = Math.max(0, elapsed - delBudget);
+          const expectedAdd = Math.ceil((addElapsed / addBudget) * addCount);
+          addDone = Math.min(addCount, Math.max(addDone + 1, expectedAdd));
+          set(target.slice(0, common + addDone));
+          if (addDone >= addCount) {
+            typingTimer.current = null;
+            setDemoTyping(false);
+            return;
+          }
+          const nextTime = delBudget + addBudget * (addDone / addCount);
+          const jitter = (Math.random() - 0.5) * 10;
+          const delay = Math.max(10, Math.round(nextTime - (performance.now() - startTime) + jitter));
+          typingTimer.current = window.setTimeout(step, delay);
+          return;
+        }
+
+        typingTimer.current = null;
+        setDemoTyping(false);
       };
+
       step();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [flags.demo, screen, situation, draft, rewrite]);
+  }, [flags.demo, bridge, screen, situation, stopDemoTyping]);
 
   const activeSituation: SituationId = situation ?? 'heavy';
 
   let body;
   if (bridge) {
-    body = <CrisisBridge onClose={() => setBridge(false)} />;
+    body = <CrisisBridge onClose={closeBridge} />;
   } else {
     switch (screen) {
       case 'lock':
@@ -225,6 +392,7 @@ export default function App() {
             draft={draft}
             pasted={pasted}
             onChange={(t) => {
+              stopDemoTyping();
               setDraft(t);
               setPasted(false);
             }}
@@ -259,7 +427,12 @@ export default function App() {
             text={rewrite}
             nod={nod}
             zone={rewriteZone}
-            onChange={(t) => setRewrite(t)}
+            typing={demoTyping}
+            onChange={(t) => {
+              stopDemoTyping();
+              rewriteDirty.current = true;
+              setRewrite(t);
+            }}
             onJudge={judgeRewrite}
             onCopy={copy}
             onStartOver={flags.demo ? undefined : startOver}
@@ -271,7 +444,8 @@ export default function App() {
         body = (
           <SentScreen
             situation={activeSituation}
-            text={rewrite || demoFor(activeSituation).rewrite}
+            text={sentText || rewrite || demoFor(activeSituation).rewrite}
+            nodded={sentNod}
             onStartOver={startOver}
             onTalk={openBridge}
           />
