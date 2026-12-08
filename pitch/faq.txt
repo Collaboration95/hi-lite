@@ -6,7 +6,7 @@ Each answer: how it works in steps, then the one line to say. [A#] = appendix ca
    Say: "ChatGPT writes the reply. Hi-Lite never does. It points at one phrase and you fix it in your own voice."
 
 2. What happens if the friend is in crisis? [A3]
-   1) "I'm worried they may be unsafe" is the first and largest button, before any typing. 2) A deterministic safety gate checks the draft on the phone before anything else and opens the bridge on clear risk. 3) The bridge: you're not their counsellor, bring in an adult with them; danger now, call 995 first; SOS 1767, SOS CareText WhatsApp 9151 1767, mindline 1771. 4) "Talk to a person now" is on every screen, and the bridge is cached offline after first load.
+   1) "I'm worried they may be unsafe" is the first and largest button, before any typing. 2) A deterministic safety gate checks the draft on the phone before anything else and opens the bridge on clear risk. 3) The bridge: you're not their counsellor, bring in an adult with them; danger now, call 995 first; SOS 1767 (call), SOS CareText 9151 1767 (WhatsApp), mindline 1771 (call), mindline +65 6669 1771 (WhatsApp). 4) "Talk to a person now" is on every screen, and the bridge is cached offline after first load.
    Say: "Hi-Lite never handles a crisis. It hands the helper to a person, fast."
 
 3. Does the friend's message or data go anywhere? [A2, A8]
