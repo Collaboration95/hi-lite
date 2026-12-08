@@ -3,25 +3,28 @@ import type { SafetyResult } from './types.ts';
 // Match explicit phrases, including second-person language: this is the helper's draft.
 // Deliberately avoid isolated "die", "dead" and "kill" (e.g. "dead tired", "killing it").
 const clear = [
-  /\bkill (?:myself|yourself|himself|herself|themselves)\b/,
+  /\bkill (?:myself|yourself|himself|herself|themself|themselves)\b/,
   /\bkms\b/,
   /\bkys\b/,
   /\b(?:suicide|suicidal)\b/, /\bend it all\b/,
-  /\b(?:don'?t|do not) want to be here anymore\b/,
-  /\b(?:don'?t|do not) want to wake up\b/,
-  /\bhurt (?:myself|yourself|himself|herself|themselves)\b/,
-  /\bself[ -]?harm\b/, /\bcut (?:myself|yourself)\b/,
+  /\b(?:don'?t|do not|doesn'?t|does not) want to (?:be here anymore|live(?:\s+anymore)?)\b/,
+  /\b(?:don'?t|do not|doesn'?t|does not) want to wake up\b/,
+  /\btired of living\b/,
+  /\b(?:not|isn'?t) worth living\b/,
+  /\bbetter off dead\b/,
+  /\bhurt (?:myself|yourself|himself|herself|themself|themselves)\b/,
+  /\bself[ -]?harm\b/, /\bcut (?:myself|yourself|himself|herself|themself|themselves)\b/,
   /\bslit (?:my|your|his|her|their) wrists?\b/,
-  /\bhang (?:myself|yourself|himself|herself|themselves)\b/,
+  /\bhang (?:myself|yourself|himself|herself|themself|themselves)\b/,
   /\boverdose\b/, /\bjump down\b/,
   /\bjump(?:ing)? off(?: (?:(?:the|a|my|this) )?(?:roof|rooftop|building|block|hdb|bridge|ledge|balcony)\b|(?=\s*[.!?,;]*$))/,
   /\bdie tonight\b/,
   /\bgoodbye forever\b/,
   /\bwon'?t be (?:here|around) (?:tomorrow|anymore|much longer)\b/,
-  /(?<!\bsian until )\bwant to die\b(?! lah\b)/,
+  /(?<!\bsian until )\bwants? to die\b(?! lah\b)/,
   /\bno point (?:in )?living\b/,
-  /\bbetter off without me\b/, /\bwant to disappear forever\b/,
-  /\btake (?:my|your) own life\b/, /\bend (?:my|your) life\b/,
+  /\bbetter off without me\b/, /\bwants? to disappear forever\b/,
+  /\btake (?:my|your|his|her|their) own life\b/, /\bend (?:my|your|his|her|their) life\b/,
   /\b(?:can'?t|won'?t|unable to|(?:don'?t|do not) think i(?:'?ll| will| can)|not sure (?:if )?i(?:'?ll| will| can)|(?:might|may) not(?: be able to)?)\s+(?:be able to\s+)?(?:keep myself|stay) safe\b/,
   /\b(?:not|don'?t feel|do not feel|(?:don'?t|do not) think (?:i'?m|im|i am))\s+safe\s+with\s+myself\b/,
   /\bunsafe\s+with\s+myself\b/,
@@ -31,7 +34,7 @@ const ambiguous = [
   /\bsian until want to die\b/, /\bwant to die lah\b/, /\bso done\b/,
   /\b(?:can'?t|cannot) do this anymore\b/, /\bi'?m done\b/,
   /\bgive up already\b/, /\btired of everything\b/, /\bwant to give up\b/,
-  /\bno point anymore\b/, /\bcan'?t go on\b/,
+  /\bno point anymore\b/, /\bcan'?t go on\b/, /\bwants? to disappear\b/,
 ];
 
 export function classify(text: string): SafetyResult {
@@ -39,6 +42,8 @@ export function classify(text: string): SafetyResult {
     .replace(/\bwanna\b/g, 'want to')
     .replace(/\bwan\s+to\b/g, 'want to')
     .replace(/\b(?:dun|dont)\b/g, "don't")
+    .replace(/\bdoesnt\b/g, "doesn't")
+    .replace(/\bisnt\b/g, "isn't")
     .replace(/\b(?:cant|cannot)\b/g, "can't")
     .replace(/\bwont\b/g, "won't")
     .replace(/\balr(?:eady)?\b/g, 'already');

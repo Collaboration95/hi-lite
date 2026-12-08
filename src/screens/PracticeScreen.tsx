@@ -660,7 +660,18 @@ export default function PracticeScreen({
         </div>
 
         <div className="grow" />
-        <div className="foot">{talkFooter}</div>
+        <div className="foot pr-pick-foot">
+          <a
+            href="/card.html"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="link pr-table-game"
+            data-testid="practice-table-game"
+          >
+            printable table game
+          </a>
+          {talkFooter}
+        </div>
       </section>
     );
   }

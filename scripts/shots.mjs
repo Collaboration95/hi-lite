@@ -276,7 +276,32 @@ try {
 
   await tid(page, 'practice-entry').click();
   await tid(page, 'screen-practice').waitFor(WAIT_OPTS);
+  const practiceCardHref = await tid(page, 'practice-table-game').getAttribute('href');
+  const practiceCardTarget = await tid(page, 'practice-table-game').getAttribute('target');
+  if (practiceCardHref !== '/card.html' || practiceCardTarget !== '_blank') {
+    throw new Error(`practice table-game link mismatch: href=${practiceCardHref} target=${practiceCardTarget}`);
+  }
+  const cardRes = await page.request.get(`${BASE}card.html`);
+  if (!cardRes.ok()) throw new Error(`/card.html returned ${cardRes.status()}`);
   await shot(page, '14-practice');
+
+  // ---------- ?chip=<id> deep-link without ?screen= opens draft directly ----------
+  await page.goto(`${BASE}?chip=opened`);
+  await tid(page, 'screen-draft').waitFor(WAIT_OPTS);
+  const chipOpenedVal = await tid(page, 'draft-input').inputValue();
+  if (chipOpenedVal !== '') {
+    throw new Error(`expected empty real-mode draft for ?chip=opened, got ${JSON.stringify(chipOpenedVal)}`);
+  }
+  const chipOpenedLabel = (await tid(page, 'screen-draft').locator('.back').textContent())?.trim();
+  if (chipOpenedLabel !== 'they opened up') {
+    throw new Error(`expected opened back label on ?chip=opened, got ${JSON.stringify(chipOpenedLabel)}`);
+  }
+  await page.goto(`${BASE}?chip=opened&demo=1&clean=1`);
+  await tid(page, 'screen-draft').waitFor(WAIT_OPTS);
+  const chipOpenedDemoVal = await tid(page, 'draft-input').inputValue();
+  if (chipOpenedDemoVal !== "poor thing, we'll take your slides") {
+    throw new Error(`expected DEMO_OPENED draft for ?chip=opened&demo=1, got ${JSON.stringify(chipOpenedDemoVal)}`);
+  }
 
   // ---------- Sent without nod (unchanged pity draft) ----------
   await page.goto(`${BASE}?demo=1&clean=1&screen=rewrite&chip=opened`);
@@ -436,11 +461,16 @@ try {
   // ---------- Privacy & about sheet + clear local data ----------
   await page.goto(`${BASE}?demo=1&clean=1&screen=situation`);
   await tid(page, 'screen-situation').waitFor(WAIT_OPTS);
-  for (const id of ['practice-entry', 'privacy-entry']) {
+  for (const id of ['practice-entry', 'table-game-link', 'privacy-entry']) {
     const box = await tid(page, id).boundingBox();
     if (!box || box.width < 44 || box.height < 44) {
       throw new Error(`${id} target smaller than 44x44 (${box ? `${box.width}x${box.height}` : 'missing'})`);
     }
+  }
+  const sitCardHref = await tid(page, 'table-game-link').getAttribute('href');
+  const sitCardTarget = await tid(page, 'table-game-link').getAttribute('target');
+  if (sitCardHref !== '/card.html' || sitCardTarget !== '_blank') {
+    throw new Error(`situation table-game link mismatch: href=${sitCardHref} target=${sitCardTarget}`);
   }
   await page.evaluate(() => {
     localStorage.setItem('hilite.copyConsent', '1');
