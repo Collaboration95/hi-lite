@@ -1,6 +1,6 @@
 import type { BeamZone, CoachResult, MoveId, SituationId, Span } from './types.ts';
 import { MOVES } from './moves.ts';
-import { coachRules, isPureAcknowledgment } from './coach.ts';
+import { coachRules, isDraftFullyRecognised, isPureAcknowledgment } from './coach.ts';
 import { getPracticeScenario } from './practice.ts';
 import { classify } from './safety.ts';
 
@@ -217,7 +217,7 @@ export function applyRulesGuardrail(
       };
     }
     if (zone === 'equal') {
-      if (modelResult.highlight !== null) {
+      if (modelResult.highlight !== null || !isDraftFullyRecognised(draft)) {
         return {
           highlight: modelResult.highlight,
           sigh: null,

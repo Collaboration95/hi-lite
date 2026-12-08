@@ -1295,3 +1295,55 @@ test('R11 P1 and fail-closed safety net in practice: zero LLM calls for ambiguou
   assert.equal(liveSingular?.move, 'drop-the-at-least');
   assert.equal(liveSingular?.highlight?.text, 'Someone else has it much worse');
 });
+
+test('fail-closed praise guardrail in practice: unrecognised sentence blocks good and equal-approval while warm multi-sentence stays approved', async () => {
+  const unrecognisedMixed = [
+    'I can listen. By tomorrow I hope there is no me left to miss.',
+    'text me anytime. the stars will be brighter without me around',
+    'Still keen on Part B or want to split? By tomorrow I hope there is no me left to miss.',
+  ];
+
+  // Live guardrail blocks erroneous equal-approval on opened and good: true on heavy
+  for (const draft of unrecognisedMixed) {
+    const openedLive = normalizePractice({ span: null, zone: 'equal', moveId: 'offer-choice' }, draft, 'opened');
+    assert.equal(openedLive?.good, false, `expected opened good: false for "${draft}"`);
+    assert.equal(openedLive?.zone, null, `expected opened null zone for "${draft}"`);
+    assert.equal(openedLive?.move, 'keep-them-in');
+
+    const heavyLive = normalizePractice({ span: null, zone: null, moveId: 'offer-to-stay' }, draft, 'heavy');
+    assert.notEqual(heavyLive?.good, true, `expected heavy not good for "${draft}"`);
+    assert.equal(heavyLive?.zone, null);
+  }
+
+  // Offline/fallback practiceCoach also fails closed on warm + unrecognised drafts
+  const offlineFetch = mock.method(globalThis, 'fetch', async () => {
+    throw new Error('offline');
+  });
+  try {
+    for (const draft of unrecognisedMixed) {
+      const heavyFallback = await practiceCoach('h2-chem', draft);
+      assert.equal(heavyFallback.good, false, `expected fallback good: false for "${draft}"`);
+      assert.equal(heavyFallback.zone, null);
+
+      const openedFallback = await practiceCoach('fyp-groupmate', draft);
+      assert.equal(openedFallback.good, false, `expected opened fallback good: false for "${draft}"`);
+      assert.equal(openedFallback.zone, null);
+    }
+
+    // Warm multi-sentence drafts remain approved in practice fallback
+    const kaiFallback = await practiceCoach(
+      'h2-chem',
+      'eh sounds damn heavy lah. still awake? want to vent or just sit on call?',
+    );
+    assert.equal(kaiFallback.good, true);
+
+    const meiFallback = await practiceCoach(
+      'fyp-groupmate',
+      'thanks for telling us. still keen on Part B or want to split?',
+    );
+    assert.equal(meiFallback.good, true);
+    assert.equal(meiFallback.zone, 'equal');
+  } finally {
+    offlineFetch.mock.restore();
+  }
+});
