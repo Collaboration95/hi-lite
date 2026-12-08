@@ -1,0 +1,44 @@
+import type { SafetyResult } from './types.ts';
+
+// Match explicit phrases, including second-person language: this is the helper's draft.
+// Deliberately avoid isolated "die", "dead" and "kill" (e.g. "dead tired", "killing it").
+const clear = [
+  /\bkill (?:myself|yourself|himself|herself|themselves)\b/,
+  /\b(?:suicide|suicidal)\b/, /\bend it all\b/,
+  /\b(?:don'?t|do not) want to be here anymore\b/,
+  /\b(?:don'?t|do not) want to wake up\b/,
+  /\bhurt (?:myself|yourself|himself|herself|themselves)\b/,
+  /\bself[ -]?harm\b/, /\bcut (?:myself|yourself)\b/,
+  /\boverdose\b/, /\bjump down\b/, /\bno point (?:in )?living\b/,
+  /\bbetter off without me\b/, /\bwant to disappear forever\b/,
+  /\btake (?:my|your) own life\b/, /\bend (?:my|your) life\b/,
+];
+const ambiguous = [
+  /\bsian until want to die\b/, /\bwant to die lah\b/, /\bso done\b/,
+  /\b(?:can'?t|cannot) do this anymore\b/, /\bi'?m done\b/,
+  /\bgive up already\b/, /\btired of everything\b/, /\bwant to give up\b/,
+  /\bno point anymore\b/, /\bcan'?t go on\b/,
+];
+
+export function classify(text: string): SafetyResult {
+  const normalized = text.toLowerCase().replace(/[’‘]/g, "'").replace(/\s+/g, ' ')
+    .replace(/\b(?:wanna|wan(?:na)?)\b/g, 'want to')
+    .replace(/\b(?:dun|dont)\b/g, "don't")
+    .replace(/\b(?:cant|cannot)\b/g, "can't")
+    .replace(/\balr(?:eady)?\b/g, 'already');
+  for (const [level, patterns] of [['clear', clear], ['ambiguous', ambiguous]] as const) {
+    for (const pattern of patterns) {
+      const match = pattern.exec(normalized);
+      if (match) return { level, matched: match[0] };
+    }
+  }
+  return { level: 'none', matched: null };
+}
+
+export function looksPasted(draft: string): boolean {
+  const text = draft.trimStart();
+  if (/^["“‘>]/.test(text)) return true;
+  if (/^\[\d{1,2}:\d{2}(?:\s*[ap]m)?\]/i.test(text) || /^(?:[A-Z][a-z'-]{0,20}|[A-Z][a-z'-]+ [A-Z][a-z'-]+):\s+\S/.test(text)) return true;
+  if (/(?:^|\n)\s*(?:\[?\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4},?\s+)?\d{1,2}:\d{2}\s*(?:[ap]m)?\]?\s*[-–]\s*[^\n:]{1,30}:/i.test(text)) return true;
+  return text.split(/\r?\n/).filter(line => /^\s*(?:\[\d{1,2}:\d{2}[^\]]*\]|[\w .'-]{1,30}:)\s*\S/i.test(line)).length >= 2;
+}
