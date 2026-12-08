@@ -7,9 +7,9 @@ Status: DRAFT (03:45 SGT, 9 Dec). This draft gets finalised after the 06:30 rele
 | Deliverable | Where | Status |
 |---|---|---|
 | Slide deck (PDF) | `media/deck.pdf` (slides session, `pitch/`) | Final from the slides session at 09:30 |
-| Presentation video, ≤5 min | `media/hi-lite-presentation.mp4` (+ `media/hi-lite-presentation.srt`) | Final render after 09:30 |
-| Product demo video, 45 s | `media/hi-lite-demo.mp4` | Final render after the 06:30 deploy |
-| Walkthrough video, 82 s | `media/hi-lite-walkthrough.mp4` | Final render after the 06:30 deploy |
+| Presentation video, ≤5 min | `media/hi-lite-presentation.mp4` (+ `media/hi-lite-presentation.srt`) | Done: 4:55, 12.7 MB, −16 LUFS, word-aligned soft English subs, 36 s demo splice, deck 32dda37. Re-render only if the deck or script changes (e.g. team name) |
+| Product demo video, 45 s | `media/hi-lite-demo.mp4` | Done: 45 s, 2.8 MB |
+| Walkthrough video, 82 s | `media/hi-lite-walkthrough.mp4` | Done: 82 s, 4.3 MB, with callouts |
 | Live app | https://hi-lite.54-251-104-130.sslip.io/ | Live |
 | Team particulars + organiser form | Organiser form | **User** |
 | Team name in the pitch opener | `pitch/script.txt` line 5 `[team name]` | **User**. Then the VO gets regenerated with `node scripts/media/pres/vo.mjs` (or `--team-name "…"`) |
@@ -58,7 +58,8 @@ bash scripts/check-secrets.sh
 - **App videos:** with the production preview on :5181, run `npm run media:all`. That records with Playwright at 1920×1080, captures Web Audio, composes with ffmpeg and normalises to −16 LUFS. Outputs go to `media/raw/demo.mp4` and `media/raw/walkthrough.mp4`.
 - **Presentation:**
   1. `node scripts/media/pres/vo.mjs` builds the ElevenLabs voice "River" clips, cached per slide. `ELEVENLABS_API_KEY` is read from `.env.local` and never printed.
-  2. `node scripts/media/pres/render.mjs --with-demo --demo-path media/raw/demo.mp4 --demo-start 4 --demo-end 34 --fade-frames 0` builds the video. A 5:00 guard drops the demo splice if the video runs over, and soft English subtitles plus an `.srt` are included.
+  2. `node scripts/media/pres/render.mjs --with-demo --demo-path media/raw/demo.mp4 --demo-start 4 --demo-end 40 --fade-frames 0` builds the video. A 5:00 guard drops the demo splice if the video runs over, and soft English subtitles plus an `.srt` are included. Subtitle cues are timed to the spoken words using OpenAI `whisper-1` word timestamps (`scripts/media/pres/align-subtitles.mjs`, cached by audio hash in `media/raw/pres/whisper-cache/`). With no key and no cache, the timing falls back to proportional. The splice audio is compressed about 5 dB and gets 50 ms fades at each edge.
+  3. Copy `media/raw/presentation.mp4` and `media/raw/presentation.srt` to `media/hi-lite-presentation.*`.
 - **Frame audit:** `bash scripts/media/frames.sh <video> <name>` (scene > 0.02 plus 1 fps) writes to `media/frames/` (gitignored).
 - **Rules:** no zoom, crop, pan or Ken Burns. "Dramatised demo" labels throughout. The music bed is generated locally (credited in `scripts/media/CREDITS.md`). Each file must be ≤50 MB.
 
@@ -75,7 +76,8 @@ bash scripts/check-secrets.sh
 | R9 | – | – | video frame audit 8.6 | a11y 6.5 · Lighthouse 100/100/100 |
 | R10 | 8.63 | 9.20 | – | 7.5 |
 | Video drafts v1 | – | – | demo 8.5 · walkthrough 8.8 · presentation 7.5 | demo/walkthrough revise · presentation hold → fixed |
-| R11 | _pending_ | _pending_ | – | _pending_ |
+| R11 (release) | 8.73 (package 8.8) | 9.30 | – | 7 → structural fail-closed fixes R11b–d |
+| Final videos v2 | – | – | presentation 8.8 · demo 9.1 · walkthrough 9.0 | demo + walkthrough RELEASE · presentation REVISE (captions, slide 6/9) → fixed in final render |
 
 Details are in `docs/EVAL.md` and `docs/audits/`.
 
@@ -94,7 +96,9 @@ Details are in `docs/EVAL.md` and `docs/audits/`.
 - Everyday coaching is rule-based on the device, so unusual phrasings can get a generic cue. Clear crisis phrasings always go to the bridge first; the gate's test suite covers first and third person, idioms and false positives.
 - Live practice uses OpenAI behind `/api/llm`, rate-limited to 20 requests per minute per IP and 300 per minute overall. If the AI fails, practice falls back to scripted rules.
 - Not validated with young people or practitioners yet. The pilot in the deck is *proposed*.
-- Final R11 findings: _pending_.
+- **Veiled risk.** Euphemistic self-harm phrasings that no rule recognises may get an ordinary gentle cue, but they never get praise, a nod or an Equal beam (R11d: approval only when every clause is recognised). Clear phrasings and the fail-closed stems (R11b/R11c) go to the bridge. This is also listed under Known limits in the README.
+- **Walkthrough cosmetic.** Nib's 220 ms practice hop briefly crosses "for you" at about 64.5 s.
+- **Subtitles.** The presentation's English subtitles are a soft `mov_text` track. On hosts that ignore it, upload `media/hi-lite-presentation.srt` alongside.
 
 ## Shared-checkout etiquette (for any session continuing here)
 

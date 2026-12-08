@@ -29,6 +29,12 @@ import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'no
 import { dirname, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
+import {
+  alignCueLinesToWords,
+  computeAlignedSlideCues,
+  getClipWordTimestamps,
+  loadOpenAIApiKey,
+} from './align-subtitles.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = resolve(__dirname, '..', '..', '..');
@@ -540,44 +546,161 @@ function formatSrtTimestamp(sec) {
   return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')},${String(ms).padStart(3, '0')}`;
 }
 
-function buildSubtitles(items) {
+function buildProportionalSlideCues(it, lineGroups) {
+  const clipStart = it.startSec + it.prePadSec;
+  const clipEnd = Math.min(it.endSec, clipStart + it.voDurSec);
+  const span = Math.max(0.1, clipEnd - clipStart);
+
+  // Weight each cue proportionally to its character count plus light pause weight for punctuation
+  const weights = lineGroups.map((lines) => {
+    const joined = lines.join(' ');
+    const endPause = /[.?!]["”’)]*$/.test(joined) ? 5 : /[,;:]$/.test(joined) ? 2 : 0;
+    return Math.max(4, joined.length + endPause);
+  });
+  const totalWeight = weights.reduce((a, b) => a + b, 0);
+
+  const slideCues = [];
+  let cursor = clipStart;
+  for (let i = 0; i < lineGroups.length; i++) {
+    const dur = (span * weights[i]) / totalWeight;
+    const startSec = Number(cursor.toFixed(3));
+    const endSec = i === lineGroups.length - 1 ? Number(clipEnd.toFixed(3)) : Number((cursor + dur).toFixed(3));
+    cursor += dur;
+    slideCues.push({
+      slide: it.slide,
+      startSec,
+      endSec: Math.max(startSec + 0.05, endSec),
+      lines: lineGroups[i],
+    });
+  }
+  return slideCues;
+}
+
+function formatCueTime(sec) {
+  const s = Math.max(0, sec);
+  const m = Math.floor(s / 60);
+  const r = s - m * 60;
+  return `${m}:${r < 10 ? '0' : ''}${r.toFixed(2)}`;
+}
+
+async function buildSubtitles(items, opts) {
+  const { key: openaiApiKey, source: keySource } = loadOpenAIApiKey(REPO_ROOT);
   const cues = [];
   let seq = 1;
+  let alignedSlides = 0;
+  let fallbackSlides = 0;
+  let cachedSlides = 0;
+  let apiSlides = 0;
+  let warnedNoKey = false;
 
-  for (const it of items) {
+  for (let itemIdx = 0; itemIdx < items.length; itemIdx++) {
+    const it = items[itemIdx];
     if (it.kind !== 'slide' || !it.spokenText) continue;
-    const clipStart = it.startSec + it.prePadSec;
-    const clipEnd = Math.min(it.endSec, clipStart + it.voDurSec);
-    const span = Math.max(0.1, clipEnd - clipStart);
 
     const lineGroups = splitTextIntoSubtitleLines(it.spokenText, MAX_SUB_LINE_CHARS);
     if (lineGroups.length === 0) continue;
 
-    // Weight each cue proportionally to its character count plus light pause weight for punctuation
-    const weights = lineGroups.map((lines) => {
-      const joined = lines.join(' ');
-      const endPause = /[.?!]["”’)]*$/.test(joined) ? 5 : /[,;:]$/.test(joined) ? 2 : 0;
-      return Math.max(4, joined.length + endPause);
-    });
-    const totalWeight = weights.reduce((a, b) => a + b, 0);
+    const propCues = buildProportionalSlideCues(it, lineGroups);
+    const nextItemKind = items[itemIdx + 1]?.kind || null;
 
-    let cursor = clipStart;
-    for (let i = 0; i < lineGroups.length; i++) {
-      const dur = (span * weights[i]) / totalWeight;
-      const startSec = Number(cursor.toFixed(3));
-      const endSec = i === lineGroups.length - 1 ? Number(clipEnd.toFixed(3)) : Number((cursor + dur).toFixed(3));
-      cursor += dur;
+    let finalSlideCues = null;
+    let timingSource = 'fallback';
+    let fallbackReason = null;
+
+    const tsRes = await getClipWordTimestamps({
+      audioPath: it.audioPath,
+      slide: it.slide,
+      spokenText: it.spokenText,
+      workDir: opts.workDir,
+      apiKey: openaiApiKey,
+    });
+
+    if (tsRes.words) {
+      const alignment = alignCueLinesToWords(lineGroups, tsRes.words, it.voDurSec);
+      if (alignment.ok) {
+        finalSlideCues = computeAlignedSlideCues({
+          lineGroups,
+          item: it,
+          cueWordSpans: alignment.cueWordSpans,
+          nextItemKind,
+        });
+        timingSource = tsRes.source === 'cache' ? 'whisper-cache' : 'whisper-api';
+        alignedSlides++;
+        if (tsRes.source === 'cache') cachedSlides++;
+        else apiSlides++;
+      } else {
+        fallbackReason = alignment.reason;
+      }
+    } else {
+      fallbackReason = tsRes.reason;
+      if (tsRes.source === 'none' && !warnedNoKey) {
+        warnedNoKey = true;
+        console.warn(
+          'WARNING: OPENAI_API_KEY not found in env or .env.local (and clip not cached); falling back to proportional subtitle timing.'
+        );
+      }
+    }
+
+    if (!finalSlideCues) {
+      fallbackSlides++;
+      if (fallbackReason && tsRes.source !== 'none') {
+        console.warn(
+          `WARNING: Slide ${String(it.slide).padStart(2, '0')} subtitle alignment failed (${fallbackReason}); falling back to proportional timing.`
+        );
+      } else if (tsRes.source === 'none') {
+        console.warn(
+          `WARNING: Slide ${String(it.slide).padStart(2, '0')} using proportional subtitle timing (no cached Whisper timestamps and no API key).`
+        );
+      }
+      finalSlideCues = propCues;
+      timingSource = 'fallback';
+    }
+
+    for (let i = 0; i < finalSlideCues.length; i++) {
+      const c = finalSlideCues[i];
+      const oldStartSec = propCues[i].startSec;
+      const deltaSec = Number((c.startSec - oldStartSec).toFixed(3));
       cues.push({
         index: seq++,
         slide: it.slide,
-        startSec,
-        endSec: Math.max(startSec + 0.05, endSec),
-        lines: lineGroups[i],
+        startSec: c.startSec,
+        endSec: c.endSec,
+        oldStartSec,
+        deltaSec,
+        timingSource,
+        wordStartSec: c.wordStartSec ?? null,
+        wordEndSec: c.wordEndSec ?? null,
+        lines: c.lines,
       });
     }
   }
 
-  return cues;
+  console.log(
+    `\nSubtitle alignment summary: ${alignedSlides} aligned (${cachedSlides} cached, ${apiSlides} OpenAI API` +
+      `${keySource ? `, key=${keySource}` : ''}), ${fallbackSlides} proportional fallback`
+  );
+  console.log('Per-cue timing report (old start -> new start, delta):');
+  for (const c of cues) {
+    const sign = c.deltaSec >= 0 ? '+' : '';
+    const preview = c.lines.join(' ').slice(0, 48);
+    const srcTag = c.timingSource === 'fallback' ? 'prop' : 'word';
+    console.log(
+      `  #${String(c.index).padStart(2, ' ')} [s${String(c.slide).padStart(2, '0')}/${srcTag}]  ` +
+        `${formatCueTime(c.oldStartSec)} -> ${formatCueTime(c.startSec)} (${sign}${c.deltaSec.toFixed(2)}s)  ` +
+        `end ${formatCueTime(c.endSec)}  "${preview}"`
+    );
+  }
+  console.log('');
+
+  return {
+    cues,
+    alignmentSummary: {
+      alignedSlides,
+      cachedSlides,
+      apiSlides,
+      fallbackSlides,
+    },
+  };
 }
 
 function formatSrt(cues) {
@@ -802,8 +925,18 @@ function buildAudioMixAndNormalise(items, totalSec, workDir) {
       args.push('-ss', String(it.trimStartSec), '-t', it.slotSec.toFixed(4), '-i', it.demoPath);
       const delayMs = Math.round(it.startSec * 1000);
       const label = `a${inputIdx}`;
+      // Tame sustained loud demo hits (~5-6 dB off Kai's squeak / Mei's pity hit) before final
+      // loudnorm while preserving short/quiet SFX (card snap, Mei's crisp clack), and smooth
+      // splice boundaries with 50 ms audio fades while keeping hard picture cuts.
+      const fadeSec = Math.min(0.05, it.slotSec / 4);
+      const fadeOutStart = Math.max(0, it.slotSec - fadeSec);
+      const demoDynamics =
+        'compand=attacks=0.20:decays=0.35:points=-80/-80|-27/-27|-15/-26|0/-25:soft-knee=2:delay=0.08';
+      const demoFades =
+        `afade=t=in:st=0:d=${fadeSec.toFixed(4)}:curve=qsin,` +
+        `afade=t=out:st=${fadeOutStart.toFixed(4)}:d=${fadeSec.toFixed(4)}:curve=qsin`;
       filterParts.push(
-        `[${inputIdx}:a]aresample=48000,aformat=channel_layouts=stereo,atrim=0:${it.slotSec.toFixed(4)},asetpts=PTS-STARTPTS,adelay=${delayMs}|${delayMs}[${label}]`
+        `[${inputIdx}:a]aresample=48000,aformat=channel_layouts=stereo,atrim=0:${it.slotSec.toFixed(4)},asetpts=PTS-STARTPTS,${demoDynamics},${demoFades},adelay=${delayMs}|${delayMs}[${label}]`
       );
       mixLabels.push(`[${label}]`);
       inputIdx++;
@@ -1127,8 +1260,8 @@ async function main() {
     console.warn(`WARNING: Total duration (${totalSec.toFixed(2)}s) exceeds 5:00 (${MAX_DURATION_SEC}s) limit!`);
   }
 
-  // 3. Generate English SRT aligned to the exact rendered timeline
-  const subCues = buildSubtitles(items);
+  // 3. Generate English SRT aligned to real Whisper word timestamps (or proportional fallback)
+  const { cues: subCues, alignmentSummary } = await buildSubtitles(items, opts);
   mkdirSync(dirname(opts.srtOutput), { recursive: true });
   writeFileSync(opts.srtOutput, formatSrt(subCues), 'utf8');
   console.log(`Generated English SRT (${subCues.length} cues): ${relative(REPO_ROOT, opts.srtOutput)}`);
@@ -1192,6 +1325,7 @@ async function main() {
     output: relative(REPO_ROOT, opts.output),
     srtOutput: relative(REPO_ROOT, opts.srtOutput),
     subtitleCueCount: subCues.length,
+    subtitleAlignment: alignmentSummary,
     burnSubs: opts.burnSubs,
     dramatisedBadge: opts.dramatisedBadge,
     dramatisedSlides: opts.dramatisedBadge ? opts.dramatisedSlides : [],
