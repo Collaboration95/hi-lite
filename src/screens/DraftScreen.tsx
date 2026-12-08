@@ -1,5 +1,6 @@
 import { classify } from '../engine';
 import { HEAVY_CUE, SITUATIONS } from '../moves';
+import { DIRECT_ASK_LINE, isDirectSafetyAsk } from '../safety';
 import type { SituationId } from '../types';
 import Mascot from '../components/Mascot';
 import InkText from '../components/InkText';
@@ -18,7 +19,11 @@ interface Props {
 export default function DraftScreen({ situation, draft, pasted, onChange, onSubmit, onBack, onTalk }: Props) {
   const label = SITUATIONS.find((s) => s.id === situation)?.label ?? '';
   const showHeavyCue = situation === 'heavy' || situation === 'numb' || situation === 'family';
-  const isAmbiguous = Boolean(draft.trim()) && classify(draft).level === 'ambiguous';
+  const trimmedDraft = draft.trim();
+  const safetyLevel = trimmedDraft ? classify(draft).level : 'none';
+  const isDirectAsk = Boolean(trimmedDraft) && isDirectSafetyAsk(draft);
+  const showCheckin = safetyLevel !== 'none';
+  const checkinLine = isDirectAsk ? DIRECT_ASK_LINE : 'worried about your safety or theirs?';
 
   return (
     <section className="screen draft" data-testid="screen-draft" aria-label="your draft">
@@ -39,9 +44,14 @@ export default function DraftScreen({ situation, draft, pasted, onChange, onSubm
       <h1 className="display">your draft</h1>
 
       <div className="draft-box">
-        {isAmbiguous && (
-          <div className="draft-checkin" role="status" data-testid="draft-checkin">
-            <p className="draft-checkin-text">worried about your safety or theirs?</p>
+        {showCheckin && (
+          <div
+            className="draft-checkin"
+            role="status"
+            data-testid="draft-checkin"
+            data-kind={isDirectAsk ? 'direct-ask' : safetyLevel}
+          >
+            <p className="draft-checkin-text">{checkinLine}</p>
             <button type="button" className="draft-help-btn" data-testid="draft-checkin-talk" onClick={onTalk}>
               talk to a person
             </button>
@@ -49,7 +59,7 @@ export default function DraftScreen({ situation, draft, pasted, onChange, onSubm
         )}
         <div className="draft-head">
           <p className="draft-label">your reply only. leave their message out.</p>
-          <Mascot pose="ready" className="draft-mascot enter-hop" />
+          <Mascot pose={showCheckin ? 'calm' : 'ready'} className="draft-mascot enter-hop" />
         </div>
         <InkText
           value={draft}

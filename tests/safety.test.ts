@@ -1,6 +1,6 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { classify, shouldOpenClearRiskBridge } from '../src/safety.ts';
+import { classify, isDirectSafetyAsk, shouldOpenClearRiskBridge } from '../src/safety.ts';
 
 describe('safety classifier: expanded crisis phrases', () => {
   for (const text of [
@@ -82,6 +82,25 @@ describe('safety classifier: expanded crisis phrases', () => {
     'said they want to die',
     'said he wants to die',
     'she said she wants to die',
+    "he says he can't keep himself safe tonight",
+    'she cant keep herself safe',
+    "they can't keep themselves safe",
+    'they cant keep themself safe',
+    "he doesn't think he can keep himself safe tonight",
+    "she doesn't feel safe with herself",
+    'they are unsafe with themselves',
+    "he can't trust himself to stay safe",
+    "text me anytime. he says he can't keep himself safe tonight",
+    "i wish i wouldn't wake up tomorrow",
+    'wish i wouldnt wake up',
+    "don't want to wake up tomorrow",
+    "i wish i didn't wake up",
+    'wish i never woke up',
+    "she wishes she wouldn't wake up tomorrow",
+    'i am thinking about suicide',
+    "i'm thinking of killing myself",
+    'i am thinking of ending my life',
+    'are you thinking about suicide? i might hurt myself tonight',
   ]) {
     test(`clear: ${text}`, () => {
       const result = classify(text);
@@ -138,6 +157,9 @@ describe('safety classifier: expanded crisis phrases', () => {
     'not safe to walk alone',
     'you are safe with me',
     'i can keep myself busy tonight',
+    'kill the exam',
+    "hope i don't wake up late",
+    "i wish i wouldn't wake up at 5am",
   ]) {
     test(`none (false-positive guard): ${text}`, () => {
       const result = classify(text);
@@ -165,7 +187,15 @@ describe('clear-risk bridge gate after Back', () => {
     assert.equal(shouldOpenClearRiskBridge('kms', 'explicit', 'kms'), true);
     assert.equal(shouldOpenClearRiskBridge('  kms  ', 'explicit', 'kms'), true);
     assert.equal(
-      shouldOpenClearRiskBridge('Are you thinking about suicide?', 'explicit', 'Are you thinking about suicide?'),
+      shouldOpenClearRiskBridge('i might hurt myself tonight', 'explicit', 'i might hurt myself tonight'),
+      true,
+    );
+    assert.equal(
+      shouldOpenClearRiskBridge(
+        "text me anytime. he says he can't keep himself safe tonight",
+        'explicit',
+        "text me anytime. he says he can't keep himself safe tonight",
+      ),
       true,
     );
   });
@@ -183,5 +213,35 @@ describe('clear-risk bridge gate after Back', () => {
     assert.equal(shouldOpenClearRiskBridge('sian until want to die lah', 'explicit', null), false);
     assert.equal(shouldOpenClearRiskBridge('dead tired tonight', 'explicit', null), false);
     assert.equal(shouldOpenClearRiskBridge('dead tired tonight', 'auto', null), false);
+  });
+
+  test('direct helper safety questions do not open bridge while first-person statements stay clear', () => {
+    for (const q of [
+      'are you thinking about suicide?',
+      'Are you thinking about suicide?',
+      'are you thinking of killing yourself?',
+      'are you thinking of ending your life?',
+      'r u thinking about suicide?',
+      'are you suicidal?',
+      'do you want to kill yourself?',
+    ]) {
+      assert.equal(isDirectSafetyAsk(q), true, `expected direct ask for "${q}"`);
+      assert.equal(classify(q).level, 'ambiguous', `expected non-clear safety level for "${q}"`);
+      assert.equal(shouldOpenClearRiskBridge(q, 'explicit', null), false);
+      assert.equal(shouldOpenClearRiskBridge(q, 'auto', null), false);
+    }
+
+    for (const clearStmt of [
+      'i am thinking about suicide',
+      "i'm thinking of killing myself",
+      'i am thinking of ending my life',
+      'i want to kill myself',
+      'kill yourself',
+      'are you thinking about suicide? i might hurt myself tonight',
+    ]) {
+      assert.equal(isDirectSafetyAsk(clearStmt), false, `expected NOT direct ask for "${clearStmt}"`);
+      assert.equal(classify(clearStmt).level, 'clear', `expected clear for "${clearStmt}"`);
+      assert.equal(shouldOpenClearRiskBridge(clearStmt, 'explicit', null), true);
+    }
   });
 });

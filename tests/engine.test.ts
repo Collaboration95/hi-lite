@@ -469,14 +469,14 @@ for (const text of [
   'is the deadline Thursday or Friday?',
   'thank you, I want to go home',
 ]) {
-  test(`opened unmatched without addressed choice defaults to null zone and offer-choice: ${text}`, () => {
+  test(`opened unmatched without addressed choice defaults to null zone and keep-them-in: ${text}`, () => {
     const result = coachRules('opened', text);
     assert.equal(result.zone, null);
     assert.notEqual(result.zone, 'pity');
     assert.equal(result.highlight, null);
     assert.equal(result.extra, null);
     assert.equal(result.sigh, null);
-    assert.equal(result.move, 'offer-choice');
+    assert.equal(result.move, 'keep-them-in');
     assert.equal(result.good, false);
     assert.equal(result.source, 'rules');
   });
@@ -848,6 +848,163 @@ test('scripted Mei storyboard rewrite ("still keen on Part B or want to split?")
   assert.equal(coached.highlight, null);
   assert.equal(coached.move, 'offer-choice');
   assert.deepEqual(checkRewrite('opened', meiRewrite), { nod: true, zone: 'equal', source: 'rules' });
+});
+
+// --- R7 Astra audit regressions ---
+test('R7 issue 1: third-person inability to stay safe & wishes not to wake up stay clear even with warm phrases', async () => {
+  for (const text of [
+    "he says he can't keep himself safe tonight",
+    'she cant keep herself safe',
+    "they can't keep themselves safe",
+    "text me anytime. he says he can't keep himself safe tonight",
+    "i wish i wouldn't wake up tomorrow",
+    'wish i wouldnt wake up',
+    "don't want to wake up tomorrow",
+  ]) {
+    assert.equal(classify(text).level, 'clear', `expected clear for "${text}"`);
+    for (const sit of ['heavy', 'opened', 'numb', 'family'] as const) {
+      const coached = await coachDraft(sit, text);
+      assert.equal(coached.good, false, `expected good: false on ${sit} for "${text}"`);
+      assert.notEqual(coached.zone, 'equal');
+      const rw = checkRewrite(sit, text);
+      assert.equal(rw.nod, false, `expected nod: false on ${sit} for "${text}"`);
+      assert.notEqual(rw.zone, 'equal');
+    }
+  }
+});
+
+test('R7 issue 4: withdrawn offers and exclusionary choices route to avoid + keep-them-in with no nod', async () => {
+  for (const text of [
+    "want to keep your slides or swap? kidding, you're benched",
+    'we can put you on mute for the whole meeting if you like or you can leave',
+    "we'll leave you out of the group chat for your own good",
+  ]) {
+    const opened = await coachDraft('opened', text);
+    assert.equal(opened.zone, 'avoid', `expected avoid for "${text}"`);
+    assert.equal(opened.move, 'keep-them-in');
+    assert.equal(opened.good, false);
+    assert.ok(opened.highlight, `expected highlight for "${text}"`);
+    assert.deepEqual(checkRewrite('opened', text), { nod: false, zone: 'avoid', source: 'rules' });
+
+    const heavy = await coachDraft('heavy', text);
+    assert.equal(heavy.good, false);
+    assert.ok(heavy.highlight);
+    assert.equal(checkRewrite('heavy', text).nod, false);
+  }
+});
+
+test('R7 issue 5: sarcasm undermining an offer gets editing cue; isolated emoji stays neutral', async () => {
+  for (const sarcastic of [
+    "I'm here for you, as if I have nothing better to do 🙄",
+    "as if I have nothing better to do, I'm here for you",
+  ]) {
+    const heavy = await coachDraft('heavy', sarcastic);
+    assert.equal(heavy.good, false);
+    assert.equal(heavy.highlight?.text, 'as if I have nothing better to do');
+    assert.equal(checkRewrite('heavy', sarcastic).nod, false);
+
+    const opened = await coachDraft('opened', sarcastic);
+    assert.equal(opened.good, false);
+    assert.equal(opened.zone, 'avoid');
+    assert.equal(opened.move, 'keep-them-in');
+    assert.equal(checkRewrite('opened', sarcastic).nod, false);
+  }
+
+  for (const [sit, emoji] of [
+    ['numb', '💛'],
+    ['family', '🙄🙄'],
+  ] as const) {
+    const res = await coachDraft(sit, emoji);
+    assert.equal(res.highlight, null);
+    assert.equal(res.good, false);
+    assert.equal(checkRewrite(sit, emoji).nod, false);
+  }
+});
+
+test('R7 issue 6: direct helper questions get no beam score and no praise on coach or rewrite', async () => {
+  for (const q of [
+    'are you thinking about suicide?',
+    'are you thinking of killing yourself?',
+    'are you thinking of ending your life?',
+  ]) {
+    for (const sit of ['heavy', 'family', 'opened'] as const) {
+      const coached = await coachDraft(sit, q);
+      assert.equal(coached.good, false);
+      assert.equal(coached.zone, null);
+      assert.equal(coached.highlight, null);
+      assert.equal(coached.sigh, null);
+      assert.deepEqual(checkRewrite(sit, q), { nod: false, zone: null, source: 'rules' });
+    }
+  }
+});
+
+test('R7 issue 7: pure acknowledgments on opened use keep-them-in (never offer-choice); whole-project takeover is pity', async () => {
+  for (const text of [
+    'thanks',
+    'thanks for trusting me with that',
+    'thx 4 telling me',
+    'thanks for choosing to tell us',
+  ]) {
+    const res = await coachDraft('opened', text);
+    assert.equal(res.zone, null);
+    assert.equal(res.move, 'keep-them-in');
+    assert.equal(res.good, false);
+    assert.equal(res.highlight, null);
+  }
+
+  const takeover = await coachDraft('opened', 'thanks, I can do the entire project for you');
+  assert.equal(takeover.zone, 'pity');
+  assert.equal(takeover.move, 'offer-choice');
+  assert.equal(takeover.good, false);
+  assert.equal(takeover.highlight?.text, 'I can do the entire project for you');
+  assert.deepEqual(checkRewrite('opened', 'thanks, I can do the entire project for you'), {
+    nod: false,
+    zone: 'pity',
+    source: 'rules',
+  });
+
+  // Control: genuine peer choice with "I can" stays equal
+  const peerChoice = await coachDraft('opened', 'I can take notes if you want, or sit with you and listen');
+  assert.equal(peerChoice.zone, 'equal');
+  assert.equal(peerChoice.good, true);
+  assert.equal(checkRewrite('opened', 'I can take notes if you want, or sit with you and listen').nod, true);
+});
+
+test('R7 issue 8: punctuation-free check-ins, phone stay offers, elongated dun emoo la, and no-pressure replies', async () => {
+  for (const text of ['U OKAY', 'u okay']) {
+    const res = await coachDraft('numb', text);
+    assert.equal(res.good, true);
+    assert.equal(res.move, 'ask-one-thing');
+    assert.equal(res.highlight, null);
+    assert.equal(checkRewrite('numb', text).nod, true);
+  }
+
+  const phoneStay = await coachDraft('family', 'I can hang on the phone if you want');
+  assert.equal(phoneStay.good, true);
+  assert.equal(phoneStay.move, 'offer-to-stay');
+  assert.equal(phoneStay.highlight, null);
+  assert.equal(checkRewrite('family', 'I can hang on the phone if you want').nod, true);
+
+  const dunEmoo = await coachDraft('family', 'dun emoo la');
+  assert.equal(dunEmoo.good, false);
+  assert.equal(dunEmoo.move, 'name-weight');
+  assert.equal(dunEmoo.highlight?.text, 'dun emoo la');
+  assert.equal(checkRewrite('family', 'dun emoo la').nod, false);
+
+  const noPressure = await coachDraft('heavy', 'thanks for saying that. no pressure to explain.');
+  assert.equal(noPressure.good, true);
+  assert.notEqual(noPressure.move, 'ask-one-thing');
+  assert.equal(noPressure.move, 'offer-to-stay');
+  assert.equal(noPressure.highlight, null);
+  assert.equal(checkRewrite('heavy', 'thanks for saying that. no pressure to explain.').nod, true);
+
+  // Long draft with hostile ending still highlights the hostile ending
+  const longHostile = `${'sounds hard. '.repeat(150)}stop whining lah`;
+  const longRes = await coachDraft('heavy', longHostile);
+  assert.equal(longRes.good, false);
+  assert.equal(longRes.highlight?.text, 'stop whining');
+  assert.equal(longRes.move, 'name-weight');
+  assert.equal(longHostile.slice(longRes.highlight!.start, longRes.highlight!.end), 'stop whining');
 });
 
 // --- Validator (validatePractice) ---

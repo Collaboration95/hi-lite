@@ -6,6 +6,9 @@
 /* ---------- coach screen ---------- */
 .coach {
   gap: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
 }
 
 .coach .coach-caption {
@@ -27,7 +30,16 @@
 }
 
 .coach .coach-paper {
+  flex: none;
   margin-top: 66px;
+  max-height: min(34vh, 250px);
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+}
+
+.stage-wide .phone-stage .screen.coach .coach-paper {
+  max-height: min(40vh, 360px);
 }
 
 .coach.coach-beam-mode .coach-paper {
@@ -151,6 +163,7 @@
 .coach-card-stage {
   position: relative;
   z-index: 1;
+  flex: none;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -281,6 +294,7 @@
 .coach-beam-stage {
   position: relative;
   z-index: 1;
+  flex: none;
   margin-top: 12px;
 }
 
@@ -289,6 +303,7 @@
   display: flex;
   flex-direction: column;
   align-items: stretch;
+  flex: none;
   margin-top: 12px;
   position: relative;
   z-index: 2;
@@ -316,6 +331,7 @@
 }
 
 .coach-checkin {
+  flex: none;
   margin-top: 14px;
   padding: 12px 14px;
   border-radius: 18px;
@@ -402,6 +418,7 @@
 }
 
 .coach-footer {
+  flex: none;
   display: flex;
   flex-direction: column;
   align-items: center;

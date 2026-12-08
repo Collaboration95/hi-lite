@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { classify, copyConsent, setCopyConsent } from '../engine';
+import { DIRECT_ASK_LINE, isDirectSafetyAsk } from '../safety';
 import { MOVES } from '../moves';
 import { setPopSuppressed } from '../sound';
 import type { BeamZone, CoachResult, SituationId } from '../types';
@@ -76,10 +77,16 @@ export default function RewriteScreen({
   const backRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const isOpened = situation === 'opened';
-  const isAmbiguous = Boolean(text.trim()) && classify(text).level === 'ambiguous';
+  const trimmedText = text.trim();
+  const safetyLevel = trimmedText ? classify(text).level : 'none';
+  const isDirectAsk = Boolean(trimmedText) && isDirectSafetyAsk(text);
+  const isCalmState = safetyLevel !== 'none';
+  const effectiveZone: BeamZone | null = isCalmState ? null : zone;
   const nodLine = isOpened ? 'you left the choice with them' : "that's all you";
   // On disclosure edit, reveal the nod caption on the exact same frame as the beam clack, nod, and label switch.
-  const showNod = !isAmbiguous && (isOpened ? nod && beamSettledZone === 'equal' : nod);
+  const showNod =
+    !isCalmState && (isOpened ? nod && effectiveZone === 'equal' && beamSettledZone === 'equal' : nod);
+  const checkinLine = isDirectAsk ? DIRECT_ASK_LINE : 'worried about your safety or theirs?';
 
   // On disclosure edit, suppress the separate approval pop so the wooden beam clack owns the landing frame.
   useEffect(() => {
@@ -118,7 +125,7 @@ export default function RewriteScreen({
     }
     if (!touched.current && t === draft.trim()) return;
     touched.current = true;
-    const id = window.setTimeout(() => void onJudge(t), 600);
+    const id = window.setTimeout(() => void onJudge(text), 600);
     return () => window.clearTimeout(id);
   }, [text, draft, typing, onJudge]);
 
@@ -152,7 +159,7 @@ export default function RewriteScreen({
     }
   };
 
-  const marks = cueDismissed ? [] : [coach?.highlight?.text, coach?.extra?.text];
+  const marks = cueDismissed || isCalmState ? [] : [coach?.highlight?.text, coach?.extra?.text];
 
   return (
     <section
@@ -163,7 +170,7 @@ export default function RewriteScreen({
       {isOpened ? (
         <header className="rw-opened-head">
           <h1 className="display">edit your reply</h1>
-          {move && (
+          {move && !isCalmState && (
             <div className="rw-move-box">
               <p className="rw-move-title">{move.title}</p>
               <p className="rw-move-line">{move.line}</p>
@@ -173,12 +180,12 @@ export default function RewriteScreen({
       ) : (
         <header className="rw-head">
           <Mascot
-            pose={isAmbiguous ? 'calm' : nod ? 'nod' : 'ready'}
-            className={`rw-mascot${!isAmbiguous && nod ? ' is-nodding' : ''}`}
+            pose={isCalmState ? 'calm' : nod ? 'nod' : 'ready'}
+            className={`rw-mascot${!isCalmState && nod ? ' is-nodding' : ''}`}
           />
           <div className="rw-titles">
             <h1 className="display">edit your reply</h1>
-            {move && (
+            {move && !isCalmState && (
               <div className="rw-move-box">
                 <p className="rw-move-title">{move.title}</p>
                 <p className="rw-move-line">{move.line}</p>
@@ -189,9 +196,14 @@ export default function RewriteScreen({
       )}
 
       <div className="rw-editor-wrap">
-        {isAmbiguous && (
-          <div className="rw-checkin" role="status" data-testid="rewrite-checkin">
-            <p className="rw-checkin-text">worried about your safety or theirs?</p>
+        {isCalmState && (
+          <div
+            className="rw-checkin"
+            role="status"
+            data-testid="rewrite-checkin"
+            data-kind={isDirectAsk ? 'direct-ask' : safetyLevel}
+          >
+            <p className="rw-checkin-text">{checkinLine}</p>
             <button
               type="button"
               className="rw-checkin-btn"
@@ -238,7 +250,7 @@ export default function RewriteScreen({
 
       {isOpened && (
         <div className="rw-beam-wrap">
-          <Beam zone={zone} animate size="lg" nib calm={isAmbiguous} onSettledZone={setBeamSettledZone} />
+          <Beam zone={effectiveZone} animate size="lg" nib calm={isCalmState} onSettledZone={setBeamSettledZone} />
         </div>
       )}
 

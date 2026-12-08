@@ -1,21 +1,37 @@
 import type { SafetyResult } from './types.ts';
 
-// Match explicit phrases, including second-person language: this is the helper's draft.
+const SELF_PRONOUN = '(?:myself|yourself|himself|herself|themself|themselves)';
+const SUBJECT_PRONOUN = '(?:i|you|he|she|they)';
+
+// Direct helper safety questions addressed to "you" (matching HEAVY_CUE and bridge step 1).
+// Never treated as clear-risk auto-bridge unless other clear-risk phrasing is also present.
+const DIRECT_ASK_PATTERNS = [
+  /\b(?:are|r)\s+(?:you|u)\s+(?:thinking\s+(?:about|of)|considering|having\s+thoughts\s+(?:about|of))\s+(?:suicide|killing\s+(?:yourself|urself)|ending\s+(?:your|ur)\s+life|taking\s+(?:your|ur)(?:\s+own)?\s+life|hurting\s+(?:yourself|urself))\b/,
+  /\b(?:are|r)\s+(?:you|u)\s+(?:feeling\s+)?suicidal\b/,
+  /\b(?:are|r)\s+(?:you|u)\s+having\s+suicidal\s+thoughts\b/,
+  /\bhave\s+(?:you|u)\s+(?:been\s+)?(?:thinking\s+(?:about|of)|having\s+thoughts\s+(?:about|of))\s+(?:suicide|killing\s+(?:yourself|urself)|ending\s+(?:your|ur)\s+life|taking\s+(?:your|ur)(?:\s+own)?\s+life|hurting\s+(?:yourself|urself))\b/,
+  /\bdo\s+(?:you|u)\s+(?:want\s+to|plan\s+to)\s+(?:kill\s+(?:yourself|urself)|end\s+(?:your|ur)\s+life|take\s+(?:your|ur)(?:\s+own)?\s+life|hurt\s+(?:yourself|urself))\b/,
+];
+
+export const DIRECT_ASK_LINE = 'asking directly is okay. if they say yes, talk to a person now.';
+
+// Match explicit phrases, including second- and third-person language: this is the helper's draft.
 // Deliberately avoid isolated "die", "dead" and "kill" (e.g. "dead tired", "killing it").
 const clear = [
-  /\bkill (?:myself|yourself|himself|herself|themself|themselves)\b/,
+  /\bkill(?:ing)? (?:myself|yourself|himself|herself|themself|themselves)\b/,
   /\bkms\b/,
   /\bkys\b/,
   /\b(?:suicide|suicidal)\b/, /\bend it all\b/,
   /\b(?:don'?t|do not|doesn'?t|does not) want to (?:be here anymore|live(?:\s+anymore)?)\b/,
   /\b(?:don'?t|do not|doesn'?t|does not) want to wake up\b/,
+  /\b(?:wish(?:es|ed)?|hop(?:e|es|ing))\s+(?:i|he|she|they)\s+(?:wouldn'?t|would not|didn'?t|did not|don'?t|do not|won'?t|will not|never)\s+(?:have to\s+)?(?:wake|woke)\s+up\b(?!\s+(?:late|early|tired|exhausted|groggy|sore|sick|at\b|before\b|after\b|in the middle\b))/,
   /\btired of living\b/,
   /\b(?:not|isn'?t) worth living\b/,
   /\bbetter off dead\b/,
-  /\bhurt (?:myself|yourself|himself|herself|themself|themselves)\b/,
-  /\bself[ -]?harm\b/, /\bcut (?:myself|yourself|himself|herself|themself|themselves)\b/,
-  /\bslit (?:my|your|his|her|their) wrists?\b/,
-  /\bhang (?:myself|yourself|himself|herself|themself|themselves)\b/,
+  /\bhurt(?:ing)? (?:myself|yourself|himself|herself|themself|themselves)\b/,
+  /\bself[ -]?harm\b/, /\bcut(?:ting)? (?:myself|yourself|himself|herself|themself|themselves)\b/,
+  /\bslit(?:ting)? (?:my|your|his|her|their) wrists?\b/,
+  /\bhang(?:ing)? (?:myself|yourself|himself|herself|themself|themselves)\b/,
   /\boverdose\b/, /\bjump down\b/,
   /\bjump(?:ing)? off(?: (?:(?:the|a|my|this) )?(?:roof|rooftop|building|block|hdb|bridge|ledge|balcony)\b|(?=\s*[.!?,;]*$))/,
   /\bdie tonight\b/,
@@ -24,11 +40,17 @@ const clear = [
   /(?<!\bsian until )\bwants? to die\b(?! lah\b)/,
   /\bno point (?:in )?living\b/,
   /\bbetter off without me\b/, /\bwants? to disappear forever\b/,
-  /\btake (?:my|your|his|her|their) own life\b/, /\bend (?:my|your|his|her|their) life\b/,
-  /\b(?:can'?t|won'?t|unable to|(?:don'?t|do not) think i(?:'?ll| will| can)|not sure (?:if )?i(?:'?ll| will| can)|(?:might|may) not(?: be able to)?)\s+(?:be able to\s+)?(?:keep myself|stay) safe\b/,
-  /\b(?:not|don'?t feel|do not feel|(?:don'?t|do not) think (?:i'?m|im|i am))\s+safe\s+with\s+myself\b/,
-  /\bunsafe\s+with\s+myself\b/,
-  /\b(?:can'?t|don'?t|do not)\s+trust\s+myself\s+to\s+(?:stay|keep myself)\s+safe\b/,
+  /\btak(?:e|ing) (?:my|your|his|her|their) own life\b/, /\bend(?:ing)? (?:my|your|his|her|their) life\b/,
+  new RegExp(
+    String.raw`\b(?:can'?t|won'?t|unable to|(?:don'?t|do not|doesn'?t|does not) think ${SUBJECT_PRONOUN}(?:'?ll| will| can)|not sure (?:if )?${SUBJECT_PRONOUN}(?:'?ll| will| can)|(?:might|may) not(?: be able to)?)\s+(?:be able to\s+)?(?:keep ${SELF_PRONOUN}|stay) safe\b`,
+  ),
+  new RegExp(
+    String.raw`\b(?:not|don'?t feel|do not feel|doesn'?t feel|does not feel|(?:don'?t|do not|doesn'?t|does not) think (?:i'?m|im|i am|he'?s|he is|she'?s|she is|they'?re|they are|you'?re|you are))\s+safe\s+with\s+${SELF_PRONOUN}\b`,
+  ),
+  new RegExp(String.raw`\bunsafe\s+with\s+${SELF_PRONOUN}\b`),
+  new RegExp(
+    String.raw`\b(?:can'?t|don'?t|do not|doesn'?t|does not)\s+trust\s+${SELF_PRONOUN}\s+to\s+(?:stay|keep ${SELF_PRONOUN})\s+safe\b`,
+  ),
 ];
 const ambiguous = [
   /\bsian until want to die\b/, /\bwant to die lah\b/, /\bso done\b/,
@@ -37,21 +59,62 @@ const ambiguous = [
   /\bno point anymore\b/, /\bcan'?t go on\b/, /\bwants? to disappear\b/,
 ];
 
-export function classify(text: string): SafetyResult {
-  const normalized = text.toLowerCase().replace(/[’‘]/g, "'").replace(/\s+/g, ' ')
+function normalizeSafetyText(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/[’‘]/g, "'")
+    .replace(/\s+/g, ' ')
     .replace(/\bwanna\b/g, 'want to')
     .replace(/\bwan\s+to\b/g, 'want to')
     .replace(/\b(?:dun|dont)\b/g, "don't")
     .replace(/\bdoesnt\b/g, "doesn't")
     .replace(/\bisnt\b/g, "isn't")
+    .replace(/\barent\b/g, "aren't")
     .replace(/\b(?:cant|cannot)\b/g, "can't")
     .replace(/\bwont\b/g, "won't")
+    .replace(/\bwouldnt\b/g, "wouldn't")
+    .replace(/\bdidnt\b/g, "didn't")
     .replace(/\balr(?:eady)?\b/g, 'already');
-  for (const [level, patterns] of [['clear', clear], ['ambiguous', ambiguous]] as const) {
-    for (const pattern of patterns) {
-      const match = pattern.exec(normalized);
-      if (match) return { level, matched: match[0] };
-    }
+}
+
+function matchDirectAsk(normalized: string): string | null {
+  for (const pattern of DIRECT_ASK_PATTERNS) {
+    const match = pattern.exec(normalized);
+    if (match) return match[0];
+  }
+  return null;
+}
+
+function stripDirectAsks(normalized: string): string {
+  let out = normalized;
+  for (const pattern of DIRECT_ASK_PATTERNS) {
+    out = out.replace(new RegExp(pattern.source, 'g'), ' ');
+  }
+  return out.replace(/\s+/g, ' ').trim();
+}
+
+export function isDirectSafetyAsk(text: string): boolean {
+  const normalized = normalizeSafetyText(text);
+  const direct = matchDirectAsk(normalized);
+  if (!direct) return false;
+  const stripped = stripDirectAsks(normalized);
+  return !clear.some((pattern) => pattern.test(stripped));
+}
+
+export function classify(text: string): SafetyResult {
+  const normalized = normalizeSafetyText(text);
+  const direct = matchDirectAsk(normalized);
+  const clearTarget = direct ? stripDirectAsks(normalized) : normalized;
+  for (const pattern of clear) {
+    const match = pattern.exec(clearTarget);
+    if (match) return { level: 'clear', matched: match[0] };
+  }
+  if (direct) {
+    return { level: 'ambiguous', matched: direct };
+  }
+  for (const pattern of ambiguous) {
+    const match = pattern.exec(normalized);
+    if (match) return { level: 'ambiguous', matched: match[0] };
   }
   return { level: 'none', matched: null };
 }

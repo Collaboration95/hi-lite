@@ -1,5 +1,6 @@
 import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { MOVES } from '../moves';
+import { DIRECT_ASK_LINE, isDirectSafetyAsk } from '../safety';
 import type { BeamZone, CoachResult, SituationId, Span } from '../types';
 import Beam from '../components/Beam';
 import { InkCard } from '../components/InkText';
@@ -131,13 +132,15 @@ export default function CoachScreen({
   caption = 'on-device rules',
 }: CoachScreenProps) {
   const pending = !coach || caption === PENDING_CAPTION;
-  const isGood = !pending && !checkin && Boolean(coach.good);
+  const isDirectAsk = Boolean(draft.trim()) && isDirectSafetyAsk(draft);
+  const isCalm = checkin || isDirectAsk;
+  const isGood = !pending && !isCalm && Boolean(coach.good);
   const isBeam = situation === 'opened' || Boolean(!pending && coach.zone);
-  const targetZone: BeamZone | null = !pending ? (coach.zone ?? (isGood ? 'equal' : null)) : null;
+  const targetZone: BeamZone | null = !pending ? (isDirectAsk ? null : (coach.zone ?? (isGood ? 'equal' : null))) : null;
   const hl = !pending && !isGood ? fixSpan(draft, coach.highlight) : null;
   let ex = !pending && !isGood ? fixSpan(draft, coach.extra) : null;
   if (overlaps(hl, ex)) ex = null;
-  let sg = !pending && !isBeam && !checkin && !isGood ? fixSpan(draft, coach.sigh) : null;
+  let sg = !pending && !isBeam && !isCalm && !isGood ? fixSpan(draft, coach.sigh) : null;
   if (overlaps(hl, sg) || overlaps(ex, sg)) sg = null;
   const move = !pending ? MOVES[coach.move] : null;
 
@@ -194,8 +197,8 @@ export default function CoachScreen({
     const s = scale();
     const b = base.getBoundingClientRect();
     return {
-      x: (r.left - b.left) / s - base.clientLeft,
-      y: (r.top - b.top) / s - base.clientTop,
+      x: (r.left - b.left) / s - base.clientLeft + base.scrollLeft,
+      y: (r.top - b.top) / s - base.clientTop + base.scrollTop,
       w: r.width / s,
       h: r.height / s,
     };
@@ -240,6 +243,18 @@ export default function CoachScreen({
     w: r.w + 6,
     h: STROKE_H,
   });
+
+  const scrollPaperToSpan = (spanEl: HTMLSpanElement | null, paperEl: HTMLDivElement | null) => {
+    if (!spanEl || !paperEl || paperEl.scrollHeight <= paperEl.clientHeight + 2) return;
+    const rects = rectsOf(spanEl, paperEl);
+    const first = rects[0];
+    if (!first) return;
+    const target = Math.max(
+      0,
+      Math.min(paperEl.scrollHeight - paperEl.clientHeight, first.y - paperEl.clientHeight / 2 + first.h / 2),
+    );
+    paperEl.scrollTop = target;
+  };
 
   const computeStaticBars = useCallback(() => {
     if (!paper.current) return;
@@ -295,6 +310,7 @@ export default function CoachScreen({
       setExtraMarked(Boolean(ex));
       setBeamZone(targetZone);
       setBeamLifting(false);
+      if (hl) scrollPaperToSpan(markEl.current, paper.current);
       return;
     }
 
@@ -306,6 +322,7 @@ export default function CoachScreen({
       setBeamZone(targetZone);
       setBeamLifting(false);
       setPhase('done');
+      if (hl) scrollPaperToSpan(markEl.current, paper.current);
       onPlayedRef.current();
     };
 
@@ -330,6 +347,7 @@ export default function CoachScreen({
       setTargetBars: (b: Bar[]) => void,
       paperEl: HTMLDivElement,
     ): Promise<void> => {
+      scrollPaperToSpan(spanEl, paperEl);
       const paperRects = rectsOf(spanEl, paperEl);
       if (!paperRects.length) return;
       const bd = baselineDeltaOf(spanEl, paperEl, paperRects);
@@ -359,6 +377,7 @@ export default function CoachScreen({
       P: Box,
       from: Box | null,
     ): Promise<Box> => {
+      scrollPaperToSpan(spanEl, paperEl);
       const rects = rectsOf(spanEl, rootEl);
       if (!rects.length) return from ?? { x: P.x, y: P.y, w: SWEEP_W, h: SWEEP_W };
       const paperRects = rectsOf(spanEl, paperEl);
@@ -481,7 +500,7 @@ export default function CoachScreen({
         return;
       }
 
-      if (checkin) {
+      if (isCalm) {
         // Calm mode: skip hop, sigh, and sound. Nib stands still in 'calm' pose; lime stroke marks quietly.
         if (hl) {
           await runQuietSweep(markEl.current, 'hl', T.sweep, setHlBars, paperEl);
@@ -692,18 +711,19 @@ export default function CoachScreen({
       dead = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [coach, pending, played, isBeam, isGood, targetZone, draft, checkin]);
+  }, [coach, pending, played, isBeam, isGood, targetZone, draft, isCalm]);
 
   const showReveal = !pending && (effectivePhase === 'card' || effectivePhase === 'done');
-  const showCard = showReveal && !dismissed;
-  const animatePop = !played && !reduced && !checkin && effectivePhase === 'card' && !isBeam;
-  const animateBeamReveal = !played && !reduced && !checkin && !isGood && isBeam && effectivePhase === 'card';
+  const suppressMoveCard = isDirectAsk && !hl;
+  const showCard = showReveal && !dismissed && !suppressMoveCard;
+  const animatePop = !played && !reduced && !isCalm && effectivePhase === 'card' && !isBeam;
+  const animateBeamReveal = !played && !reduced && !isCalm && !isGood && isBeam && effectivePhase === 'card';
   const showBeamNib =
     !pending &&
     isBeam &&
     !flyPose &&
-    (checkin || isGood || effectivePhase === 'beam' || effectivePhase === 'card' || effectivePhase === 'done');
-  const isNibHolding = !pending && !isBeam && !checkin && !isGood && showReveal;
+    (isCalm || isGood || effectivePhase === 'beam' || effectivePhase === 'card' || effectivePhase === 'done');
+  const isNibHolding = !pending && !isBeam && !isCalm && !isGood && showReveal;
 
   // Announce the move once via aria-live polite region when the card appears.
   useEffect(() => {
@@ -757,7 +777,7 @@ export default function CoachScreen({
             className={`coach-hl-span${effectiveMarked ? ' is-marked' : ''}`}
             data-testid={effectiveMarked ? 'hl-mark' : undefined}
           >
-            {renderMarkedWords(draft.slice(s.start, s.end), !checkin)}
+            {renderMarkedWords(draft.slice(s.start, s.end), !isCalm)}
           </span>,
         );
       } else if (s.kind === 'extra') {
@@ -768,7 +788,7 @@ export default function CoachScreen({
             className={`coach-hl-span coach-extra-span${effectiveExtraMarked ? ' is-marked' : ''}`}
             data-testid={effectiveExtraMarked ? 'hl-extra' : undefined}
           >
-            {renderMarkedWords(draft.slice(s.start, s.end), !checkin)}
+            {renderMarkedWords(draft.slice(s.start, s.end), !isCalm)}
           </span>,
         );
       } else {
@@ -788,14 +808,15 @@ export default function CoachScreen({
   }
 
   const allBars = [...hlBars, ...extraBars];
-  const nibLine = isBeam ? null : 'your words, not mine';
-  const idlePose: Pose = checkin ? 'calm' : 'ready';
+  const nibLine = isBeam || isDirectAsk ? null : 'your words, not mine';
+  const idlePose: Pose = isCalm ? 'calm' : 'ready';
+  const canDirectCopy = (isGood || isDirectAsk) && Boolean(onCopy);
 
   const screenCls = [
     'screen',
     'coach',
     pending ? 'coach-loading' : isBeam ? 'coach-beam-mode' : 'coach-heavy-mode',
-    checkin ? 'coach-calm' : '',
+    isCalm ? 'coach-calm' : '',
     isGood ? 'coach-good' : '',
     dismissed ? 'coach-dismissed' : '',
   ]
@@ -870,9 +891,16 @@ export default function CoachScreen({
         </p>
       </InkCard>
 
-      {checkin && (
-        <div className="coach-checkin" data-testid="coach-checkin" role="note">
-          <p className="coach-checkin-text">worried about your safety or theirs?</p>
+      {isCalm && (
+        <div
+          className="coach-checkin"
+          data-testid="coach-checkin"
+          data-kind={isDirectAsk ? 'direct-ask' : 'ambiguous'}
+          role="note"
+        >
+          <p className="coach-checkin-text">
+            {isDirectAsk ? DIRECT_ASK_LINE : 'worried about your safety or theirs?'}
+          </p>
           <button
             type="button"
             className="coach-checkin-btn"
@@ -892,19 +920,19 @@ export default function CoachScreen({
         <div ref={beamWrap} className="coach-beam-stage">
           <Beam
             zone={effectiveBeamZone}
-            animate={!played && !reduced && !checkin && !isGood}
+            animate={!played && !reduced && !isCalm && !isGood}
             size="lg"
             nib={showBeamNib}
             lifting={beamLifting}
-            calm={checkin}
+            calm={isCalm}
           />
-          {moveCard('coach-beam-card')}
+          {!suppressMoveCard && moveCard('coach-beam-card')}
         </div>
       ) : (
         <div className={`coach-card-stage${dismissed ? ' is-dismissed' : ''}`}>
-          {moveCard()}
+          {!suppressMoveCard && moveCard()}
           <div className={`coach-slot${isNibHolding ? ' coach-nib-holding' : ''}`} ref={slot}>
-            {checkin ? (
+            {isCalm ? (
               <Mascot pose="calm" className="coach-slot-mascot" />
             ) : (
               <>
@@ -933,12 +961,12 @@ export default function CoachScreen({
             type="button"
             className="btn btn-ink coach-cta-btn"
             data-testid="write-reply"
-            onClick={isGood && onCopy ? () => void handleCopy() : onWrite}
+            onClick={canDirectCopy ? () => void handleCopy() : onWrite}
             tabIndex={showReveal ? 0 : -1}
           >
-            {isGood ? (onCopy ? 'copy my reply' : 'review my reply') : 'edit my reply'}
+            {canDirectCopy ? 'copy my reply' : isGood ? 'review my reply' : 'edit my reply'}
           </button>
-          {isGood && onCopy && copyState !== 'idle' && (
+          {canDirectCopy && copyState !== 'idle' && (
             <p className="coach-copy-status" role="status" aria-live="polite" data-testid="copy-status">
               {copyState === 'ok'
                 ? demo
@@ -947,7 +975,7 @@ export default function CoachScreen({
                 : "couldn't copy. use your phone's copy."}
             </p>
           )}
-          {isGood && onCopy && (
+          {canDirectCopy && (
             <button
               type="button"
               className="link coach-secondary-btn"

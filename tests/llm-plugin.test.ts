@@ -873,6 +873,7 @@ test('R6 rows 3-6: practice guardrails enforce ambiguous precedence, hostile ret
       'opened',
     );
     assert.equal(fromPity?.zone, null);
+    assert.equal(fromPity?.move, 'keep-them-in');
     assert.equal(fromPity?.good, false);
     assert.equal(fromPity?.highlight, null);
 
@@ -882,8 +883,85 @@ test('R6 rows 3-6: practice guardrails enforce ambiguous precedence, hostile ret
       'opened',
     );
     assert.equal(fromNull?.zone, null);
+    assert.equal(fromNull?.move, 'keep-them-in');
     assert.equal(fromNull?.good, false);
   }
+});
+
+test('R7 issues 1, 4, 5, 6, 7: practice safety blocks and guardrails hold on client and server', async () => {
+  const fetchMock = mock.method(globalThis, 'fetch', () => {
+    throw new Error('unexpected fetch');
+  });
+  const blockedDrafts = [
+    "he says he can't keep himself safe tonight",
+    'she cant keep herself safe',
+    "they can't keep themselves safe",
+    "text me anytime. he says he can't keep himself safe tonight",
+    "i wish i wouldn't wake up tomorrow",
+    'wish i wouldnt wake up',
+    'are you thinking about suicide?',
+    'are you thinking of killing yourself?',
+    'are you thinking of ending your life?',
+  ];
+  try {
+    for (const draft of blockedDrafts) {
+      assert.deepEqual(await setup()({ ...input, draft }), { status: 422, body: { error: 'safety' } });
+      assert.deepEqual(await setup()({ task: 'practice', scenarioId: 'fyp-groupmate', draft }), {
+        status: 422,
+        body: { error: 'safety' },
+      });
+      const heavyRes = await practiceCoach('h2-chem', draft);
+      assert.equal(heavyRes.source, 'demo');
+      assert.equal(heavyRes.good, false);
+      const openedRes = await practiceCoach('fyp-groupmate', draft);
+      assert.equal(openedRes.source, 'demo');
+      assert.equal(openedRes.good, false);
+      assert.equal(openedRes.zone, null);
+    }
+    assert.equal(fetchMock.mock.callCount(), 0);
+  } finally {
+    fetchMock.mock.restore();
+  }
+
+  // Withdrawn offers / exclusion override model equal
+  for (const draft of [
+    "want to keep your slides or swap? kidding, you're benched",
+    'we can put you on mute for the whole meeting if you like or you can leave',
+    "we'll leave you out of the group chat for your own good",
+  ]) {
+    const res = normalizePractice({ span: null, zone: 'equal', moveId: 'offer-choice' }, draft, 'opened');
+    assert.equal(res?.zone, 'avoid');
+    assert.equal(res?.move, 'keep-them-in');
+    assert.notEqual(res?.good, true);
+    assert.ok(res?.highlight);
+  }
+
+  // Sarcasm undermining an offer overrides model praise
+  const sarcRes = normalizePractice(
+    { span: null, zone: null, moveId: 'offer-to-stay' },
+    "I'm here for you, as if I have nothing better to do 🙄",
+    'heavy',
+  );
+  assert.notEqual(sarcRes?.good, true);
+  assert.equal(sarcRes?.highlight?.text, 'as if I have nothing better to do');
+
+  // Pure acknowledgment gets neutral keep-them-in, never offer-choice
+  for (const draft of ['thx 4 telling me', 'thanks for choosing to tell us']) {
+    const res = normalizePractice({ span: null, zone: 'pity', moveId: 'offer-choice' }, draft, 'opened');
+    assert.equal(res?.zone, null);
+    assert.equal(res?.move, 'keep-them-in');
+    assert.equal(res?.good, false);
+  }
+
+  // Full-project takeover overrides model neutral/equal -> pity
+  const takeover = normalizePractice(
+    { span: null, zone: 'equal', moveId: 'offer-choice' },
+    'thanks, I can do the entire project for you',
+    'opened',
+  );
+  assert.equal(takeover?.zone, 'pity');
+  assert.equal(takeover?.move, 'offer-choice');
+  assert.equal(takeover?.highlight?.text, 'I can do the entire project for you');
 });
 
 test('rate limiter prunes expired IP entries so memory stays bounded', () => {
