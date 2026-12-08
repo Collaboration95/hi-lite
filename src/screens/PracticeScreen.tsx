@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type ClipboardEvent } from 'react';
 import { checkRewrite, classify, coachDraft, getFlags, looksPasted, practiceCoach } from '../engine';
 import { PRACTICE, type PracticeScenario } from '../practice';
 import { MOVES } from '../moves';
@@ -11,8 +11,25 @@ import '../styles/practice.css';
 
 type Step = 'pick' | 'scenario' | 'coach' | 'retry';
 
+interface PracticeSnapshot {
+  step: Step;
+  scenarioIdx: number;
+  safetyReturned: boolean;
+  draft: string;
+  pasted: boolean;
+  pastePrompt: boolean;
+  coach: CoachResult | null;
+  coachPlayed: boolean;
+  retryText: string;
+  retryPasted: boolean;
+  nod: boolean;
+  retryZone: BeamZone | null;
+  retryBridgeSuppressed: string | null;
+}
+
 // Persists across App.tsx unmounting PracticeScreen while CrisisBridge is open.
-let safetyDrillReturnIdx: number | null = null;
+// Kept in memory only so practice text is never written to browser storage.
+let savedPracticeState: PracticeSnapshot | null = null;
 
 function isSafetyDrill(s: PracticeScenario): boolean {
   return Boolean(s.safetyDrill) || s.id === 'safety-drill' || s.id === 'facilitated-safety-drill';
@@ -62,50 +79,141 @@ export default function PracticeScreen({
   onTalk(): void;
   onBridge(): void;
 }) {
-  const [step, setStep] = useState<Step>(() => (safetyDrillReturnIdx !== null ? 'scenario' : 'pick'));
-  const [scenarioIdx, setScenarioIdx] = useState<number>(() => safetyDrillReturnIdx ?? 0);
-  const [safetyReturned, setSafetyReturned] = useState<boolean>(() => safetyDrillReturnIdx !== null);
-  const [draft, setDraft] = useState('');
-  const [pasted, setPasted] = useState(false);
-  const [coach, setCoach] = useState<CoachResult | null>(null);
-  const [coachPlayed, setCoachPlayed] = useState(false);
-  const [retryText, setRetryText] = useState('');
-  const [retryPasted, setRetryPasted] = useState(false);
-  const [nod, setNod] = useState(false);
-  const [retryZone, setRetryZone] = useState<BeamZone | null>(null);
+  const [initial] = useState<PracticeSnapshot | null>(() => savedPracticeState);
+  const [step, setStep] = useState<Step>(() => initial?.step ?? 'pick');
+  const [scenarioIdx, setScenarioIdx] = useState<number>(() => initial?.scenarioIdx ?? 0);
+  const [safetyReturned, setSafetyReturned] = useState<boolean>(() => initial?.safetyReturned ?? false);
+  const [draft, setDraft] = useState<string>(() => initial?.draft ?? '');
+  const [pasted, setPasted] = useState<boolean>(() => initial?.pasted ?? false);
+  const [pastePrompt, setPastePrompt] = useState<boolean>(() => initial?.pastePrompt ?? false);
+  const [coach, setCoach] = useState<CoachResult | null>(() => initial?.coach ?? null);
+  const [coachPlayed, setCoachPlayed] = useState<boolean>(() => initial?.coachPlayed ?? false);
+  const [retryText, setRetryText] = useState<string>(() => initial?.retryText ?? '');
+  const [retryPasted, setRetryPasted] = useState<boolean>(() => initial?.retryPasted ?? false);
+  const [nod, setNod] = useState<boolean>(() => initial?.nod ?? false);
+  const [retryZone, setRetryZone] = useState<BeamZone | null>(() => initial?.retryZone ?? null);
 
   const coachReq = useRef(0);
   const retryReq = useRef(0);
+  const draftInputRef = useRef<HTMLTextAreaElement>(null);
+  const draftRef = useRef(draft);
+  draftRef.current = draft;
+  const pastePendingRef = useRef(false);
+  const pasteTimerRef = useRef<number | null>(null);
+  const retryBridgeSuppressedRef = useRef<string | null>(initial?.retryBridgeSuppressed ?? null);
 
   const scenario = PRACTICE[scenarioIdx] ?? PRACTICE[0];
 
   useEffect(() => {
-    if (safetyDrillReturnIdx !== null) {
-      safetyDrillReturnIdx = null;
+    if (savedPracticeState !== null) {
+      savedPracticeState = null;
     }
+    return () => {
+      coachReq.current++;
+      retryReq.current++;
+      if (pasteTimerRef.current !== null) {
+        window.clearTimeout(pasteTimerRef.current);
+        pasteTimerRef.current = null;
+      }
+    };
   }, []);
 
+  const clearPendingPaste = () => {
+    pastePendingRef.current = false;
+    if (pasteTimerRef.current !== null) {
+      window.clearTimeout(pasteTimerRef.current);
+      pasteTimerRef.current = null;
+    }
+  };
+
+  const saveSnapshot = useCallback(
+    (overrides?: Partial<PracticeSnapshot>) => {
+      const nextStep = overrides?.step ?? step;
+      const nextCoach = overrides && 'coach' in overrides ? (overrides.coach ?? null) : coach;
+      // If leaving while practiceCoach is still pending, return to the draft so CoachScreen never hangs.
+      const resolvedStep: Step = nextStep === 'coach' && !nextCoach ? 'scenario' : nextStep;
+      savedPracticeState = {
+        step: resolvedStep,
+        scenarioIdx: overrides?.scenarioIdx ?? scenarioIdx,
+        safetyReturned: overrides?.safetyReturned ?? safetyReturned,
+        draft: overrides?.draft ?? draft,
+        pasted: overrides?.pasted ?? pasted,
+        pastePrompt: overrides?.pastePrompt ?? pastePrompt,
+        coach: resolvedStep === 'coach' || resolvedStep === 'retry' ? nextCoach : null,
+        coachPlayed: resolvedStep === 'coach' ? true : (overrides?.coachPlayed ?? coachPlayed),
+        retryText: overrides?.retryText ?? retryText,
+        retryPasted: overrides?.retryPasted ?? retryPasted,
+        nod: overrides?.nod ?? nod,
+        retryZone: overrides?.retryZone ?? retryZone,
+        retryBridgeSuppressed:
+          overrides && 'retryBridgeSuppressed' in overrides
+            ? (overrides.retryBridgeSuppressed ?? null)
+            : retryBridgeSuppressedRef.current,
+      };
+    },
+    [
+      step,
+      scenarioIdx,
+      safetyReturned,
+      draft,
+      pasted,
+      pastePrompt,
+      coach,
+      coachPlayed,
+      retryText,
+      retryPasted,
+      nod,
+      retryZone,
+    ],
+  );
+
+  const openBridgeWithSnapshot = useCallback(
+    (overrides?: Partial<PracticeSnapshot>) => {
+      clearPendingPaste();
+      saveSnapshot(overrides);
+      onBridge();
+    },
+    [saveSnapshot, onBridge],
+  );
+
+  const handleTalk = useCallback(() => {
+    clearPendingPaste();
+    if (step !== 'pick') {
+      saveSnapshot();
+    } else {
+      savedPracticeState = null;
+    }
+    onTalk();
+  }, [step, saveSnapshot, onTalk]);
+
   const handleBackFromPractice = () => {
-    safetyDrillReturnIdx = null;
+    clearPendingPaste();
+    savedPracticeState = null;
     onBack();
   };
 
   const handleBackToPick = () => {
     coachReq.current++;
     retryReq.current++;
-    safetyDrillReturnIdx = null;
+    clearPendingPaste();
+    savedPracticeState = null;
+    retryBridgeSuppressedRef.current = null;
     setSafetyReturned(false);
+    setPastePrompt(false);
     setStep('pick');
   };
 
   const openScenario = (index: number) => {
     coachReq.current++;
     retryReq.current++;
-    safetyDrillReturnIdx = null;
+    clearPendingPaste();
+    savedPracticeState = null;
+    retryBridgeSuppressedRef.current = null;
     setScenarioIdx(index);
     setSafetyReturned(false);
     setDraft('');
     setPasted(false);
+    setPastePrompt(false);
     setCoach(null);
     setCoachPlayed(false);
     setRetryText('');
@@ -116,18 +224,64 @@ export default function PracticeScreen({
   };
 
   const handleOpenSafetyBridge = () => {
-    safetyDrillReturnIdx = scenarioIdx;
     setSafetyReturned(true);
-    onBridge();
+    openBridgeWithSnapshot({ step: 'scenario', safetyReturned: true });
+  };
+
+  const evaluatePastedDraft = (text: string) => {
+    const trimmed = text.trim();
+    if (!trimmed) {
+      setPastePrompt(false);
+      return;
+    }
+    const safety = classify(trimmed);
+    if (safety.level === 'clear') {
+      setPasted(false);
+      setPastePrompt(false);
+      openBridgeWithSnapshot({ draft: text, pasted: false, pastePrompt: false });
+      return;
+    }
+    setPasted(false);
+    setPastePrompt(true);
+  };
+
+  const handleDraftPaste = (e: ClipboardEvent<HTMLDivElement>) => {
+    const clip = e.clipboardData?.getData('text') ?? '';
+    pastePendingRef.current = true;
+    if (pasteTimerRef.current !== null) {
+      window.clearTimeout(pasteTimerRef.current);
+    }
+    pasteTimerRef.current = window.setTimeout(() => {
+      pasteTimerRef.current = null;
+      if (!pastePendingRef.current) return;
+      pastePendingRef.current = false;
+      const landed = draftInputRef.current?.value ?? draftRef.current;
+      const textToCheck = landed.trim() ? landed : clip;
+      if (!textToCheck.trim()) return;
+      evaluatePastedDraft(textToCheck);
+    }, 0);
+  };
+
+  const handleUseFictionalPaste = () => {
+    setPastePrompt(false);
+  };
+
+  const handleClearPaste = () => {
+    clearPendingPaste();
+    setDraft('');
+    setPasted(false);
+    setPastePrompt(false);
+    draftInputRef.current?.focus();
   };
 
   const handleCheckDraft = () => {
+    if (pastePrompt) return;
     const trimmed = draft.trim();
     if (!trimmed) return;
 
     const safety = classify(trimmed);
     if (safety.level === 'clear') {
-      onBridge();
+      openBridgeWithSnapshot();
       return;
     }
     if (looksPasted(trimmed)) {
@@ -136,6 +290,7 @@ export default function PracticeScreen({
     }
 
     setPasted(false);
+    setPastePrompt(false);
     setCoach(null);
     setCoachPlayed(false);
     setStep('coach');
@@ -168,6 +323,7 @@ export default function PracticeScreen({
 
   const handleStartRetry = () => {
     retryReq.current++;
+    retryBridgeSuppressedRef.current = null;
     setRetryText(draft);
     setRetryPasted(false);
     setNod(false);
@@ -182,6 +338,9 @@ export default function PracticeScreen({
   useEffect(() => {
     if (step !== 'retry') return;
     const trimmed = retryText.trim();
+    if (trimmed !== retryBridgeSuppressedRef.current) {
+      retryBridgeSuppressedRef.current = null;
+    }
     if (!trimmed || trimmed === draft.trim()) {
       setNod(false);
       setRetryPasted(false);
@@ -193,7 +352,9 @@ export default function PracticeScreen({
     const timer = window.setTimeout(() => {
       const safety = classify(trimmed);
       if (safety.level === 'clear') {
-        onBridge();
+        if (retryBridgeSuppressedRef.current === trimmed) return;
+        retryBridgeSuppressedRef.current = trimmed;
+        openBridgeWithSnapshot({ retryBridgeSuppressed: trimmed });
         return;
       }
       if (looksPasted(trimmed)) {
@@ -213,10 +374,10 @@ export default function PracticeScreen({
     }, 450);
 
     return () => window.clearTimeout(timer);
-  }, [step, retryText, draft, scenario.situation, coach?.zone, onBridge]);
+  }, [step, retryText, draft, scenario.situation, coach?.zone, openBridgeWithSnapshot]);
 
   const talkFooter = (
-    <button type="button" className="talk-now pr-talk-now" data-testid="talk-now" onClick={onTalk}>
+    <button type="button" className="talk-now pr-talk-now" data-testid="talk-now" onClick={handleTalk}>
       talk to a person now
     </button>
   );
@@ -340,12 +501,19 @@ export default function PracticeScreen({
               <Mascot pose="ready" className="pr-draft-mascot" />
             </div>
 
-            <div className="pr-draft-field">
+            <div className="pr-draft-field" onPaste={handleDraftPaste}>
               <InkText
+                ref={draftInputRef}
                 value={draft}
                 onChange={(v) => {
                   setDraft(v);
                   if (pasted) setPasted(false);
+                  if (pastePendingRef.current) {
+                    clearPendingPaste();
+                    evaluatePastedDraft(v);
+                  } else if (!v.trim()) {
+                    setPastePrompt(false);
+                  }
                 }}
                 testId="draft-input"
                 label="write a fictional reply"
@@ -359,15 +527,47 @@ export default function PracticeScreen({
                 className="pr-awkward-chip"
                 data-testid="practice-try-awkward"
                 onClick={() => {
+                  clearPendingPaste();
                   setDraft(scenario.awkwardDraft);
                   setPasted(false);
+                  setPastePrompt(false);
                 }}
               >
                 try the awkward one
               </button>
             </div>
 
-            {pasted && (
+            {pastePrompt && (
+              <div
+                className="pr-paste-prompt"
+                role="region"
+                aria-live="polite"
+                aria-label="paste check"
+                data-testid="practice-paste-prompt"
+              >
+                <p className="pr-paste-question">is this your made-up reply?</p>
+                <div className="pr-paste-actions">
+                  <button
+                    type="button"
+                    className="btn btn-plain pr-paste-btn"
+                    data-testid="practice-paste-use"
+                    onClick={handleUseFictionalPaste}
+                  >
+                    use my fictional reply
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-plain pr-paste-btn"
+                    data-testid="practice-paste-clear"
+                    onClick={handleClearPaste}
+                  >
+                    clear it
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {pasted && !pastePrompt && (
               <p className="pr-warn" role="alert" data-testid="practice-pasted-warn">
                 their text stays out. type yours.
               </p>
@@ -381,7 +581,7 @@ export default function PracticeScreen({
                 type="button"
                 className="btn btn-ink"
                 data-testid="check-draft"
-                disabled={!draft.trim() || pasted}
+                disabled={!draft.trim() || pasted || pastePrompt}
                 onClick={handleCheckDraft}
               >
                 check draft
@@ -398,7 +598,12 @@ export default function PracticeScreen({
 
   // 3 · Coach result (real CoachScreen for full sigh → squeak → move card / Balance Beam animation)
   if (step === 'coach') {
-    const caption = coach?.source === 'live' ? 'AI practice feedback' : 'scripted practice';
+    const caption =
+      coach === null
+        ? 'checking practice draft…'
+        : coach.source === 'live'
+          ? 'AI practice feedback'
+          : 'scripted practice';
     return (
       <CoachScreen
         situation={scenario.situation}
@@ -409,7 +614,7 @@ export default function PracticeScreen({
         onPlayed={handleCoachPlayed}
         onDismiss={handleDismissMove}
         onWrite={handleStartRetry}
-        onTalk={onTalk}
+        onTalk={handleTalk}
         caption={caption}
       />
     );
