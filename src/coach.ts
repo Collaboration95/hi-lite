@@ -105,21 +105,37 @@ const avoidPhrases: RegExp[] = [
   /\btoo much info\b/i,
   /\btmi\b/i,
   /\b(?:don['’]?t|dont|dun) tell (?:the )?(?:lecturer|prof(?:essor)?|teacher|tutor)\b/i,
+  /(?<!\b(?:you|u)\s+)\b(?:i\s+)?(?:don['’]?t|dont|dun)\s+(?:want to|wanna)\s+deal with (?:all\s+)?(?:this|it|that)\b/i,
+  /\bi\s+(?:can['’]?t|cant)\s+deal with (?:all\s+)?(?:this|it|that)\b/i,
+  /\bnot my problem\b/i,
+  /\bcan we not(?:\s+(?:talk about (?:this|it|that)|do (?:this|that)))?\b/i,
 ];
 
-const LISTENING_MOVE =
-  /\b(?:heavy|tough|hard|rough|painful|lonely|exhausted|overwhelmed|drained|sian|sounds|hear you|sorry to hear|take your time|no rush|grab(?: a)? kopi|(?:i['’]?m|i am) here|here for you|stay with you|still awake|sit (?:with you|on call)|(?:want to|wanna) (?:talk|call)|call|listen|vent)\b/i;
+const NAME_WEIGHT =
+  /\b(?:heavy|tough|hard|rough|painful|lonely|exhausted|overwhelmed|drained|sian|sounds|hear you|sorry to hear)\b/i;
+
+const OFFER_TO_STAY =
+  /\b(?:take your time|no rush|grab(?: a)? kopi|(?:i['’]?m|i am) here|here for you|stay (?:with you|on call)|still awake|sit (?:with you|on call)|(?:want to|wanna) (?:talk|call)|call|listen|vent)\b/i;
 
 const OPEN_QUESTION =
   /\b(?:what|how|when|where|why|want to|wanna|would you|do you want|can i)\b[^?]*\?/i;
 
-const OFFER_CHOICE =
-  /\b(?:up to you|your call|you decide|still keen|want (?:me |us )?to|wanna|do you want|would you (?:want|like|prefer)|prefer|which (?:part|section|slides|one)|what works for you)\b/i;
+function detectListeningMove(text: string): MoveId | null {
+  if (NAME_WEIGHT.test(text)) return 'name-weight';
+  if (OFFER_TO_STAY.test(text)) return 'offer-to-stay';
+  if (OPEN_QUESTION.test(text)) return 'ask-one-thing';
+  return null;
+}
+
+const ADDRESSED_TO_TEAMMATE = /\b(?:you|your|yours|u)\b|\bstill keen\b/i;
+
+const CHOICE_MARKER =
+  /\b(?:up to (?:you|u)|your call|(?:you|u) decide|keen|(?<!\bi\s+(?:don['’]?t\s+|dont\s+|dun\s+)?)want (?:me |us )?to|(?<!\bi\s+(?:don['’]?t\s+|dont\s+|dun\s+)?)wanna|do (?:you|u) want|would (?:you|u) (?:want|like|prefer)|prefer|which (?:part|section|slides|one)|what works for (?:you|u)|swap|split)\b/i;
 
 const CHOICE_OR = /\b\w+[^.!?]*\bor\b[^.!?]*\w+\b/i;
 
 function offersChoice(text: string): boolean {
-  return OFFER_CHOICE.test(text) || CHOICE_OR.test(text);
+  return ADDRESSED_TO_TEAMMATE.test(text) && (CHOICE_MARKER.test(text) || CHOICE_OR.test(text));
 }
 
 function toSpan(text: string, match: RegExpExecArray): Span {
@@ -217,7 +233,15 @@ export function coachRules(
       };
     }
     if (offersChoice(draft)) {
-      return { highlight: null, extra: null, sigh: null, move: 'ask-one-thing', zone: 'equal', source };
+      return {
+        highlight: null,
+        extra: null,
+        sigh: null,
+        move: 'offer-choice',
+        good: true,
+        zone: 'equal',
+        source,
+      };
     }
     return { highlight: null, extra: null, sigh: null, move: 'offer-choice', zone: null, source };
   }
@@ -230,6 +254,21 @@ export function coachRules(
     .sort((a, b) => a.match.index - b.match.index || b.match[0].length - a.match[0].length);
 
   const first = matches[0];
+  if (!first) {
+    const listeningMove = detectListeningMove(draft);
+    if (listeningMove) {
+      return {
+        highlight: null,
+        extra: null,
+        sigh: null,
+        move: listeningMove,
+        good: true,
+        zone: null,
+        source,
+      };
+    }
+  }
+
   let sigh: Span | null = null;
   if (first) {
     const firstStart = first.match.index;
@@ -264,6 +303,6 @@ export function checkRewriteRules(situation: SituationId, text: string): NodResu
   }
 
   const hasMinimiser = coachRules(situation, text).highlight !== null;
-  const listening = LISTENING_MOVE.test(text) || OPEN_QUESTION.test(text);
+  const listening = detectListeningMove(text) !== null;
   return { nod: !hasMinimiser && listening, zone: null, source: 'rules' };
 }

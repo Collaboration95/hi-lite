@@ -165,9 +165,59 @@ test('heavy earliest span wins', () => {
 });
 
 test('heavy no minimiser default moves', () => {
-  assert.equal(coachRules('heavy', 'hello').highlight, null);
-  assert.equal(coachRules('heavy', 'hello').move, 'ask-one-thing');
-  assert.equal(coachRules('numb', 'hello').move, 'offer-to-stay');
+  const heavyHello = coachRules('heavy', 'hello');
+  assert.equal(heavyHello.highlight, null);
+  assert.equal(heavyHello.move, 'ask-one-thing');
+  assert.notEqual(heavyHello.good, true);
+
+  const numbHello = coachRules('numb', 'hello');
+  assert.equal(numbHello.highlight, null);
+  assert.equal(numbHello.move, 'offer-to-stay');
+  assert.notEqual(numbHello.good, true);
+});
+
+test('heavy draft that already does a listening move sets good true with matching move', () => {
+  const roughStay = coachRules('heavy', 'sounds really rough, want me to stay on call?');
+  assert.equal(roughStay.good, true);
+  assert.equal(roughStay.highlight, null);
+  assert.equal(roughStay.sigh, null);
+  assert.equal(roughStay.zone, null);
+  assert.ok(roughStay.move === 'offer-to-stay' || roughStay.move === 'name-weight');
+
+  const nameWeight = coachRules('heavy', 'that sounds tough');
+  assert.equal(nameWeight.good, true);
+  assert.equal(nameWeight.highlight, null);
+  assert.equal(nameWeight.move, 'name-weight');
+
+  const offerStay = coachRules('heavy', 'want me to stay on call?');
+  assert.equal(offerStay.good, true);
+  assert.equal(offerStay.highlight, null);
+  assert.equal(offerStay.move, 'offer-to-stay');
+
+  const openQ = coachRules('heavy', 'what happened?');
+  assert.equal(openQ.good, true);
+  assert.equal(openQ.highlight, null);
+  assert.equal(openQ.move, 'ask-one-thing');
+
+  const numbGood = coachRules('numb', "i'm here if you want company on call");
+  assert.equal(numbGood.good, true);
+  assert.equal(numbGood.highlight, null);
+  assert.equal(numbGood.move, 'offer-to-stay');
+
+  const familyGood = coachRules('family', 'that clash sounds rough. want me to just listen?');
+  assert.equal(familyGood.good, true);
+  assert.equal(familyGood.highlight, null);
+  assert.equal(familyGood.move, 'name-weight');
+
+  // Minimiser cancels good even when listening words appear
+  const mixed = coachRules('heavy', 'relax, sounds tough');
+  assert.equal(mixed.highlight?.text, 'relax');
+  assert.notEqual(mixed.good, true);
+
+  // Closed question alone is not good
+  const closedQ = coachRules('heavy', 'are you ok?');
+  assert.equal(closedQ.highlight, null);
+  assert.notEqual(closedQ.good, true);
 });
 
 // --- Opened chip: pity / avoid / equal detection ---
@@ -224,6 +274,7 @@ const avoidCases = [
   ['ok noted, see you tomorrow', 'ok noted'],
   ['anyway… what time is meeting', 'anyway…'],
   ["let's not talk about that here", "let's not talk about that"],
+  ["let's not talk about it", "let's not talk about it"],
   ['changing topic, slides due fri', 'changing topic'],
   ['ok lol', 'ok lol'],
   ['k', 'k'],
@@ -233,6 +284,10 @@ const avoidCases = [
   ["don't tell the prof lah", "don't tell the prof"],
   ['dont tell the teacher', 'dont tell the teacher'],
   ['don’t tell the tutor yet', 'don’t tell the tutor'],
+  ["I don't want to deal with this", "I don't want to deal with this"],
+  ['not my problem', 'not my problem'],
+  ['can we not', 'can we not'],
+  ['can we not talk about this right now', 'can we not talk about this'],
 ] as const;
 
 for (const [text, expected] of avoidCases) {
@@ -242,6 +297,7 @@ for (const [text, expected] of avoidCases) {
     assert.equal(result.move, 'keep-them-in');
     assert.equal(result.sigh, null);
     assert.equal(result.extra, null);
+    assert.notEqual(result.good, true);
     assert.equal(result.highlight?.text, expected);
     assert.equal(text.slice(result.highlight!.start, result.highlight!.end), expected);
   });
@@ -253,29 +309,46 @@ test('opened equal when no pity or avoid phrase', () => {
   assert.equal(result.highlight, null);
   assert.equal(result.extra, null);
   assert.equal(result.sigh, null);
-  assert.equal(result.move, 'ask-one-thing');
+  assert.equal(result.move, 'offer-choice');
+  assert.equal(result.good, true);
   assert.equal(result.source, 'rules');
 });
 
-for (const text of ['ok see you tmr', 'thanks for telling us', 'glad you shared']) {
-  test(`opened unmatched without choice defaults to null zone and offer-choice: ${text}`, () => {
+for (const text of [
+  'thanks',
+  'ok see you tmr',
+  'thanks for telling us',
+  'glad you shared',
+  'Cher said use PowerPoint or Canva for the slides',
+  'thank you, I want to go home',
+]) {
+  test(`opened unmatched without addressed choice defaults to null zone and offer-choice: ${text}`, () => {
     const result = coachRules('opened', text);
     assert.equal(result.zone, null);
     assert.equal(result.highlight, null);
     assert.equal(result.extra, null);
     assert.equal(result.sigh, null);
     assert.equal(result.move, 'offer-choice');
+    assert.notEqual(result.good, true);
     assert.equal(result.source, 'rules');
   });
 }
 
-test('opened choice draft without pity or avoid returns equal zone', () => {
-  const result = coachRules('opened', 'up to you which part you want');
-  assert.equal(result.zone, 'equal');
-  assert.equal(result.highlight, null);
-  assert.equal(result.move, 'ask-one-thing');
-  assert.equal(result.source, 'rules');
-});
+for (const text of [
+  'up to you which part you want',
+  'you want to keep doing the slides, or swap with me?',
+  'u keen to split the slides?',
+  "if you don't want to deal with this, up to you",
+]) {
+  test(`opened addressed choice draft returns equal zone, good true, offer-choice: ${text}`, () => {
+    const result = coachRules('opened', text);
+    assert.equal(result.zone, 'equal');
+    assert.equal(result.highlight, null);
+    assert.equal(result.move, 'offer-choice');
+    assert.equal(result.good, true);
+    assert.equal(result.source, 'rules');
+  });
+}
 
 // --- Rewrites (checkRewrite) ---
 test('demo heavy rewrite nods', () => {
@@ -372,7 +445,37 @@ test('opened rewrite zones and nod', () => {
     zone: 'avoid',
     source: 'rules',
   });
+  assert.deepEqual(checkRewrite('opened', "I don't want to deal with this"), {
+    nod: false,
+    zone: 'avoid',
+    source: 'rules',
+  });
+  assert.deepEqual(checkRewrite('opened', 'not my problem'), {
+    nod: false,
+    zone: 'avoid',
+    source: 'rules',
+  });
+  assert.deepEqual(checkRewrite('opened', 'can we not'), {
+    nod: false,
+    zone: 'avoid',
+    source: 'rules',
+  });
+  assert.deepEqual(checkRewrite('opened', "let's not talk about it"), {
+    nod: false,
+    zone: 'avoid',
+    source: 'rules',
+  });
+  assert.deepEqual(checkRewrite('opened', 'Cher said use PowerPoint or Canva for the slides'), {
+    nod: false,
+    zone: null,
+    source: 'rules',
+  });
   assert.deepEqual(checkRewrite('opened', 'up to you which part you want'), {
+    nod: true,
+    zone: 'equal',
+    source: 'rules',
+  });
+  assert.deepEqual(checkRewrite('opened', 'you want to keep doing the slides, or swap with me?'), {
     nod: true,
     zone: 'equal',
     source: 'rules',
@@ -403,6 +506,11 @@ test('opened rewrite zones and nod', () => {
     source: 'rules',
   });
   assert.deepEqual(checkRewrite('opened', 'keep Part B or pass me the intro'), {
+    nod: false,
+    zone: null,
+    source: 'rules',
+  });
+  assert.deepEqual(checkRewrite('opened', 'you can keep Part B or pass me the intro'), {
     nod: true,
     zone: 'equal',
     source: 'rules',
