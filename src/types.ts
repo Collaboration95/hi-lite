@@ -43,6 +43,8 @@ export interface CoachResult {
   /** Optional phrase Nib sighs at first (the laugh beat). Heavy-text only. */
   sigh: Span | null;
   move: MoveId;
+  /** true when the draft already does the move (nothing to flag): UI says what worked and offers "use my reply". */
+  good?: boolean;
   /** Balance Beam position. Set for 'opened' (and practice disclosure scenarios); null otherwise. */
   zone: BeamZone | null;
   /** 'rules' = on-device rules (everyday). 'live' = cloud model (fictional practice only). 'demo' = scripted fallback. */
