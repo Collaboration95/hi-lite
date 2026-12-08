@@ -80,3 +80,4 @@ One line per round or heartbeat. Newest last. Times SGT.
 - 02:48 · Demo draft frame audit 3 OK / 22 ISSUE — all pipeline-side (callouts not per SHOTLIST, crossfade double exposure, short Situation beat, cursor) + 1-frame blank on Send (app). Launched M3 (pipeline fixes, hard cuts, re-render) + A11 (practice top bar clearance/fictional pill, sent bubble hand-off).
 - 02:52 · Slides pushed frame-audit deck fixes + script slide 4 'They copy the reply and send it.' (58ab7ce). VO regenerated (slide 4 new via ElevenLabs, rest cached; 4:10 pure VO). Presentation re-render after M3 lands (hard cuts), final from deck as of 09:30.
 - 02:57 · heartbeat: M3 (pipeline fixes) + A11 (app frame fixes) running; preview :5181 up (expires ~03:05, restart when it stops); not BLOCKED.
+- 03:01 · A11 merged (practice top bar in column 1 on wide stage + fictional pill on coach/retry, sent bubble no blank frame). 556 tests ✓ · shots ✓ · secrets ✓. M3 running.
