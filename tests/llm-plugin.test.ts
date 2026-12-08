@@ -253,10 +253,15 @@ test('coerces disallowed moves for disclosure zones and heavy scenarios on serve
     {
       req: { task: 'practice', scenarioId: 'fyp-groupmate', draft: 'thanks for telling us, your call' },
       raw: '{"span":null,"zone":"equal","moveId":"offer-choice"}',
+      expected: { span: null, zone: 'equal', moveId: 'offer-choice' },
+    },
+    {
+      req: { task: 'practice', scenarioId: 'fyp-groupmate', draft: 'thanks for trusting me, glad you told us' },
+      raw: '{"span":null,"zone":"equal","moveId":"keep-them-in"}',
       expected: { span: null, zone: 'equal', moveId: 'ask-one-thing' },
     },
     {
-      req: { task: 'practice', scenarioId: 'fyp-groupmate', draft: 'thanks for telling us, your call' },
+      req: { task: 'practice', scenarioId: 'fyp-groupmate', draft: 'thanks for trusting me, glad you told us' },
       raw: '{"span":null,"zone":"equal","moveId":"say-what-you-hear"}',
       expected: { span: null, zone: 'equal', moveId: 'say-what-you-hear' },
     },
@@ -359,14 +364,142 @@ test('matches spans case-insensitively, trims quotes, handles prose JSON, and fa
     }
   }
 
-  // normalizePractice returns null highlight on equal zone even if model invented a span
+  // normalizePractice returns null highlight on equal zone even if model invented a span (when rules have no pity/avoid)
   const equalRes = normalizePractice(
     { span: 'invented', zone: 'equal', moveId: 'ask-one-thing' },
-    'poor thing, we cover',
+    'thanks for trusting me, glad you shared',
     'opened',
   );
   assert.equal(equalRes?.highlight, null);
   assert.equal(equalRes?.zone, 'equal');
+  assert.equal(equalRes?.good, true);
+});
+
+test('guardrail trusts on-device rules for equal/good drafts and missed pity/avoid phrases, keeping model when rules have no evidence', async () => {
+  // Exact live bug case: model misclassifies an addressed choice as avoid
+  const bugReq = {
+    task: 'practice',
+    scenarioId: 'fyp-groupmate',
+    draft: 'you want to keep Part B or swap with me?',
+  };
+  {
+    const fetchMock = mock.method(globalThis, 'fetch', async () =>
+      success('{"span":"swap with me?","zone":"avoid","moveId":"keep-them-in"}'),
+    );
+    try {
+      assert.deepEqual(await setup()(bugReq), {
+        status: 200,
+        body: { span: null, zone: 'equal', moveId: 'offer-choice' },
+      });
+    } finally {
+      fetchMock.mock.restore();
+    }
+  }
+
+  // Client validatePractice also applies guardrail and marks good: true
+  const bugClient = validatePractice(
+    { span: 'swap with me?', zone: 'avoid', moveId: 'keep-them-in' },
+    'you want to keep Part B or swap with me?',
+    'opened',
+  );
+  assert.equal(bugClient?.zone, 'equal');
+  assert.equal(bugClient?.highlight, null);
+  assert.equal(bugClient?.move, 'offer-choice');
+  assert.equal(bugClient?.good, true);
+
+  // Addressed choice draft where model says pity or wrong move -> rules win
+  for (const draft of [
+    'thanks for telling us. still keen on Part B or want to split?',
+    'up to you which part you want',
+  ]) {
+    const res = normalizePractice({ span: 'split', zone: 'pity', moveId: 'offer-choice' }, draft, 'opened');
+    assert.equal(res?.zone, 'equal');
+    assert.equal(res?.highlight, null);
+    assert.equal(res?.move, 'offer-choice');
+    assert.equal(res?.good, true);
+  }
+
+  // Heavy already-good draft where model wrongly flags a span or picks a corrective move -> rules win
+  const heavyGood = normalizePractice(
+    { span: 'sit on call', zone: null, moveId: 'dont-fix-yet' },
+    'eh sounds damn heavy lah. want to vent or just sit on call?',
+    'heavy',
+  );
+  assert.equal(heavyGood?.highlight, null);
+  assert.equal(heavyGood?.zone, null);
+  assert.equal(heavyGood?.move, 'name-weight');
+  assert.equal(heavyGood?.good, true);
+
+  // Heavy already-good draft where model agrees (span null, positive move) -> keeps model move and marks good
+  const heavyGoodAgree = normalizePractice(
+    { span: null, zone: null, moveId: 'offer-to-stay' },
+    "that sounds really rough, i'm here if you want to call",
+    'family',
+  );
+  assert.equal(heavyGoodAgree?.highlight, null);
+  assert.equal(heavyGoodAgree?.move, 'offer-to-stay');
+  assert.equal(heavyGoodAgree?.good, true);
+
+  // Rules find pity phrase the model missed -> prefer rules' zone and span
+  const missedPity = normalizePractice(
+    { span: null, zone: 'equal', moveId: 'ask-one-thing' },
+    "poor thing, we'll take your slides",
+    'opened',
+  );
+  assert.equal(missedPity?.zone, 'pity');
+  assert.equal(missedPity?.highlight?.text, 'poor thing');
+  assert.equal(missedPity?.move, 'offer-choice');
+  assert.notEqual(missedPity?.good, true);
+
+  // Rules find avoid phrase the model missed -> prefer rules' zone and span
+  const missedAvoid = normalizePractice(
+    { span: null, zone: 'equal', moveId: 'ask-one-thing' },
+    "don't tell the lecturer about this",
+    'opened',
+  );
+  assert.equal(missedAvoid?.zone, 'avoid');
+  assert.equal(missedAvoid?.highlight?.text, "don't tell the lecturer");
+  assert.equal(missedAvoid?.move, 'keep-them-in');
+  assert.notEqual(missedAvoid?.good, true);
+
+  // Rules find pity phrase, model mislabels it as avoid -> prefer rules' zone and span
+  const wrongZone = normalizePractice(
+    { span: 'skip presenting', zone: 'avoid', moveId: 'keep-them-in' },
+    'maybe take MC and skip presenting',
+    'opened',
+  );
+  assert.equal(wrongZone?.zone, 'pity');
+  assert.equal(wrongZone?.highlight?.text, 'take MC');
+  assert.equal(wrongZone?.move, 'offer-choice');
+
+  // Rules find heavy minimiser the model missed -> prefer rules' span and move
+  const missedMinimiser = normalizePractice(
+    { span: null, zone: null, moveId: 'ask-one-thing' },
+    "don't stress lah, sleep early can already",
+    'heavy',
+  );
+  assert.equal(missedMinimiser?.highlight?.text, "don't stress lah");
+  assert.equal(missedMinimiser?.move, 'name-weight');
+  assert.notEqual(missedMinimiser?.good, true);
+
+  // Rules have no evidence -> keep model's answer
+  const modelOnlyHeavy = normalizePractice(
+    { span: 'just talk to your parents nicely tomorrow', zone: null, moveId: 'dont-fix-yet' },
+    'just talk to your parents nicely tomorrow',
+    'family',
+  );
+  assert.equal(modelOnlyHeavy?.highlight?.text, 'just talk to your parents nicely tomorrow');
+  assert.equal(modelOnlyHeavy?.move, 'dont-fix-yet');
+  assert.notEqual(modelOnlyHeavy?.good, true);
+
+  const modelOnlyOpened = normalizePractice(
+    { span: 'keep it quiet', zone: 'avoid', moveId: 'keep-them-in' },
+    'maybe keep it quiet from the rest of the class',
+    'opened',
+  );
+  assert.equal(modelOnlyOpened?.zone, 'avoid');
+  assert.equal(modelOnlyOpened?.highlight?.text, 'keep it quiet');
+  assert.equal(modelOnlyOpened?.move, 'keep-them-in');
 });
 
 test('malformed or invalid upstream output returns 502', async () => {

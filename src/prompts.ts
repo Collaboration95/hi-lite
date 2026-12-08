@@ -10,15 +10,45 @@ const LISTENING_MOVE_GUIDE = [
   '"offer-to-stay" (friend feels numb or isolated, or draft needs steady presence)',
 ].join('; ');
 
+const OPENED_EXAMPLES = [
+  'Pity examples:',
+  `- "poor thing, we'll take your slides" -> {"span":"poor thing","zone":"pity","moveId":"offer-choice"}`,
+  `- "aiyo we do your part for you" -> {"span":"we do your part for you","zone":"pity","moveId":"offer-choice"}`,
+  `- "maybe take MC and skip presenting" -> {"span":"take MC","zone":"pity","moveId":"offer-choice"}`,
+  'Avoid examples:',
+  `- "ok noted. anyway…" -> {"span":"ok noted","zone":"avoid","moveId":"keep-them-in"}`,
+  `- "I don't want to deal with this" -> {"span":"I don't want to deal with this","zone":"avoid","moveId":"keep-them-in"}`,
+  `- "don't tell the lecturer" -> {"span":"don't tell the lecturer","zone":"avoid","moveId":"keep-them-in"}`,
+  'Equal examples:',
+  `- "you want to keep Part B or swap with me?" -> {"span":null,"zone":"equal","moveId":"offer-choice"}`,
+  `- "thanks for telling us. still keen on Part B or want to split?" -> {"span":null,"zone":"equal","moveId":"offer-choice"}`,
+  `- "up to you which part you want" -> {"span":null,"zone":"equal","moveId":"offer-choice"}`,
+].join('\n');
+
+const HEAVY_EXAMPLES = [
+  'Minimiser / quick-fix examples (flag ONE short exact substring):',
+  `- "don't stress lah, sleep early can already" -> {"span":"don't stress lah","zone":null,"moveId":"name-weight"}`,
+  `- "just talk to your parents nicely tomorrow" -> {"span":"just talk to your parents nicely tomorrow","zone":null,"moveId":"dont-fix-yet"}`,
+  `- "at least prelims aren't the real exam" -> {"span":"at least","zone":null,"moveId":"drop-the-at-least"}`,
+  `- "chill bro, everyone also like that on sunday" -> {"span":"chill bro","zone":null,"moveId":"name-weight"}`,
+  `- "everyone also stressed before exams lah" -> {"span":"everyone also stressed","zone":null,"moveId":"say-what-you-hear"}`,
+  'Already-good empathetic replies (set "span": null, never flag caring words):',
+  `- "eh sounds damn heavy lah. want to vent or just sit on call?" -> {"span":null,"zone":null,"moveId":"name-weight"}`,
+  `- "i'm here tonight if you want to call, no rush" -> {"span":null,"zone":null,"moveId":"offer-to-stay"}`,
+  `- "that fight sounds rough. what do you need right now?" -> {"span":null,"zone":null,"moveId":"name-weight"}`,
+  `- "how are you holding up right now?" -> {"span":null,"zone":null,"moveId":"ask-one-thing"}`,
+].join('\n');
+
 const OPENED_SYSTEM_PROMPT =
   `You coach a peer helper's own draft reply in a fictional Singapore peer-support practice scenario where a friend opened up about mental health (Singlish may appear). ` +
   `Never write or suggest a reply. ` +
   `Return strict JSON only: {"span": string|null, "zone": "pity"|"avoid"|"equal", "moveId": string}. ` +
   `Rules for zone and moveId (use the exact moveId string only, never add titles or explanations): ` +
-  `1) If the draft pities them, treats them as fragile, or takes over their tasks/decisions without asking -> "zone": "pity", "moveId": "offer-choice". ` +
-  `2) If the draft brushes them off, changes the topic, minimises, or gives a cold minimal reply (e.g. "ok noted", "anyway", "moving on", "you seem fine") -> "zone": "avoid", "moveId": "keep-them-in". ` +
-  `3) If the draft responds warmly as an equal teammate (thanks them, checks in, or offers choice without pitying or avoiding) -> "zone": "equal", "span": null, and "moveId" MUST be one of: "ask-one-thing", "say-what-you-hear", "offer-to-stay", "name-weight", "dont-fix-yet", "drop-the-at-least". ` +
-  `Rules for span: for "pity" or "avoid", copy ONE short verbatim exact substring from draft (exact spelling and case, no added quotes) showing the pity/takeover or avoidance; for "equal", set "span": null.`;
+  `1) If the draft pities them, treats them as fragile, or takes over/excludes them from tasks or decisions without asking -> "zone": "pity", "moveId": "offer-choice". ` +
+  `2) If the draft brushes them off, changes the topic, shuts them down, tells them to hide it, or gives a cold minimal reply -> "zone": "avoid", "moveId": "keep-them-in". ` +
+  `3) If the draft treats them as an equal teammate (offers them a choice, asks what part they want, or checks in warmly without pitying, taking over, or brushing off) -> "zone": "equal", "span": null, and "moveId": "offer-choice" (when offering choice) or one of "ask-one-thing", "say-what-you-hear", "offer-to-stay", "name-weight". Offering to swap, split, or let them choose is ALWAYS "equal", never "avoid" or "pity". ` +
+  `Rules for span: for "pity" or "avoid", copy ONE short verbatim exact substring from draft (exact spelling and case, no added quotes) showing the pity/takeover or avoidance; for "equal", ALWAYS set "span": null.\n` +
+  `Examples:\n${OPENED_EXAMPLES}`;
 
 const HEAVY_SYSTEM_PROMPT =
   `You coach a peer helper's own draft reply in a fictional Singapore peer-support practice scenario (Singlish may appear). ` +
@@ -26,8 +56,9 @@ const HEAVY_SYSTEM_PROMPT =
   `Return strict JSON only: {"span": string|null, "zone": null, "moveId": string}. ` +
   `"zone" MUST ALWAYS be null. ` +
   `"moveId" MUST be ONE exact id string from this list (never "offer-choice" or "keep-them-in", never add titles or explanations): ${LISTENING_MOVE_GUIDE}. ` +
-  `"span": copy ONE short verbatim exact substring from draft (exact spelling and case, no added quotes) that minimises, rushes to fix, or brushes off feelings. ` +
-  `If the draft is already empathetic and listening with no minimising or fixing phrase, set "span": null and pick "ask-one-thing" or "offer-to-stay".`;
+  `"span": copy ONE short verbatim exact substring from draft (exact spelling and case, no added quotes) that minimises, rushes to fix, gives silver linings, or brushes off feelings. ` +
+  `If the draft is already empathetic and listening (names the weight, offers to stay, or asks an open question) with no minimising or fixing phrase, set "span": null and pick the move it already does ("name-weight", "offer-to-stay", "ask-one-thing", or "say-what-you-hear").\n` +
+  `Examples:\n${HEAVY_EXAMPLES}`;
 
 export const PRACTICE_SYSTEM_PROMPT = `${HEAVY_SYSTEM_PROMPT} If situation is "opened": ${OPENED_SYSTEM_PROMPT}`;
 

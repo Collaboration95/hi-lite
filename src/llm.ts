@@ -13,6 +13,12 @@ const LISTENING_MOVES = new Set<MoveId>([
   'offer-to-stay',
   'drop-the-at-least',
 ]);
+const POSITIVE_LISTENING_MOVES = new Set<MoveId>([
+  'name-weight',
+  'say-what-you-hear',
+  'ask-one-thing',
+  'offer-to-stay',
+]);
 const VALID_ZONES = new Set<BeamZone>(['avoid', 'equal', 'pity']);
 const CLIENT_TIMEOUT_MS = 9000;
 
@@ -122,9 +128,99 @@ export function coerceMove(
   if (situation === 'opened') {
     if (zone === 'pity') return 'offer-choice';
     if (zone === 'avoid') return 'keep-them-in';
-    return LISTENING_MOVES.has(moveId) ? moveId : 'ask-one-thing';
+    if (moveId === 'offer-choice' || LISTENING_MOVES.has(moveId)) return moveId;
+    return 'ask-one-thing';
   }
   return LISTENING_MOVES.has(moveId) ? moveId : coachRules(situation, draft).move;
+}
+
+export function applyRulesGuardrail(
+  modelResult: { highlight: Span | null; zone: BeamZone | null; move: MoveId },
+  draft: string,
+  situation: SituationId,
+): CoachResult {
+  const rules = coachRules(situation, draft);
+  const { zone, move } = modelResult;
+  const highlight = zone === 'equal' ? null : modelResult.highlight;
+
+  if (situation === 'opened') {
+    if (rules.zone === 'equal') {
+      return {
+        highlight: null,
+        sigh: null,
+        move: rules.move,
+        good: true,
+        zone: 'equal',
+        source: 'live',
+      };
+    }
+    if (rules.zone === 'pity' || rules.zone === 'avoid') {
+      if (zone !== rules.zone || highlight === null) {
+        return {
+          highlight: rules.highlight,
+          ...(rules.extra ? { extra: rules.extra } : {}),
+          sigh: null,
+          move: rules.move,
+          zone: rules.zone,
+          source: 'live',
+        };
+      }
+      return {
+        highlight,
+        sigh: null,
+        move: rules.move,
+        zone,
+        source: 'live',
+      };
+    }
+    if (zone === 'equal') {
+      return {
+        highlight: null,
+        sigh: null,
+        move,
+        good: true,
+        zone: 'equal',
+        source: 'live',
+      };
+    }
+    return {
+      highlight,
+      sigh: null,
+      move,
+      zone,
+      source: 'live',
+    };
+  }
+
+  if (rules.good) {
+    const modelDisagrees = highlight !== null || !POSITIVE_LISTENING_MOVES.has(move);
+    return {
+      highlight: null,
+      sigh: null,
+      move: modelDisagrees ? rules.move : move,
+      good: true,
+      zone: null,
+      source: 'live',
+    };
+  }
+
+  if (rules.highlight !== null && highlight === null) {
+    return {
+      highlight: rules.highlight,
+      sigh: rules.sigh,
+      move: rules.move,
+      zone: null,
+      source: 'live',
+    };
+  }
+
+  return {
+    highlight,
+    sigh: null,
+    move,
+    zone: null,
+    source: 'live',
+  };
 }
 
 export function validatePractice(
@@ -178,13 +274,15 @@ export function validatePractice(
     }
   }
 
-  return {
-    highlight,
-    sigh: null,
-    move: coerceMove(rawMove, situation, zone, draft),
-    zone,
-    source: 'live',
-  };
+  return applyRulesGuardrail(
+    {
+      highlight,
+      zone,
+      move: coerceMove(rawMove, situation, zone, draft),
+    },
+    draft,
+    situation,
+  );
 }
 
 export function normalizePractice(
