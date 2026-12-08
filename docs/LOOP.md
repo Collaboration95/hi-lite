@@ -32,3 +32,4 @@ One line per round or heartbeat. Newest last. Times SGT.
 - 23:12 · Slides delivered media/deck.pdf (23 pp; 1–12 spoken, 13–23 appendix), script pitch/script.txt ~4:45. Open item for user: [team name] in script opener. R5 practice back-stack merged (282 tests ✓).
 - 23:17 · heartbeat: R5b + R3 judge panel running; not BLOCKED; nothing to start.
 - 23:29 · R5b merged + reviewed (contact sheets OK). MILESTONE DEPLOY main@d621016 live ✓ (practice AI live: 'poor thing…' → pity/offer-choice). EVAL R5 logged. Launching R6 re-audits (Sol, Astra, judges) on local preview.
+- 23:30 · R6 re-audits launched on local preview: Sol (projector+video+filming notes), Astra (trust/Singlish drafts), Neon 5-persona judges (→ docs/audits/r6-*.md). R3 judge panel still out.
