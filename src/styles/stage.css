@@ -1145,6 +1145,7 @@
 }
 
 .stage-wide .phone-stage .practice .pr-ctx,
+.stage-wide .phone-stage .pr-coach-shell .pr-ctx,
 .stage-wide .phone-stage .practice .pr-source {
   font-size: 22px;
 }
@@ -1201,7 +1202,8 @@
   font-size: 22px;
 }
 
-.stage-wide .phone-stage .practice .pr-pill {
+.stage-wide .phone-stage .practice .pr-pill,
+.stage-wide .phone-stage .pr-coach-shell .pr-pill {
   padding: 4px 14px;
   border-width: 2.5px;
   font-size: 18px;

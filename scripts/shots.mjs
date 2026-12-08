@@ -1813,6 +1813,132 @@ try {
     }
   }
 
+  // 1080p stage practice top-bar clearance, .pr-ctx size, and fictional pill across scenario -> coach -> retry
+  await desk.goto(`${BASE}?demo=1&clean=1&practice=1&stage=1`);
+  await desk.evaluate(() => document.fonts.ready);
+  await tid(desk, 'practice-card-fyp-groupmate').click();
+  await tid(desk, 'practice-try-awkward').waitFor(WAIT_OPTS);
+  const readPracticeTop = (targetPage) =>
+    targetPage.evaluate(() => {
+      const ctxEl = document.querySelector('.pr-ctx');
+      const pillEl = document.querySelector('[data-testid="practice-fictional-pill"]');
+      const allEl = document.querySelector('[data-testid="practice-all-chats"]');
+      const allRect = allEl?.getBoundingClientRect();
+      const pillRect = pillEl?.getBoundingClientRect();
+      return {
+        ctxFont: ctxEl ? parseFloat(getComputedStyle(ctxEl).fontSize) : 0,
+        pillFont: pillEl ? parseFloat(getComputedStyle(pillEl).fontSize) : 0,
+        pillText: pillEl?.textContent?.trim() ?? '',
+        pillVisible: Boolean(pillRect && pillRect.width > 0 && pillRect.height > 0),
+        allChatsRight: allRect ? Math.round(allRect.right) : 9999,
+      };
+    });
+  const pr1080Scenario = await readPracticeTop(desk);
+  await tid(desk, 'practice-try-awkward').click();
+  await tid(desk, 'check-draft').click();
+  await tid(desk, 'move-card').waitFor(WAIT_OPTS);
+  const pr1080Coach = await readPracticeTop(desk);
+  if (
+    pr1080Coach.allChatsRight >= 1600 ||
+    Math.abs(pr1080Coach.ctxFont - pr1080Scenario.ctxFont) > 0.5 ||
+    !pr1080Coach.pillVisible ||
+    pr1080Coach.pillText !== 'fictional' ||
+    Math.abs(pr1080Coach.pillFont - pr1080Scenario.pillFont) > 0.5
+  ) {
+    throw new Error(
+      `1080p practice coach top bar check failed: scenario=${JSON.stringify(pr1080Scenario)} coach=${JSON.stringify(pr1080Coach)}`,
+    );
+  }
+  await tid(desk, 'write-reply').click();
+  await tid(desk, 'practice-next').waitFor(WAIT_OPTS);
+  const pr1080Retry = await readPracticeTop(desk);
+  if (
+    pr1080Retry.allChatsRight >= 1600 ||
+    Math.abs(pr1080Retry.ctxFont - pr1080Scenario.ctxFont) > 0.5 ||
+    !pr1080Retry.pillVisible ||
+    pr1080Retry.pillText !== 'fictional' ||
+    Math.abs(pr1080Retry.pillFont - pr1080Scenario.pillFont) > 0.5
+  ) {
+    throw new Error(
+      `1080p practice retry top bar check failed: scenario=${JSON.stringify(pr1080Scenario)} retry=${JSON.stringify(pr1080Retry)}`,
+    );
+  }
+
+  // 1080p stage Sent screen: 16ms frame sampling around Send (no blank frame, ~0.71s reply timing, rock-steady footer)
+  await desk.goto(`${BASE}?demo=1&clean=1&screen=rewrite&chip=heavy&stage=1`);
+  await tid(desk, 'screen-rewrite').waitFor(WAIT_OPTS);
+  await tid(desk, 'rewrite-input').fill(HEAVY_REWRITE);
+  await tid(desk, 'nod').waitFor(WAIT_OPTS);
+  await tid(desk, 'copy').click();
+  await tid(desk, 'screen-sent').waitFor(WAIT_OPTS);
+  await tid(desk, 'sent-composer').waitFor(WAIT_OPTS);
+  const sentSamplePromise = desk.evaluate(() => {
+    return new Promise((resolve) => {
+      const samples = [];
+      let clickT = null;
+      const btn = document.querySelector('[data-testid="send-demo"]');
+      btn?.addEventListener(
+        'click',
+        () => {
+          clickT = performance.now();
+        },
+        { capture: true, once: true },
+      );
+      const tick = (now) => {
+        const comp = document.querySelector('[data-testid="sent-composer-text"]');
+        const bubble = document.querySelector('[data-testid="sent-bubble"]');
+        const reply = document.querySelector('[data-testid="friend-reply"]');
+        const foot = document.querySelector('.foot.flow-foot');
+        const sentFoot = document.querySelector('.sent-foot');
+        samples.push({
+          t: clickT === null ? -1 : Math.round(now - clickT),
+          hasComposer: Boolean(comp),
+          hasBubble: Boolean(bubble),
+          bubOp: bubble ? parseFloat(getComputedStyle(bubble).opacity) : null,
+          hasReply: Boolean(reply),
+          footTop: foot ? foot.getBoundingClientRect().top : null,
+          sentFootTop: sentFoot ? sentFoot.getBoundingClientRect().top : null,
+        });
+        if (clickT !== null && now - clickT >= 900) {
+          resolve(samples);
+          return;
+        }
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    });
+  });
+  await desk.waitForTimeout(35);
+  await tid(desk, 'send-demo').click();
+  const sentSamples = await sentSamplePromise;
+  const sentPost = sentSamples.filter((s) => s.t >= 0);
+  const blankSentFrames = sentPost.filter((s) => !s.hasComposer && (!s.hasBubble || (s.bubOp ?? 0) < 0.5));
+  const firstReplySample = sentPost.find((s) => s.hasReply);
+  const footTops = sentSamples.map((s) => s.footTop).filter((v) => v !== null);
+  const sentFootTops = sentPost.map((s) => s.sentFootTop).filter((v) => v !== null);
+  const footDrift = footTops.length ? Math.max(...footTops) - Math.min(...footTops) : 999;
+  const sentFootDrift = sentFootTops.length ? Math.max(...sentFootTops) - Math.min(...sentFootTops) : 999;
+  if (
+    sentPost.length < 20 ||
+    blankSentFrames.length > 0 ||
+    !firstReplySample ||
+    firstReplySample.t < 650 ||
+    firstReplySample.t > 850 ||
+    footDrift > 0.5 ||
+    sentFootDrift > 0.5
+  ) {
+    throw new Error(
+      `1080p Sent 16ms hand-off check failed: ${JSON.stringify({
+        frames: sentPost.length,
+        blankCount: blankSentFrames.length,
+        first3: sentPost.slice(0, 3),
+        firstReplyT: firstReplySample?.t ?? null,
+        footDrift,
+        sentFootDrift,
+      })}`,
+    );
+  }
+
   // Demo tag visible without ?clean=1.
   await desk.goto(`${BASE}?demo=1&screen=lock`);
   await tid(desk, 'demo-tag').waitFor(WAIT_OPTS);
@@ -1830,12 +1956,38 @@ try {
   await s720.goto(`${BASE}?demo=1&clean=1&practice=1`);
   await s720.evaluate(() => document.fonts.ready);
   await tid(s720, 'practice-card-fyp-groupmate').click();
+  await tid(s720, 'practice-try-awkward').waitFor(WAIT_OPTS);
+  const pr720Scenario = await readPracticeTop(s720);
   await tid(s720, 'practice-try-awkward').click();
   await tid(s720, 'check-draft').click();
   await tid(s720, 'move-card').waitFor(WAIT_OPTS);
+  const pr720Coach = await readPracticeTop(s720);
+  if (
+    pr720Coach.allChatsRight >= 960 ||
+    Math.abs(pr720Coach.ctxFont - pr720Scenario.ctxFont) > 0.5 ||
+    !pr720Coach.pillVisible ||
+    pr720Coach.pillText !== 'fictional' ||
+    Math.abs(pr720Coach.pillFont - pr720Scenario.pillFont) > 0.5
+  ) {
+    throw new Error(
+      `1280x720 practice coach top bar check failed: scenario=${JSON.stringify(pr720Scenario)} coach=${JSON.stringify(pr720Coach)}`,
+    );
+  }
   await tid(s720, 'write-reply').click();
   await tid(s720, 'practice-next').waitFor(WAIT_OPTS);
   await tid(s720, 'beam').waitFor(WAIT_OPTS);
+  const pr720Retry = await readPracticeTop(s720);
+  if (
+    pr720Retry.allChatsRight >= 960 ||
+    Math.abs(pr720Retry.ctxFont - pr720Scenario.ctxFont) > 0.5 ||
+    !pr720Retry.pillVisible ||
+    pr720Retry.pillText !== 'fictional' ||
+    Math.abs(pr720Retry.pillFont - pr720Scenario.pillFont) > 0.5
+  ) {
+    throw new Error(
+      `1280x720 practice retry top bar check failed: scenario=${JSON.stringify(pr720Scenario)} retry=${JSON.stringify(pr720Retry)}`,
+    );
+  }
   const retryFirstRender = await s720.evaluate(() => {
     const next = document.querySelector('[data-testid="practice-next"]')?.getBoundingClientRect();
     const talk = document.querySelector('[data-testid="talk-now"]')?.getBoundingClientRect();

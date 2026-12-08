@@ -62,6 +62,27 @@
   text-overflow: ellipsis;
 }
 
+.pr-ctx-wrap {
+  flex: 1;
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+
+.pr-ctx-wrap .pr-ctx {
+  flex: 0 1 auto;
+}
+
+.pr-top .pr-pill {
+  margin-left: 0;
+  flex: none;
+  padding: 1px 7px;
+  border-width: 1.8px;
+  font-size: 11.5px;
+}
+
 .pr-all-chats {
   display: inline-flex;
   align-items: center;
@@ -96,6 +117,10 @@
   background: var(--cream, #fff8ec);
   color: var(--ink, #2b2350);
   overflow: hidden;
+}
+
+.pr-coach-top-wrap {
+  display: contents;
 }
 
 .pr-coach-top {
@@ -133,8 +158,21 @@
   background: transparent;
 }
 
+.stage-wide .phone-stage .pr-coach-top-wrap {
+  display: grid;
+  grid-template-columns: var(--stage-text-col) var(--stage-art-col);
+  column-gap: var(--stage-gap);
+  padding: 28px 24px 0;
+  flex: none;
+}
+
 .stage-wide .phone-stage .pr-coach-top {
-  padding: 20px 24px 0;
+  grid-column: 1;
+  padding: 0;
+}
+
+.stage-wide .phone-stage .pr-ctx-wrap {
+  gap: 10px;
 }
 
 .stage-wide .phone-stage .pr-coach-shell .screen.coach {
@@ -604,7 +642,7 @@
     minmax(12px, 1fr)
     auto;
   grid-template-areas:
-    "top     top"
+    "top     ."
     "head    visual"
     "editor  visual"
     "actions visual"
@@ -738,6 +776,10 @@
 }
 
 @media (max-width: 1520px), (max-height: 860px) {
+  .stage-wide .phone-stage .pr-coach-top-wrap {
+    padding: 16px 24px 0;
+  }
+
   .stage-wide .phone-stage .screen.practice[data-step='retry'] > .pr-top {
     margin: 0 0 8px;
   }
@@ -779,6 +821,10 @@
 }
 
 @media (max-width: 1280px), (max-height: 730px) {
+  .stage-wide .phone-stage .pr-coach-top-wrap {
+    padding: 14px 20px 0;
+  }
+
   .stage-wide .phone-stage .screen.practice[data-step='retry'] > .pr-top {
     margin: 0 0 4px;
   }

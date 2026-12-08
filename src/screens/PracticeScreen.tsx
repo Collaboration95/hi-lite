@@ -969,15 +969,22 @@ export default function PracticeScreen({
           : 'scripted practice';
     return (
       <div className="pr-coach-shell" data-testid="screen-practice" data-step="coach">
-        <div className="pr-top pr-coach-top">
-          <button type="button" className="back" data-testid="practice-coach-back" onClick={handleStepBack}>
-            <BackChevron />
-            back
-          </button>
-          <span className="pr-ctx">{scenario.title}</span>
-          <button type="button" className="pr-all-chats" data-testid="practice-all-chats" onClick={handleAllChats}>
-            all chats
-          </button>
+        <div className="pr-coach-top-wrap">
+          <div className="pr-top pr-coach-top">
+            <button type="button" className="back" data-testid="practice-coach-back" onClick={handleStepBack}>
+              <BackChevron />
+              back
+            </button>
+            <span className="pr-ctx-wrap">
+              <span className="pr-ctx">{scenario.title}</span>
+              <span className="pr-pill" data-testid="practice-fictional-pill">
+                fictional
+              </span>
+            </span>
+            <button type="button" className="pr-all-chats" data-testid="practice-all-chats" onClick={handleAllChats}>
+              all chats
+            </button>
+          </div>
         </div>
         <CoachScreen
           situation={scenario.situation}
@@ -1029,7 +1036,12 @@ export default function PracticeScreen({
           <BackChevron />
           back
         </button>
-        <span className="pr-ctx">{scenario.title}</span>
+        <span className="pr-ctx-wrap">
+          <span className="pr-ctx">{scenario.title}</span>
+          <span className="pr-pill" data-testid="practice-fictional-pill">
+            fictional
+          </span>
+        </span>
         <button type="button" className="pr-all-chats" data-testid="practice-all-chats" onClick={handleAllChats}>
           all chats
         </button>
