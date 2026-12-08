@@ -95,3 +95,8 @@
 **Scores:** Neon judges 8.73 (PS 9.30; R10 8.63/9.20), submission package 8.8 (app 9.3, deck 9.1, videos 8.5, README 8.2) · Astra final regression 7/10 with 2 P0 + 2 P1 → all fixed in R11a/R11b.
 **Shipped:** R11a (want-to-be-dead / stop-existing / wish-dead / last-day / goodbye-forever + idiom guards; secrecy-promise variants) + R11b (Part B choice no longer masks comparisons/directives, singular comparisons, FAIL-CLOSED self-harm-adjacent net with benign allow-list, README Known limits). 660 tests. Live: unsafe → 422 safety, idiom → normal, choice → equal, "poor thing" → pity.
 **Freeze:** no further app changes; live UAT (Astra) + final media from this build.
+**Post-freeze safety exceptions (UI byte-identical, so the final videos stand):** R11c farewell/finality euphemisms → fail-closed ambiguous + benign allow-list (main@fbe7c0c) · R11d praise fails closed: approval, nod or Equal beam only when every clause is recognised (main@f14de00, 724 tests). The live UAT P0s ("my final sunrise", "no me left to miss") are fixed. Unrecognised veiled risk gets a gentle cue, never praise. This is a documented Known limit.
+
+## Final media · 04:51 SGT
+**Scores:** Sol v2 — presentation 8.8 · demo 9.1 · walkthrough 9.0 (no must-fix). Astra v2 — demo + walkthrough RELEASE; presentation REVISE (slide 6 bridge cropped, caption timing, slide 9 badge). Neon frame audit 85 presentation frames: 82 OK / 3 minor deck polish.
+**Fixed:** slides 32dda37 (full bridge, opaque pills on slides 9 and 11, slide 5 sliver) + pipeline (word-aligned subtitles via whisper-1 word timestamps, safety cues now within 0.05 s of speech; splice transients −6 dB; 50 ms boundary fades). Final `media/hi-lite-presentation.mp4` 4:55 · 12.7 MB · −16 LUFS · 75 soft eng cues + `.srt`.
