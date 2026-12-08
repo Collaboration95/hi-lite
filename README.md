@@ -6,9 +6,9 @@
 
 When a friend texts *"I'm so done lol"* at 1:14 am, you freeze and type *"don't stress bro, sleep early can already"*. **Hi-Lite highlights one phrase in your draft and holds up one listening move.** There is no rewrite button—you reply in your own voice, or open the crisis bridge to bring in a human together.
 
-[**Live app ↗**](https://hi-lite.54-251-104-130.sslip.io/) · [**Slides ↗**](SLIDES_URL) · [**Video ↗**](VIDEO_URL)
+[**Live app ↗**](https://hi-lite.54-251-104-130.sslip.io/) · [**Slides ↗**](media/deck.pdf) · [**Video ↗**](media/)
 
-![Hi-Lite highlighting a phrase in a draft reply and holding up one move card](shots/15-desktop-coach-heavy.png)
+![Hi-Lite highlighting a phrase in a draft reply and holding up one move card](shots/16-desktop-coach-heavy.png)
 
 ## How it works
 
