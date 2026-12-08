@@ -10,7 +10,7 @@ const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const OUT = new URL('../shots/', import.meta.url).pathname;
 
 const HEAVY_REWRITE = 'eh sounds damn heavy lah. still awake? want to vent or just sit on call?';
-const OPENED_REWRITE = 'thanks for telling us. still keen on Part B or want to split?';
+const OPENED_REWRITE = 'still keen on Part B or want to split?';
 const NUMB_DRAFT = 'just sleep it off bro, tmr will be better';
 const NUMB_REWRITE = "sounds like you're running on empty. want company on call or just space tonight?";
 const FAMILY_DRAFT = 'at least you still got a roof over your head';
@@ -51,7 +51,7 @@ if (!(await up())) throw new Error('vite did not start on ' + PORT);
 
 await mkdir(OUT, { recursive: true });
 for (const f of await readdir(OUT)) {
-  if (f.endsWith('.png')) await unlink(`${OUT}${f}`);
+  if (/^\d{2}-.*\.png$/.test(f)) await unlink(`${OUT}${f}`);
 }
 
 const errors = [];
@@ -367,8 +367,10 @@ try {
   }
   await tid(page, 'nod').waitFor(WAIT_OPTS);
   await page.waitForFunction(
-    () => document.querySelector('[data-testid="beam"]')?.getAttribute('data-zone') === 'equal',
-    undefined,
+    (expected) =>
+      document.querySelector('[data-testid="beam"]')?.getAttribute('data-zone') === 'equal' &&
+      document.querySelector('[data-testid="rewrite-input"]')?.value === expected,
+    OPENED_REWRITE,
     WAIT_OPTS,
   );
 

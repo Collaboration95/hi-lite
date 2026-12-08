@@ -13,9 +13,9 @@ const MITT_SHINE = '#5b4f8f';
 /** Body centre and nib tip in the upright drawing (viewBox units). */
 const C = { x: 70, y: 92 };
 const NIB_TIP = { x: 58, y: 16 };
-/** The sweep pose leans Nib forward below the text baseline so the nib tip leads at the top and the body stays below. */
-const SWEEP_ANGLE = 28;
-export const SWEEP_BOX = { x: 0, y: 14, w: 132, h: 132 };
+/** The sweep pose leans Nib forward below the text baseline so the nib tip leads at the top and the body stays tucked in the lane below. */
+const SWEEP_ANGLE = 58;
+export const SWEEP_BOX = { x: -6, y: 36, w: 148, h: 112 };
 
 function rot(p: { x: number; y: number }, deg: number) {
   const a = (deg * Math.PI) / 180;
@@ -258,7 +258,7 @@ function Sweep({ clipId }: { clipId: string }) {
   const b = SWEEP_BOX;
   return (
     <svg viewBox={`${b.x} ${b.y} ${b.w} ${b.h}`} aria-hidden="true" focusable="false">
-      <path d="M2 74 H14 M0 90 H12 M4 106 H14" stroke={INK} strokeWidth={4} strokeLinecap="round" opacity={0.45} />
+      <path d="M-2 78 H10 M-4 94 H8 M0 110 H10" stroke={INK} strokeWidth={4} strokeLinecap="round" opacity={0.45} />
       <g transform={`rotate(${SWEEP_ANGLE} ${C.x} ${C.y})`}>
         <Feet lift={4} />
         <Barrel capped={false} clipId={clipId} />

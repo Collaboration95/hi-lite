@@ -505,7 +505,15 @@ export default function App() {
       if (bridge || privacy) return;
       const sample = demoFor(situation);
       const isRewrite = screen === 'rewrite';
-      const target = screen === 'draft' ? sample.draft : isRewrite ? sample.rewrite : null;
+      const openedRewrite = DEMO_OPENED.rewrite.replace(/^thanks for telling us\.\s*/i, '');
+      const target =
+        screen === 'draft'
+          ? sample.draft
+          : isRewrite
+            ? situation === 'opened'
+              ? openedRewrite
+              : sample.rewrite
+            : null;
       const set = screen === 'draft' ? setDraft : isRewrite ? setRewrite : null;
       const from = screen === 'draft' ? draftRef.current : rewriteRef.current;
       if (!target || !set) return;
@@ -521,7 +529,7 @@ export default function App() {
       if (delCount === 0 && addCount === 0) return;
 
       const run = ++typing.current;
-      const totalMs = situation === 'opened' ? 1800 : 2400;
+      const totalMs = situation === 'opened' ? 1750 : 2400;
       const delBudget = delCount > 0 ? Math.min(Math.round(totalMs * 0.2), delCount * 12) : 0;
       const addBudget = Math.max(120, totalMs - delBudget);
       const startTime = performance.now();
