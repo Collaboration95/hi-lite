@@ -10,3 +10,4 @@ One line per round or heartbeat. Newest last. Times SGT.
 ## v2 (new heartbeat, every 20 min; v1 heartbeat left paused)
 - 21:15 · v2 R0 · keys re-copied from yih-2026/.env and verified (OpenAI 200, ElevenLabs 200): BLOCKED cleared. Platform = PWA (D3). v2 contract written (src/types.ts, src/moves.ts, docs/CONTRACT.md). Integration branch v2.
 - 21:22 · v2 R1 launched · 6 delegates in worktrees off v2@1ac9c62: Neon A engine+rules+practice LLM, Neon B coach wow+Balance Beam, Neon C shell+screens+crisis bridge+shots, Neon D practice UI, Neon E mascot art+PWA+README+architecture, Opus F Lightsail deploy. Next: merge into v2 → smoke (build, shots, bridge, secrets) → Sol + Astra UI/UX audits + Neon 5-judge panel → EVAL.md R1 → merge v2 to main.
+- 21:28 · R1 deploy merged: live https://54-251-104-130.sslip.io/ (Lightsail yih-hi-lite nano, Caddy + sslip.io, serving main@f4dcebf until v2 is green). Redeploy: deploy/deploy.sh <ref>.
