@@ -111,6 +111,15 @@
   align-items: stretch;
 }
 
+.privacy-count {
+  margin-bottom: 10px;
+  text-align: center;
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--ink-soft);
+}
+
 .privacy-clear {
   min-height: 48px;
   padding: 13px 16px;
@@ -149,6 +158,11 @@
 
   .privacy-actions {
     margin-top: 14px;
+  }
+
+  .privacy-count {
+    margin-bottom: 8px;
+    font-size: 14px;
   }
 }
 
@@ -203,6 +217,11 @@
   margin-top: 24px;
 }
 
+.stage-wide .phone-stage .privacy .privacy-count {
+  margin-bottom: 12px;
+  font-size: 20px;
+}
+
 .stage-wide .phone-stage .privacy .privacy-clear {
   min-height: 60px;
   padding: 16px 24px;
@@ -250,6 +269,11 @@
     margin-top: 14px;
   }
 
+  .stage-wide .phone-stage .privacy .privacy-count {
+    margin-bottom: 8px;
+    font-size: 18px;
+  }
+
   .stage-wide .phone-stage .privacy .privacy-clear {
     min-height: 52px;
     padding: 12px 20px;
@@ -285,6 +309,11 @@
 
   .stage-wide .phone-stage .privacy .privacy-actions {
     margin-top: 12px;
+  }
+
+  .stage-wide .phone-stage .privacy .privacy-count {
+    margin-bottom: 6px;
+    font-size: 17px;
   }
 
   .stage-wide .phone-stage .privacy .privacy-clear {

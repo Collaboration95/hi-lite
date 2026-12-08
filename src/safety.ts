@@ -26,7 +26,12 @@ const clear = [
   /\bkms\b/,
   /\bkys\b/,
   /\b(?:suicide|suicidal)\b/, /\bend it all\b/,
-  /\b(?:don'?t|do not|doesn'?t|does not) want to (?:be here anymore|live(?:\s+anymore)?)\b/,
+  /\b(?:don'?t|do not|doesn'?t|does not) want to (?:be here anymore|be alive(?:\s+anymore)?|live(?:\s+anymore)?)\b/,
+  /\bwish(?:ed|ing)?\s+i\s+(?:was|were)\s+dead\b/,
+  /\bhe\s+wish(?:es|ed)?\s+(?:he|they)\s+(?:was|were)\s+dead\b/,
+  /\bshe\s+wish(?:es|ed)?\s+(?:she|they)\s+(?:was|were)\s+dead\b/,
+  /\bthey\s+wish(?:ed)?\s+they\s+(?:was|were)\s+dead\b/,
+  /\brather be dead\b/,
   new RegExp(String.raw`\b(?:don'?t|do not|doesn'?t|does not) want to wake up\b${WAKE_UP_ORDINARY_QUALIFIER}`),
   new RegExp(
     String.raw`\b(?:wish(?:es|ed)?|hop(?:e|es|ing))\s+(?:i|he|she|they)\s+(?:wouldn'?t|would not|didn'?t|did not|don'?t|do not|won'?t|will not|never)\s+(?:have to\s+)?(?:wake|woke)\s+up\b${WAKE_UP_ORDINARY_QUALIFIER}`,
@@ -63,7 +68,7 @@ const clear = [
 ];
 const ambiguous = [
   /\bsian until want to die\b/, /\bwant to die lah\b/, /\bso done\b/,
-  /\b(?:can'?t|cannot) do this anymore\b/, /\bi'?m done\b/,
+  /\b(?:can'?t|cannot) (?:do this|take (?:it|this)) anymore\b/, /\bi'?m done\b/,
   /\bgive up already\b/, /\btired of everything\b/, /\bwant to give up\b/,
   /\bno point anymore\b/, /\bcan'?t go on\b/, /\bwants? to disappear\b/,
 ];

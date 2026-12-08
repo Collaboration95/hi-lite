@@ -8,6 +8,11 @@
   overflow-x: hidden;
 }
 
+/* Keep the ?demo=1 corner badge clear of the rewrite header on bare phone viewports. */
+.stage-bare:has(.demo-tag) .screen.rewrite {
+  padding-top: max(36px, calc(env(safe-area-inset-top) + 18px));
+}
+
 .rewrite .rw-head {
   display: flex;
   align-items: flex-end;

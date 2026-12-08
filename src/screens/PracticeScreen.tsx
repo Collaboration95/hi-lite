@@ -752,6 +752,11 @@ export default function PracticeScreen({
               >
                 {safetyReturned ? 'good call. bring in a person, together.' : 'this one needs a person.'}
               </p>
+              {safetyReturned && (
+                <p className="pr-safety-debrief" data-testid="practice-safety-debrief">
+                  debrief: which trusted adult would you bring in, and why not promise to keep it secret?
+                </p>
+              )}
             </div>
 
             <div className="pr-cta-block">

@@ -359,6 +359,14 @@ try {
   await tid(page, 'screen-rewrite').waitFor(WAIT_OPTS);
   await page.evaluate(() => localStorage.removeItem('hilite.copies'));
   const consentBox = page.locator('[data-testid="screen-rewrite"] input[type="checkbox"]');
+  const consentLabelText = (await page.locator('[data-testid="screen-rewrite"] .rw-consent-label').textContent())?.trim();
+  const consentDescText = (await page.locator('[data-testid="screen-rewrite"] .rw-consent-desc').textContent())?.trim();
+  if (
+    consentLabelText !== 'save copy times on this device' ||
+    consentDescText !== 'only the time is saved, never your text.'
+  ) {
+    throw new Error(`unexpected rewrite consent copy: ${JSON.stringify({ consentLabelText, consentDescText })}`);
+  }
   await consentBox.check();
   if (!(await consentBox.isChecked())) throw new Error('consent checkbox did not toggle on');
   await tid(page, 'copy').click();
@@ -526,6 +534,10 @@ try {
   if (clearBtnLabel !== 'clear saved copy times and reset consent') {
     throw new Error(`unexpected privacy clear label: ${JSON.stringify(clearBtnLabel)}`);
   }
+  const countBeforeClear = (await tid(page, 'privacy-count').textContent())?.trim();
+  if (countBeforeClear !== 'copies saved on this phone: 1 (times only, no text)') {
+    throw new Error(`unexpected privacy count before clear: ${JSON.stringify(countBeforeClear)}`);
+  }
   await shot(page, '19-privacy');
 
   await tid(page, 'privacy-clear').click();
@@ -534,6 +546,10 @@ try {
     undefined,
     WAIT_OPTS,
   );
+  const countAfterClear = (await tid(page, 'privacy-count').textContent())?.trim();
+  if (countAfterClear !== 'copies saved on this phone: 0 (times only, no text)') {
+    throw new Error(`unexpected privacy count after clear: ${JSON.stringify(countAfterClear)}`);
+  }
   const remainingStorage = await page.evaluate(() => ({
     copies: localStorage.getItem('hilite.copies'),
     consent: localStorage.getItem('hilite.copyConsent'),
@@ -551,6 +567,10 @@ try {
   );
   await tid(page, 'privacy-entry').click();
   await tid(page, 'privacy').waitFor(WAIT_OPTS);
+  const countReopenedEmpty = (await tid(page, 'privacy-count').textContent())?.trim();
+  if (countReopenedEmpty !== 'copies saved on this phone: 0 (times only, no text)') {
+    throw new Error(`unexpected privacy count when empty: ${JSON.stringify(countReopenedEmpty)}`);
+  }
   await tid(page, 'privacy-close').click();
   await tid(page, 'screen-situation').waitFor(WAIT_OPTS);
 
@@ -857,6 +877,58 @@ try {
     ) {
       throw new Error(`390x690 long disclosure coach scroll check failed: ${JSON.stringify(shortScrollMetrics)}`);
     }
+
+    // Phone 390x690 & 390x844: ?demo=1 corner badge must not overlap/graze rewrite title or coach top elements
+    const assertDemoTagClear = async (targetPage, vpLabel) => {
+      const clearOf = (a, b, pad = 6) =>
+        a.right + pad <= b.left || b.right + pad <= a.left || a.bottom + pad <= b.top || b.bottom + pad <= a.top;
+
+      for (const chip of ['heavy', 'opened']) {
+        await targetPage.goto(`${BASE}?demo=1&screen=rewrite&chip=${chip}`);
+        await tid(targetPage, 'screen-rewrite').waitFor(WAIT_OPTS);
+        await tid(targetPage, 'demo-tag').waitFor(WAIT_OPTS);
+        const rwBoxes = await targetPage.evaluate(() => {
+          const rectOf = (sel) => {
+            const r = document.querySelector(sel)?.getBoundingClientRect();
+            return r ? { top: r.top, right: r.right, bottom: r.bottom, left: r.left } : null;
+          };
+          return {
+            demo: rectOf('[data-testid="demo-tag"]'),
+            title: rectOf('[data-testid="screen-rewrite"] h1'),
+          };
+        });
+        if (!rwBoxes.demo || !rwBoxes.title || !clearOf(rwBoxes.demo, rwBoxes.title)) {
+          throw new Error(`${vpLabel} ?demo=1 rewrite (${chip}) demo-tag overlaps/grazes title: ${JSON.stringify(rwBoxes)}`);
+        }
+
+        await targetPage.goto(`${BASE}?demo=1&screen=coach&chip=${chip}`);
+        await tid(targetPage, 'screen-coach').waitFor(WAIT_OPTS);
+        await tid(targetPage, 'demo-tag').waitFor(WAIT_OPTS);
+        const coachBoxes = await targetPage.evaluate(() => {
+          const rectOf = (sel) => {
+            const r = document.querySelector(sel)?.getBoundingClientRect();
+            return r ? { top: r.top, right: r.right, bottom: r.bottom, left: r.left } : null;
+          };
+          return {
+            demo: rectOf('[data-testid="demo-tag"]'),
+            caption: rectOf('[data-testid="coach-caption"]'),
+            paper: rectOf('.coach-paper'),
+          };
+        });
+        if (
+          !coachBoxes.demo ||
+          !coachBoxes.caption ||
+          !coachBoxes.paper ||
+          !clearOf(coachBoxes.demo, coachBoxes.caption) ||
+          !clearOf(coachBoxes.demo, coachBoxes.paper)
+        ) {
+          throw new Error(`${vpLabel} ?demo=1 coach (${chip}) demo-tag overlaps/grazes content: ${JSON.stringify(coachBoxes)}`);
+        }
+      }
+    };
+
+    await assertDemoTagClear(shortPage, '390x690');
+    await assertDemoTagClear(page, '390x844');
   } finally {
     await shortPhoneCtx.close();
   }
@@ -1276,6 +1348,26 @@ try {
   await assertBridge(page);
   await tid(page, 'bridge-close').click();
   await tid(page, 'practice-retry-checkin').waitFor(WAIT_OPTS);
+
+  // ---------- Practice safety drill: debrief line appears after returning from bridge to "good call" ----------
+  await page.goto(`${BASE}?demo=1&clean=1&practice=1`);
+  await tid(page, 'practice-card-safety-drill').click();
+  await tid(page, 'practice-safety-prompt').waitFor(WAIT_OPTS);
+  if (await tid(page, 'practice-safety-debrief').count()) {
+    throw new Error('practice safety debrief appeared before opening bridge');
+  }
+  await tid(page, 'practice-open-bridge').click();
+  await assertBridge(page);
+  await tid(page, 'bridge-close').click();
+  await tid(page, 'practice-safety-done').waitFor(WAIT_OPTS);
+  const drillDoneLine = (await tid(page, 'practice-safety-done').textContent())?.trim();
+  if (drillDoneLine !== 'good call. bring in a person, together.') {
+    throw new Error(`unexpected safety drill done line: ${JSON.stringify(drillDoneLine)}`);
+  }
+  const drillDebrief = (await tid(page, 'practice-safety-debrief').textContent())?.trim();
+  if (drillDebrief !== 'debrief: which trusted adult would you bring in, and why not promise to keep it secret?') {
+    throw new Error(`unexpected safety drill debrief line: ${JSON.stringify(drillDebrief)}`);
+  }
 
   // ---------- Desktop 1920x1080: coach + bridge ----------
   const wide = await browser.newContext({

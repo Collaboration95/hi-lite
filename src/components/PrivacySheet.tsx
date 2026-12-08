@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { clearLocalData } from '../metrics';
+import { clearLocalData, getCopies } from '../metrics';
 import TalkNow from './TalkNow';
 import '../styles/privacy.css';
 
@@ -19,6 +19,7 @@ interface Props {
 
 /** Privacy & about sheet. Prompt Fu style: cream, ink, thick outlines, plain short lines. */
 export default function PrivacySheet({ onClose, onTalk }: Props) {
+  const [copyCount, setCopyCount] = useState<number>(() => getCopies().length);
   const [cleared, setCleared] = useState(false);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const onCloseRef = useRef(onClose);
@@ -41,6 +42,7 @@ export default function PrivacySheet({ onClose, onTalk }: Props) {
 
   const handleClear = () => {
     clearLocalData();
+    setCopyCount(getCopies().length);
     setCleared(true);
   };
 
@@ -78,6 +80,9 @@ export default function PrivacySheet({ onClose, onTalk }: Props) {
       </div>
 
       <div className="privacy-actions">
+        <p className="privacy-count" data-testid="privacy-count">
+          copies saved on this phone: {copyCount} (times only, no text)
+        </p>
         <button
           type="button"
           className="btn btn-plain privacy-clear"
