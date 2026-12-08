@@ -1,0 +1,799 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Marker &amp; Beam · Hi-Lite Facilitator Card</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Titan+One&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #2b2350;
+      --ink-soft: #524b73;
+      --cream: #fff8ec;
+      --paper: #fffdf8;
+      --stage: #ede4d3;
+      --line: #d9cbb0;
+      --hl: #e4ff3a;
+      --calm: #e6e5ea;
+      --calm-2: #f6f6f8;
+      --calm-ink: #25213b;
+      --calm-soft: #484361;
+      --display: 'Titan One', 'Fredoka', system-ui, sans-serif;
+      --ui: 'Fredoka', ui-rounded, system-ui, sans-serif;
+    }
+
+    @page {
+      size: A4 portrait;
+      margin: 0;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--stage);
+      color: var(--ink);
+      font-family: var(--ui);
+      font-weight: 500;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, p, ol, ul {
+      margin: 0;
+    }
+
+    svg, img {
+      display: block;
+    }
+
+    /* ---------- Screen toolbar (hidden when printing) ---------- */
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 24px;
+      background: var(--cream);
+      border-bottom: 3px solid var(--ink);
+    }
+
+    .toolbar-title {
+      font-weight: 700;
+      font-size: 16px;
+      color: var(--ink);
+    }
+
+    .toolbar-sub {
+      font-weight: 500;
+      color: var(--ink-soft);
+      margin-left: 8px;
+    }
+
+    .toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .tool-link {
+      padding: 8px 14px;
+      border-radius: 12px;
+      border: 2.5px solid var(--ink);
+      background: var(--paper);
+      color: var(--ink);
+      font-weight: 600;
+      font-size: 15px;
+      text-decoration: none;
+      box-shadow: 0 3px 0 var(--ink);
+    }
+
+    .tool-btn {
+      padding: 8px 18px;
+      border-radius: 12px;
+      border: 2.5px solid var(--ink);
+      background: var(--hl);
+      color: var(--ink);
+      font-family: var(--ui);
+      font-weight: 700;
+      font-size: 15px;
+      cursor: pointer;
+      box-shadow: 0 3px 0 var(--ink);
+    }
+
+    .tool-btn:active,
+    .tool-link:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 var(--ink);
+    }
+
+    /* ---------- Sheet container ---------- */
+    .sheets {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 28px;
+      padding: 28px 16px 48px;
+    }
+
+    .sheet {
+      position: relative;
+      width: 210mm;
+      height: 297mm;
+      background: var(--cream);
+      border: 3px solid var(--ink);
+      border-radius: 14px;
+      box-shadow: 0 8px 0 var(--ink);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .sheet-p1 {
+      padding: 10mm 12mm 10mm;
+      gap: 4.5mm;
+    }
+
+    .sheet-p2 {
+      padding: 13mm 15mm 12mm;
+      gap: 6mm;
+    }
+
+    /* ---------- Shared header ---------- */
+    .sheet-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 6mm;
+    }
+
+    .head-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5mm;
+      min-width: 0;
+    }
+
+    .kicker {
+      display: inline-flex;
+      align-items: center;
+      align-self: flex-start;
+      padding: 1mm 3.2mm;
+      border-radius: 999px;
+      background: var(--paper);
+      border: 2px solid var(--ink);
+      font-size: 8.5pt;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink);
+    }
+
+    .sheet-title {
+      font-family: var(--display);
+      font-weight: 400;
+      font-size: 27pt;
+      line-height: 1.06;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+    }
+
+    .hl-mark {
+      background: var(--hl);
+      padding: 0 2mm;
+      border-radius: 6px;
+      box-decoration-break: clone;
+      -webkit-box-decoration-break: clone;
+    }
+
+    .sheet-sub {
+      font-size: 12pt;
+      font-weight: 600;
+      color: var(--ink-soft);
+    }
+
+    .corner-nib {
+      width: 25mm;
+      height: 25mm;
+      flex: none;
+      object-fit: contain;
+      margin-top: -1.5mm;
+    }
+
+    /* ---------- Page 1: Steps ---------- */
+    .steps-card {
+      background: var(--paper);
+      border: 2.8px solid var(--ink);
+      border-radius: 15px;
+      box-shadow: 0 4px 0 var(--ink);
+      padding: 3.8mm 4.5mm;
+    }
+
+    .steps-list {
+      list-style: none;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2.6mm;
+    }
+
+    .steps-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 3mm;
+      font-size: 10.6pt;
+      line-height: 1.36;
+      color: var(--ink);
+    }
+
+    .steps-list li > span:last-child {
+      padding-top: 0.5mm;
+    }
+
+    .step-badge {
+      width: 6.4mm;
+      height: 6.4mm;
+      flex: none;
+      border-radius: 50%;
+      border: 2.2px solid var(--ink);
+      background: var(--cream);
+      color: var(--ink);
+      font-family: var(--display);
+      font-size: 10pt;
+      display: grid;
+      place-items: center;
+    }
+
+    .step-badge.is-hl {
+      background: var(--hl);
+    }
+
+    .steps-list strong {
+      font-weight: 700;
+    }
+
+    /* ---------- Section eyebrow ---------- */
+    .eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 2mm;
+      font-size: 8.5pt;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+    }
+
+    .eyebrow svg {
+      width: 4.2mm;
+      height: 4.2mm;
+      flex: none;
+    }
+
+    /* ---------- Page 1: Fictional prompt cards ---------- */
+    .section-block {
+      display: flex;
+      flex-direction: column;
+      gap: 2mm;
+    }
+
+    .prompts-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4mm;
+    }
+
+    .prompt-card {
+      background: var(--paper);
+      border: 2.8px solid var(--ink);
+      border-radius: 14px;
+      box-shadow: 0 4px 0 var(--ink);
+      padding: 3.4mm 4.2mm 3.8mm;
+      display: flex;
+      flex-direction: column;
+      gap: 2mm;
+    }
+
+    .prompt-pill {
+      align-self: flex-start;
+      padding: 0.7mm 2.8mm;
+      border-radius: 999px;
+      border: 2px solid var(--ink);
+      background: var(--cream);
+      font-size: 8.8pt;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .prompt-pill.is-hl {
+      background: var(--hl);
+    }
+
+    .prompt-quote {
+      font-size: 12.6pt;
+      font-weight: 600;
+      line-height: 1.24;
+      color: var(--ink);
+    }
+
+    /* ---------- Page 1: Balance Beam diagram ---------- */
+    .beam-card {
+      background: var(--paper);
+      border: 2.8px solid var(--ink);
+      border-radius: 15px;
+      box-shadow: 0 4px 0 var(--ink);
+      padding: 3.2mm 4.5mm 3mm;
+    }
+
+    .beam-svg {
+      width: 100%;
+      height: auto;
+    }
+
+    /* ---------- Page 1: Cut-out 8 move cards ---------- */
+    .cut-section {
+      display: flex;
+      flex-direction: column;
+      gap: 2mm;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .cut-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: repeat(4, 1fr);
+      flex: 1;
+      border-top: 1.8px dashed var(--ink);
+      border-left: 1.8px dashed var(--ink);
+    }
+
+    .cut-cell {
+      border-right: 1.8px dashed var(--ink);
+      border-bottom: 1.8px dashed var(--ink);
+      padding: 2.6mm 3mm;
+      display: flex;
+      align-items: stretch;
+    }
+
+    .move-card {
+      width: 100%;
+      background: var(--paper);
+      border: 2.5px solid var(--ink);
+      border-radius: 12px;
+      box-shadow: 0 3px 0 var(--ink);
+      padding: 2.6mm 3.4mm 2.6mm 4mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 0.9mm;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .move-card::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 2.2mm;
+      background: var(--hl);
+      border-right: 2px solid var(--ink);
+    }
+
+    .move-title {
+      font-family: var(--display);
+      font-weight: 400;
+      font-size: 12.8pt;
+      line-height: 1.12;
+      color: var(--ink);
+      padding-left: 1.4mm;
+    }
+
+    .move-line {
+      font-size: 9.8pt;
+      font-weight: 500;
+      line-height: 1.24;
+      color: var(--ink-soft);
+      padding-left: 1.4mm;
+    }
+
+    /* ---------- Page 2: Hero QR ---------- */
+    .qr-hero {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5.5mm;
+      margin: auto 0;
+    }
+
+    .qr-frame {
+      background: var(--paper);
+      border: 3.2px solid var(--ink);
+      border-radius: 22px;
+      box-shadow: 0 6px 0 var(--ink);
+      padding: 6mm 6mm 5mm;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3.5mm;
+    }
+
+    .qr-svg {
+      width: 86mm;
+      height: 86mm;
+      border-radius: 8px;
+      border: 2px solid var(--line);
+    }
+
+    .qr-url {
+      padding: 1.4mm 4mm;
+      border-radius: 999px;
+      background: var(--cream);
+      border: 2px solid var(--ink);
+      font-size: 11pt;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      color: var(--ink);
+    }
+
+    .qr-tagline {
+      text-align: center;
+      font-size: 16.5pt;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--ink);
+    }
+
+    /* ---------- Page 2: Safety box (grey, matte, still, plain) ---------- */
+    .safety-box {
+      background: var(--calm);
+      border: 2.8px solid var(--calm-ink);
+      border-radius: 16px;
+      padding: 5.8mm 6.5mm;
+      color: var(--calm-ink);
+      display: flex;
+      flex-direction: column;
+      gap: 3.6mm;
+    }
+
+    .nowrap {
+      white-space: nowrap;
+    }
+
+    .safety-top {
+      display: flex;
+      align-items: center;
+      gap: 4mm;
+    }
+
+    .safety-nib {
+      width: 17mm;
+      height: 17mm;
+      flex: none;
+      object-fit: contain;
+    }
+
+    .safety-heading {
+      font-size: 14.5pt;
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--calm-ink);
+    }
+
+    .safety-995 {
+      background: var(--calm-ink);
+      color: #ffffff;
+      border-radius: 11px;
+      padding: 3mm 4.5mm;
+      font-size: 13.5pt;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+
+    .safety-lines {
+      background: var(--calm-2);
+      border: 2px solid var(--calm-ink);
+      border-radius: 11px;
+      padding: 3.4mm 4.5mm;
+      font-size: 11.4pt;
+      font-weight: 600;
+      line-height: 1.45;
+      color: var(--calm-ink);
+    }
+
+    .safety-adult {
+      font-size: 11.8pt;
+      font-weight: 700;
+      line-height: 1.35;
+      color: var(--calm-ink);
+    }
+
+    /* ---------- Page 2: Footer ---------- */
+    .card-footer {
+      padding-top: 3.5mm;
+      border-top: 2px solid var(--line);
+      text-align: center;
+      font-size: 10pt;
+      font-weight: 500;
+      color: var(--ink-soft);
+    }
+
+    /* ---------- Responsive screen fallback ---------- */
+    @media screen and (max-width: 840px) {
+      .toolbar {
+        flex-wrap: wrap;
+        padding: 10px 14px;
+      }
+      .sheets {
+        padding: 14px 10px 32px;
+        gap: 18px;
+      }
+      .sheet {
+        width: 100%;
+        height: auto;
+        min-height: 0;
+      }
+      .sheet-p1,
+      .sheet-p2 {
+        padding: 18px 16px;
+        gap: 14px;
+      }
+      .prompts-grid,
+      .cut-grid {
+        grid-template-columns: 1fr;
+      }
+      .qr-svg {
+        width: 240px;
+        height: 240px;
+      }
+    }
+
+    /* ---------- Print rules: exact 2 A4 portrait pages ---------- */
+    @media print {
+      html, body {
+        background: var(--cream);
+      }
+
+      .toolbar {
+        display: none !important;
+      }
+
+      .sheets {
+        display: block;
+        padding: 0;
+        gap: 0;
+      }
+
+      .sheet {
+        width: 210mm;
+        height: 297mm;
+        margin: 0;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+        page-break-after: always;
+        break-after: page;
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+
+      .sheet:last-of-type {
+        page-break-after: auto;
+        break-after: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="toolbar" aria-label="Print controls">
+    <div>
+      <span class="toolbar-title">Marker &amp; Beam</span>
+      <span class="toolbar-sub">Facilitator card · A4, 2 pages</span>
+    </div>
+    <div class="toolbar-actions">
+      <a class="tool-link" href="/">← Open Hi-Lite</a>
+      <button class="tool-btn" type="button" onclick="window.print()">Print / Save PDF</button>
+    </div>
+  </header>
+
+  <main class="sheets">
+    <!-- ==================== PAGE 1 ==================== -->
+    <section class="sheet sheet-p1" aria-label="Page 1: Marker and Beam table game">
+      <div class="sheet-head">
+        <div class="head-copy">
+          <span class="kicker">Hi-Lite · Facilitator card</span>
+          <h1 class="sheet-title"><span class="hl-mark">Marker</span> &amp; Beam</h1>
+          <p class="sheet-sub">20 min table game</p>
+        </div>
+        <img class="corner-nib" src="card/nib-sweep.svg" alt="Nib the highlighter sweeping a lime marker streak" />
+      </div>
+
+      <div class="steps-card" aria-label="How to play">
+        <ol class="steps-list">
+          <li>
+            <span class="step-badge" aria-hidden="true">1</span>
+            <span>Read a fictional text aloud.</span>
+          </li>
+          <li>
+            <span class="step-badge" aria-hidden="true">2</span>
+            <span>Each person writes a reply on a sticky note.</span>
+          </li>
+          <li>
+            <span class="step-badge is-hl" aria-hidden="true">3</span>
+            <span>Swap notes: one person is the <strong>Marker</strong> — circle one phrase and pick one move card; then the <strong>Beam</strong> — place the note on <strong>Avoid · Equal teammate · Pity</strong>, and rewrite it in your own words until it sits level.</span>
+          </li>
+        </ol>
+      </div>
+
+      <div class="section-block" aria-label="Fictional prompt cards">
+        <p class="eyebrow">Fictional prompt cards · read aloud</p>
+        <div class="prompts-grid">
+          <article class="prompt-card">
+            <span class="prompt-pill is-hl">heavy text</span>
+            <p class="prompt-quote">“honestly I'm so done lol”</p>
+          </article>
+          <article class="prompt-card">
+            <span class="prompt-pill">they opened up</span>
+            <p class="prompt-quote">“actually I've been seeing a psychiatrist”</p>
+          </article>
+        </div>
+      </div>
+
+      <div class="section-block" aria-label="Balance Beam diagram">
+        <p class="eyebrow">The Beam · place the sticky note until it sits level</p>
+        <div class="beam-card">
+          <svg class="beam-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 118" role="img" aria-label="Balance beam diagram: avoid to the left, equal teammate level in the middle, pity to the right">
+            <!-- Ground shadow line -->
+            <line x1="278" y1="109" x2="402" y2="109" stroke="#d9cbb0" stroke-width="4" stroke-linecap="round" />
+
+            <!-- Fulcrum triangle -->
+            <polygon points="318,107 340,73 362,107" fill="#fff8ec" stroke="#2b2350" stroke-width="4" stroke-linejoin="round" />
+
+            <!-- Level beam bar -->
+            <line x1="88" y1="70" x2="592" y2="70" stroke="#2b2350" stroke-width="7.5" stroke-linecap="round" />
+
+            <!-- End knobs & center pivot -->
+            <circle cx="88" cy="70" r="9.5" fill="#fffdf8" stroke="#2b2350" stroke-width="4" />
+            <circle cx="592" cy="70" r="9.5" fill="#fffdf8" stroke="#2b2350" stroke-width="4" />
+            <circle cx="340" cy="70" r="9.5" fill="#e4ff3a" stroke="#2b2350" stroke-width="4" />
+
+            <!-- Directional arrows along the beam -->
+            <g fill="none" stroke="#524b73" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="236" y1="29" x2="154" y2="29" />
+              <polyline points="164,21 153,29 164,37" />
+              <line x1="444" y1="29" x2="526" y2="29" />
+              <polyline points="516,21 527,29 516,37" />
+            </g>
+
+            <!-- Left zone: avoid -->
+            <rect x="26" y="11" width="112" height="36" rx="12" fill="#fff8ec" stroke="#2b2350" stroke-width="3" />
+            <text x="82" y="35" text-anchor="middle" font-family="'Fredoka', system-ui, sans-serif" font-size="18" font-weight="700" fill="#2b2350">avoid</text>
+
+            <!-- Center goal pill: equal teammate -->
+            <rect x="250" y="12" width="180" height="38" rx="13" fill="#2b2350" />
+            <rect x="250" y="8" width="180" height="38" rx="13" fill="#e4ff3a" stroke="#2b2350" stroke-width="3.2" />
+            <text x="340" y="33" text-anchor="middle" font-family="'Fredoka', system-ui, sans-serif" font-size="18.5" font-weight="700" fill="#2b2350">equal teammate</text>
+
+            <!-- Right zone: pity -->
+            <rect x="542" y="11" width="112" height="36" rx="12" fill="#fff8ec" stroke="#2b2350" stroke-width="3" />
+            <text x="598" y="35" text-anchor="middle" font-family="'Fredoka', system-ui, sans-serif" font-size="18" font-weight="700" fill="#2b2350">pity</text>
+          </svg>
+        </div>
+      </div>
+
+      <div class="cut-section" aria-label="Cut-out move cards">
+        <p class="eyebrow">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#524b73" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="6" cy="6" r="3" />
+            <circle cx="6" cy="18" r="3" />
+            <line x1="20" y1="4" x2="8.12" y2="15.88" />
+            <line x1="14.47" y1="14.48" x2="20" y2="20" />
+            <line x1="8.12" y1="8.12" x2="12" y2="12" />
+          </svg>
+          <span>Cut out · 8 move cards</span>
+        </p>
+        <div class="cut-grid">
+          <div class="cut-cell">
+            <article class="move-card">
+              <h2 class="move-title">name the weight</h2>
+              <p class="move-line">say what sounds hard, first</p>
+            </article>
+          </div>
+          <div class="cut-cell">
+            <article class="move-card">
+              <h2 class="move-title">say what you hear</h2>
+              <p class="move-line">echo what you heard</p>
+            </article>
+          </div>
+          <div class="cut-cell">
+            <article class="move-card">
+              <h2 class="move-title">ask one thing</h2>
+              <p class="move-line">one open question, then wait</p>
+            </article>
+          </div>
+          <div class="cut-cell">
+            <article class="move-card">
+              <h2 class="move-title">don't fix yet</h2>
+              <p class="move-line">ask before you fix</p>
+            </article>
+          </div>
+          <div class="cut-cell">
+            <article class="move-card">
+              <h2 class="move-title">offer to stay</h2>
+              <p class="move-line">say you're here now</p>
+            </article>
+          </div>
+          <div class="cut-cell">
+            <article class="move-card">
+              <h2 class="move-title">drop the 'at least'</h2>
+              <p class="move-line">skip the silver lining</p>
+            </article>
+          </div>
+          <div class="cut-cell">
+            <article class="move-card">
+              <h2 class="move-title">offer choice, not pity</h2>
+              <p class="move-line">let them choose what help they want</p>
+            </article>
+          </div>
+          <div class="cut-cell">
+            <article class="move-card">
+              <h2 class="move-title">keep them in</h2>
+              <p class="move-line">thank them, then carry on as normal</p>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 2 ==================== -->
+    <section class="sheet sheet-p2" aria-label="Page 2: Scan to try Hi-Lite and safety help">
+      <div class="sheet-head">
+        <div class="head-copy">
+          <span class="kicker">Hi-Lite · Pocket reply coach</span>
+          <h1 class="sheet-title">Scan to try <span class="hl-mark">Hi-Lite</span></h1>
+        </div>
+        <img class="corner-nib" src="card/nib-happy.svg" alt="Nib the highlighter nodding happily" />
+      </div>
+
+      <div class="qr-hero">
+        <div class="qr-frame">
+          <!-- QR:START -->
+<svg class="qr-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 37 37" shape-rendering="crispEdges" role="img" aria-label="QR code for https://54-251-104-130.sslip.io/">
+  <rect width="37" height="37" fill="#ffffff" />
+  <path fill="#2b2350" d="M4 4h7v1h-7zM13 4h1v1h-1zM16 4h4v1h-4zM21 4h3v1h-3zM26 4h7v1h-7zM4 5h1v1h-1zM10 5h1v1h-1zM14 5h2v1h-2zM17 5h5v1h-5zM26 5h1v1h-1zM32 5h1v1h-1zM4 6h1v1h-1zM6 6h3v1h-3zM10 6h1v1h-1zM12 6h2v1h-2zM16 6h2v1h-2zM19 6h1v1h-1zM22 6h1v1h-1zM26 6h1v1h-1zM28 6h3v1h-3zM32 6h1v1h-1zM4 7h1v1h-1zM6 7h3v1h-3zM10 7h1v1h-1zM12 7h3v1h-3zM18 7h2v1h-2zM21 7h1v1h-1zM24 7h1v1h-1zM26 7h1v1h-1zM28 7h3v1h-3zM32 7h1v1h-1zM4 8h1v1h-1zM6 8h3v1h-3zM10 8h1v1h-1zM12 8h5v1h-5zM19 8h2v1h-2zM23 8h1v1h-1zM26 8h1v1h-1zM28 8h3v1h-3zM32 8h1v1h-1zM4 9h1v1h-1zM10 9h1v1h-1zM12 9h2v1h-2zM15 9h2v1h-2zM21 9h2v1h-2zM24 9h1v1h-1zM26 9h1v1h-1zM32 9h1v1h-1zM4 10h7v1h-7zM12 10h1v1h-1zM14 10h1v1h-1zM16 10h1v1h-1zM18 10h1v1h-1zM20 10h1v1h-1zM22 10h1v1h-1zM24 10h1v1h-1zM26 10h7v1h-7zM12 11h1v1h-1zM16 11h1v1h-1zM18 11h1v1h-1zM20 11h1v1h-1zM23 11h1v1h-1zM4 12h1v1h-1zM6 12h5v1h-5zM13 12h1v1h-1zM16 12h1v1h-1zM20 12h2v1h-2zM24 12h1v1h-1zM26 12h5v1h-5zM6 13h2v1h-2zM11 13h1v1h-1zM13 13h2v1h-2zM17 13h3v1h-3zM23 13h1v1h-1zM26 13h1v1h-1zM28 13h1v1h-1zM32 13h1v1h-1zM4 14h1v1h-1zM6 14h3v1h-3zM10 14h2v1h-2zM14 14h1v1h-1zM17 14h6v1h-6zM24 14h1v1h-1zM11 15h1v1h-1zM15 15h1v1h-1zM17 15h1v1h-1zM19 15h1v1h-1zM28 15h2v1h-2zM31 15h1v1h-1zM4 16h3v1h-3zM8 16h6v1h-6zM18 16h2v1h-2zM21 16h1v1h-1zM24 16h2v1h-2zM27 16h1v1h-1zM29 16h2v1h-2zM4 17h1v1h-1zM8 17h2v1h-2zM13 17h4v1h-4zM19 17h5v1h-5zM26 17h1v1h-1zM28 17h1v1h-1zM32 17h1v1h-1zM5 18h2v1h-2zM10 18h4v1h-4zM16 18h1v1h-1zM24 18h2v1h-2zM27 18h4v1h-4zM4 19h2v1h-2zM7 19h1v1h-1zM9 19h1v1h-1zM11 19h1v1h-1zM18 19h1v1h-1zM20 19h1v1h-1zM22 19h1v1h-1zM24 19h1v1h-1zM27 19h1v1h-1zM31 19h1v1h-1zM7 20h1v1h-1zM9 20h6v1h-6zM21 20h1v1h-1zM23 20h1v1h-1zM25 20h1v1h-1zM29 20h2v1h-2zM4 21h3v1h-3zM8 21h1v1h-1zM12 21h1v1h-1zM15 21h1v1h-1zM17 21h3v1h-3zM21 21h3v1h-3zM25 21h2v1h-2zM28 21h1v1h-1zM30 21h1v1h-1zM32 21h1v1h-1zM4 22h1v1h-1zM8 22h13v1h-13zM22 22h1v1h-1zM26 22h1v1h-1zM28 22h1v1h-1zM30 22h1v1h-1zM4 23h1v1h-1zM7 23h2v1h-2zM11 23h2v1h-2zM15 23h1v1h-1zM17 23h1v1h-1zM20 23h1v1h-1zM24 23h1v1h-1zM27 23h2v1h-2zM31 23h1v1h-1zM4 24h1v1h-1zM7 24h4v1h-4zM12 24h1v1h-1zM14 24h2v1h-2zM18 24h1v1h-1zM21 24h1v1h-1zM24 24h5v1h-5zM30 24h3v1h-3zM12 25h2v1h-2zM23 25h2v1h-2zM28 25h5v1h-5zM4 26h7v1h-7zM13 26h1v1h-1zM16 26h1v1h-1zM19 26h2v1h-2zM22 26h3v1h-3zM26 26h1v1h-1zM28 26h3v1h-3zM4 27h1v1h-1zM10 27h1v1h-1zM12 27h1v1h-1zM14 27h2v1h-2zM18 27h1v1h-1zM20 27h1v1h-1zM22 27h1v1h-1zM24 27h1v1h-1zM28 27h1v1h-1zM31 27h1v1h-1zM4 28h1v1h-1zM6 28h3v1h-3zM10 28h1v1h-1zM12 28h5v1h-5zM21 28h2v1h-2zM24 28h5v1h-5zM30 28h2v1h-2zM4 29h1v1h-1zM6 29h3v1h-3zM10 29h1v1h-1zM12 29h1v1h-1zM15 29h4v1h-4zM20 29h3v1h-3zM25 29h1v1h-1zM27 29h1v1h-1zM29 29h4v1h-4zM4 30h1v1h-1zM6 30h3v1h-3zM10 30h1v1h-1zM12 30h1v1h-1zM18 30h4v1h-4zM26 30h1v1h-1zM28 30h4v1h-4zM4 31h1v1h-1zM10 31h1v1h-1zM13 31h4v1h-4zM19 31h1v1h-1zM22 31h4v1h-4zM27 31h2v1h-2zM31 31h1v1h-1zM4 32h7v1h-7zM12 32h1v1h-1zM17 32h2v1h-2zM21 32h1v1h-1zM27 32h4v1h-4z" />
+</svg>
+<!-- QR:END -->
+          <span class="qr-url">https://54-251-104-130.sslip.io/</span>
+        </div>
+        <p class="qr-tagline">their text stays out. your words, not mine.</p>
+      </div>
+
+      <aside class="safety-box" aria-label="Safety and crisis help">
+        <div class="safety-top">
+          <img class="safety-nib" src="card/nib-capped.svg" alt="Nib the highlighter capped in calm grey" />
+          <h2 class="safety-heading">Worried someone may be unsafe?</h2>
+        </div>
+        <p class="safety-995">Danger now: call 995.</p>
+        <p class="safety-lines">SOS 1767 (24/7) · SOS CareText WhatsApp 9151 1767 · <span class="nowrap">mindline 1771 (24/7, WhatsApp +65 6669 1771).</span></p>
+        <p class="safety-adult">Bring in a trusted adult, even if they say no.</p>
+      </aside>
+
+      <footer class="card-footer">
+        Fictional scenarios. Not therapy. Draft wording pending practitioner review.
+      </footer>
+    </section>
+  </main>
+</body>
+</html>
