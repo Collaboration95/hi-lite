@@ -10,6 +10,8 @@ export interface BeamProps {
   size?: 'lg' | 'sm';
   /** Renders a 52 px Nib standing at the pivot that leans with the plank and nods once on levelling to 'equal'. */
   nib?: boolean;
+  /** Calm/ambiguous check-in mode: neutral Nib face, no animation. */
+  calm?: boolean;
   /** Optional custom rider on top of the pivoting plank (overrides `nib`). */
   children?: ReactNode;
 }
@@ -31,23 +33,34 @@ function prefersReducedMotion(): boolean {
   );
 }
 
-export default function Beam({ zone, animate = true, size = 'lg', nib = false, children }: BeamProps) {
+export default function Beam({ zone, animate = true, size = 'lg', nib = false, calm = false, children }: BeamProps) {
   const prevZone = useRef<BeamZone | null>(zone);
+  const [settledZone, setSettledZone] = useState<BeamZone | null>(zone);
   const [nodding, setNodding] = useState(false);
+
+  const reduced = prefersReducedMotion();
+  const canAnimate = animate && !reduced && !calm;
 
   useEffect(() => {
     const prev = prevZone.current;
     prevZone.current = zone;
 
-    if (zone !== 'equal') {
+    if (!canAnimate) {
+      setSettledZone(zone);
       setNodding(false);
       return;
     }
 
-    if (prev !== 'equal' && animate && !prefersReducedMotion()) {
+    if (prev === zone) return;
+
+    // Levelling to 'equal': plank rotates to 0° over 500 ms while previous label/pose hold;
+    // clack, active-label switch and Nib's single nod land on the exact same frame at 500 ms.
+    if (zone === 'equal') {
+      setNodding(false);
       let nodEnd: number | undefined;
       const land = window.setTimeout(() => {
         clack();
+        setSettledZone('equal');
         setNodding(true);
         nodEnd = window.setTimeout(() => setNodding(false), NOD_MS);
       }, LEVEL_MS);
@@ -56,16 +69,27 @@ export default function Beam({ zone, animate = true, size = 'lg', nib = false, c
         if (nodEnd !== undefined) window.clearTimeout(nodEnd);
       };
     }
-  }, [zone, animate]);
 
-  const zoneKey = zone ?? 'neutral';
-  const nibPose: Pose = zone === 'equal' ? 'nod' : zone === 'avoid' || zone === 'pity' ? 'tilt' : 'ready';
+    setNodding(false);
+    setSettledZone(zone);
+  }, [zone, canAnimate]);
+
+  const targetKey = zone ?? 'neutral';
+  const displayZone: BeamZone | null = canAnimate ? settledZone : zone;
+  const displayKey = displayZone ?? 'neutral';
+  const nibPose: Pose = calm
+    ? 'calm'
+    : displayZone === 'equal'
+      ? 'nod'
+      : displayZone === 'avoid' || displayZone === 'pity'
+        ? 'tilt'
+        : 'ready';
 
   const cls = [
     'beam',
     `beam-${size}`,
-    `beam-zone-${zoneKey}`,
-    animate ? 'beam-anim' : 'beam-static',
+    `beam-zone-${targetKey}`,
+    canAnimate ? 'beam-anim' : 'beam-static',
     children ? 'beam-has-rider' : '',
     !children && nib ? 'beam-has-nib' : '',
   ]
@@ -76,23 +100,27 @@ export default function Beam({ zone, animate = true, size = 'lg', nib = false, c
     <div
       className={cls}
       data-testid="beam"
-      data-zone={zoneKey}
+      data-zone={displayKey}
       role="img"
-      aria-label={`Balance beam: ${zone ? ZONE_LABEL[zone] : 'neutral'}`}
+      aria-label={`Balance beam: ${displayZone ? ZONE_LABEL[displayZone] : 'neutral'}`}
     >
       <div className="beam-stage">
         <div className="beam-arm">
           {children ? (
             <div className="beam-rider">{children}</div>
-          ) : nib ? (
-            <div className="beam-nib-wrap">
-              <Mascot pose={nibPose} className={`beam-nib${nodding ? ' is-level-nod' : ''}`} />
+          ) : (
+            <div className={`beam-nib-wrap${nib ? '' : ' is-empty'}`} aria-hidden={!nib || undefined}>
+              {nib ? (
+                <Mascot pose={nibPose} className={`beam-nib${nodding ? ' is-level-nod' : ''}`} />
+              ) : (
+                <div className="beam-nib-spacer" />
+              )}
             </div>
-          ) : null}
+          )}
           <div className="beam-plank" aria-hidden="true">
-            <span className={`beam-knob beam-knob-l${zone === 'avoid' ? ' is-lit' : ''}`} />
+            <span className={`beam-knob beam-knob-l${displayZone === 'avoid' ? ' is-lit' : ''}`} />
             <span className="beam-pivot-pin" />
-            <span className={`beam-knob beam-knob-r${zone === 'pity' ? ' is-lit' : ''}`} />
+            <span className={`beam-knob beam-knob-r${displayZone === 'pity' ? ' is-lit' : ''}`} />
           </div>
         </div>
 
@@ -104,11 +132,11 @@ export default function Beam({ zone, animate = true, size = 'lg', nib = false, c
       </div>
 
       <div className="beam-labels" aria-hidden="true">
-        <span className={`beam-tag beam-tag-left${zone === 'avoid' ? ' is-active' : ''}`}>avoid</span>
-        <span className={`beam-tag beam-tag-center${zone === 'equal' ? ' is-active' : ''}`}>
+        <span className={`beam-tag beam-tag-left${displayZone === 'avoid' ? ' is-active' : ''}`}>avoid</span>
+        <span className={`beam-tag beam-tag-center${displayZone === 'equal' ? ' is-active' : ''}`}>
           ← equal teammate →
         </span>
-        <span className={`beam-tag beam-tag-right${zone === 'pity' ? ' is-active' : ''}`}>pity</span>
+        <span className={`beam-tag beam-tag-right${displayZone === 'pity' ? ' is-active' : ''}`}>pity</span>
       </div>
     </div>
   );

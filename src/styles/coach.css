@@ -39,6 +39,18 @@
   margin-top: 24px;
 }
 
+.coach-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 .coach-paper-text {
   position: relative;
   z-index: 6;
@@ -50,24 +62,36 @@
   color: var(--ink, #2b2350);
   white-space: pre-wrap;
   overflow-wrap: break-word;
+  border-radius: 8px;
 }
 
-/* Crisp paper knockout around non-highlighted letters during sweep so lower lines read cleanly above Nib. */
-.coach[data-phase='sweep'] .coach-paper-text {
-  paint-order: stroke fill;
-  -webkit-text-stroke: 4px var(--paper, #fffdf8);
+.coach-paper-text:focus {
+  outline: none;
 }
 
-.coach[data-phase='sweep'] .coach-hl-span {
-  -webkit-text-stroke: 0;
+.coach-base-probe {
+  display: inline-block;
+  width: 0;
+  height: 0;
+  vertical-align: baseline;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* Reserve a clear 44 px lane under every marked line before animation starts so Nib never crosses text. */
+.coach-lane-strut {
+  display: inline-block;
+  width: 0;
+  height: 44px;
+  vertical-align: -44px;
+  pointer-events: none;
 }
 
 .coach-hl-bar {
   position: absolute;
   z-index: 1;
   background: var(--hl, #e4ff3a);
-  border-radius: 5px 9px 6px 10px;
-  transform: rotate(-0.6deg);
+  border-radius: 5px 6px 5px 6px;
   transform-origin: left center;
 }
 
@@ -122,6 +146,11 @@
 
 .coach-loading-mascot {
   width: 104px;
+}
+
+.coach.coach-loading .pose-ready .m-body,
+.coach.coach-loading .coach-loading-mascot {
+  animation: none;
 }
 
 .coach-move-card {
@@ -196,10 +225,19 @@
   z-index: 2;
   width: 96px;
   height: 104px;
-  margin-top: -16px;
+  margin-top: 8px;
+}
+
+/* Nib holds the move card's lower-right edge with one hand overlapping by ~12 px. */
+.coach-slot.coach-nib-holding {
+  align-self: flex-end;
+  margin-right: 12px;
+  margin-top: -9px;
 }
 
 .coach-card-stage.is-dismissed .coach-slot {
+  align-self: center;
+  margin-right: 0;
   margin-top: 0;
 }
 
@@ -223,14 +261,19 @@
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  margin-top: 8px;
+  margin-top: 12px;
   position: relative;
   z-index: 2;
   visibility: hidden;
 }
 
 .coach-beam-mode .coach-cta-wrap {
-  margin-top: 14px;
+  margin-top: 20px;
+}
+
+.coach.coach-dismissed .coach-cta-wrap,
+.coach.coach-beam-mode.coach-dismissed .coach-cta-wrap {
+  margin-top: 24px;
 }
 
 .coach-cta-wrap.is-up {
@@ -309,16 +352,30 @@
 }
 
 .coach.coach-calm .coach-cta-btn {
+  margin-top: 0;
+}
+
+.coach.coach-calm .coach-nib-line + .coach-cta-btn {
   margin-top: 14px;
 }
 
 .coach.coach-calm .pose-ready .m-body,
+.coach.coach-calm .pose-calm .m-body,
 .coach.coach-calm .coach-slot-mascot {
   animation: none;
 }
 
 .coach-cta-btn {
-  margin-top: 20px;
+  margin-top: 0;
+}
+
+.coach-nib-line + .coach-cta-btn {
+  margin-top: 14px;
+}
+
+.coach-secondary-btn {
+  margin-top: 6px;
+  min-height: 44px;
 }
 
 .coach-footer {
@@ -399,7 +456,7 @@
 }
 
 .beam.beam-anim .beam-arm {
-  transition: transform 500ms cubic-bezier(0.22, 1.06, 0.36, 1);
+  transition: transform 500ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .beam.beam-zone-neutral .beam-arm,
@@ -423,18 +480,27 @@
   justify-content: center;
 }
 
+.beam-nib-spacer {
+  width: 100%;
+  aspect-ratio: 140 / 150;
+}
+
 .beam-nib {
   width: 52px;
   transform-origin: 50% 100%;
 }
 
-.beam-zone-avoid .beam-nib {
+.beam-nib .m-shadow {
+  display: none;
+}
+
+.beam[data-zone='avoid'] .beam-nib {
   transform: scaleX(-1);
 }
 
 .beam-nib.is-level-nod .m-body {
-  transform-origin: 70px 138px;
-  animation: beam-nib-nod 250ms ease-in-out 1;
+  transform-origin: 70px 128px;
+  animation: beam-nib-nod 260ms ease-in-out 1;
 }
 
 /* Optional custom children rider */
@@ -595,6 +661,8 @@
   animation: coach-puff 0.64s ease-out both;
 }
 
+.pose-calm,
+.pose-calm *,
 .pose-capped,
 .pose-capped * {
   animation: none !important;
@@ -604,10 +672,10 @@
 /* ---------- keyframes ---------- */
 @keyframes coach-hl-draw {
   from {
-    transform: rotate(-0.6deg) scaleX(0);
+    transform: scaleX(0);
   }
   to {
-    transform: rotate(-0.6deg) scaleX(1);
+    transform: scaleX(1);
   }
 }
 
@@ -649,10 +717,10 @@
 @keyframes beam-nib-nod {
   0%,
   100% {
-    transform: translateY(0) rotate(0deg);
+    transform: rotate(0deg) scaleY(1);
   }
   45% {
-    transform: translateY(4px) rotate(3deg);
+    transform: rotate(4deg) scaleY(0.95);
   }
 }
 
