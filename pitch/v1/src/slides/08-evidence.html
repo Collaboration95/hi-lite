@@ -1,29 +1,32 @@
-<!-- 8 · Evidence. Large 19.6% sticker (feedback while writing) beside the Teen MHFA card (intentions up, measured
-     helping not significantly better). An ink bracket joins the two cards and drops an arrow onto "so the cue sits at
-     the reply". Arrival (all in by 0.3 s): 19.6 pops in whole, the MHFA card settles back, the bracket draws. -->
+<!-- 8 · Evidence, in the spoken order and on slide 7's timeline: the faded Teen MHFA card on the left is "before"
+     (intentions up, measured helping not significantly better); the 19.6% hero on the right is "during" (feedback
+     while writing). An ink bracket joins them and drops onto the conclusion, which says the pilot tests it.
+     Arrival (all in by 0.3 s): both cards land, the bracket draws. -->
 <section class="slide" id="s8">
   <h2>Feedback while writing made replies more empathic.</h2>
   <div class="pair">
-    <div class="stk hero pop" style="--t:0">
-      <div class="big">19.6%</div>
-      <p class="lab">more empathy in replies</p>
-      <p class="cap">feedback + suggested rewrites</p>
-      <p class="cite">300 TalkLife peer supporters · Sharma 2023</p>
-    </div>
     <div class="stk faded">
+      <span class="chip when">before</span>
       <p class="t">Teen MHFA</p>
       <p class="r"><b>intended responses</b> up</p>
       <p class="r"><b>measured helping</b> not significantly better at 12 months</p>
       <p class="cite">Hart 2022</p>
     </div>
+    <div class="stk hero pop" style="--t:0">
+      <span class="chip when now">during</span>
+      <div class="big">19.6%</div>
+      <p class="lab">more empathy in replies</p>
+      <p class="cap">feedback + suggested rewrites</p>
+      <p class="cite">300 TalkLife peer supporters · Sharma 2023</p>
+    </div>
   </div>
-  <svg class="bracket" viewBox="0 0 1920 120" aria-hidden="true"><path class="draw" style="--t:.04;--d:.22s" d="M610 4 V44 H1430 V4 M1020 44 V104 M1004 88 L1020 106 L1036 88"/></svg>
-  <p class="so" data-enter style="--t:0">so the cue sits at the reply</p>
+  <svg class="bracket" viewBox="0 0 1920 120" aria-hidden="true"><path class="draw" style="--t:.04;--d:.22s" d="M490 4 V44 H1310 V4 M900 44 V104 M884 88 L900 106 L916 88"/></svg>
+  <p class="so" data-enter style="--t:0">so the cue sits at the reply · our pilot tests it</p>
   <aside class="notes"><b>Say</b>Why the moment? In Hart's teen Mental Health First Aid trial, students' intended responses improved, but measured peer helping didn't significantly improve at twelve months. In the HAILEY trial with 300 peer supporters, feedback on their own drafts was linked to 19.6% more empathy in replies. Our single cue for young people is untested, and that's what the pilot checks.<b>Do</b>Done by 3:30.</aside>
 </section>
 
 <style>
-#s8{--sh:#073c40;--field:var(--f8)}
+#s8{--sh:#063f44;--field:var(--f8)}
 #s8 h2{max-width:1500px;margin:0 auto}
 #s8 .pair{position:absolute;left:0;right:0;top:300px;display:flex;justify-content:center;align-items:stretch;gap:60px}
 #s8 .hero{width:880px;padding:28px 48px 34px;text-align:center}
@@ -31,7 +34,7 @@
 #s8 .lab{font:600 46px/1.1 var(--f);margin-top:6px}
 #s8 .cap{font:500 32px/1 var(--f);color:var(--ink-2);margin-top:16px}
 #s8 .cite{font:500 28px/1.15 var(--f);color:var(--ink-2);margin-top:16px}
-#s8 .faded{width:640px;padding:40px 48px;opacity:.86;rotate:1.2deg;display:flex;flex-direction:column;justify-content:center}
+#s8 .faded{width:640px;padding:40px 48px;opacity:.86;rotate:-1.2deg;display:flex;flex-direction:column;justify-content:center}
 #s8 .faded .t{font-family:var(--d);font-size:64px;line-height:1;margin-bottom:20px}
 #s8 .faded .r{font:500 36px/1.2 var(--f);margin-top:12px}
 #s8 .faded .r b{font-weight:600}
@@ -39,5 +42,8 @@
 @keyframes s8-back{from{opacity:1}}
 #s8 .bracket{position:absolute;left:0;top:772px;width:1920px;height:120px;overflow:visible}
 #s8 .bracket path{fill:none;stroke:rgba(255,255,255,.85);stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
+#s8 .when{position:absolute;left:36px;top:-30px;font-size:32px;background:#dcd8ea}
+#s8 .when.now{background:var(--lime)}
+#s8 .hero .big{margin-top:14px}
 #s8 .so{position:absolute;left:0;right:0;top:900px;text-align:center;font:600 48px/1 var(--f)}
 </style>

@@ -1,50 +1,73 @@
-<!-- 10 · Feasibility + sustainability as one flow: Start (the Marker & Beam table game) → Pilot (proposed, 4 weeks)
-     → Pay (estimate). The honesty tags are pills at reading size under each zone title. Arrival: the three stickers
-     land left to right; the "& Beam" card slaps down onto "Marker". -->
+<!-- 10 · Feasibility + sustainability. Start is the picture: a top-down table, four seats (Nib takes one), the two
+     game cards on it and a phone showing the QR: a group at a table, not a solo app at 1 am. Then Pilot (proposed,
+     4 weeks, rows in full words, who it is proposed with) and Pay (estimate). No arrow into Pay: it is not a step.
+     Arrival: the stickers land; the two game cards are dealt onto the table. -->
 <section class="slide" id="s10">
   <h2>We start at a table of peer supporters.</h2>
   <div class="flow">
-    <div class="stk z pop" style="--t:0">
+    <div class="stk z start pop" style="--t:0">
       <p class="zt">Start</p>
-      <div class="game"><span class="card g1">Marker</span><span class="card g2">&amp; Beam</span></div>
-      <p class="r">QR → Hi-Lite in your pocket</p>
+      <div class="scene" aria-label="Top-down table: four seats, two game cards and a phone with the QR">
+        <i class="table"></i>
+        <i class="seat s1"></i><i class="seat s2 alt"></i><i class="seat s3 alt"></i>
+        <img class="seat nib" src="../assets/art/nib-happy.svg" alt="">
+        <span class="gc ga deal">name the<br>weight</span>
+        <span class="gc gb deal" style="--t:.06">offer choice,<br>not pity</span>
+        <span class="ph"><img src="../assets/qr.svg" alt=""></span>
+      </div>
     </div>
     <svg class="arrow" viewBox="0 0 70 28"><path d="M4 14 H62 M50 4 L64 14 L50 24"/></svg>
-    <div class="stk z pop" style="--t:.03">
+    <div class="stk z pilot pop" style="--t:.03">
       <p class="zt">Pilot</p><span class="chip tag">proposed, 4 weeks</span>
-      <ul class="wk"><li><b>wk 1</b> review</li><li><b>wk 2–3</b> vs tip card</li><li><b>day 7</b> check-in</li><li><b>wk 4</b> debrief</li></ul>
-      <p class="r2">HPB trained <b>2,200+</b> IHL peer supporters in 2023</p>
+      <ul class="wk">
+        <li><b>wk 1</b><span>practitioner review + consent</span></li>
+        <li><b>wk 2–3</b><span>table game vs tip card</span></li>
+        <li><b>day 7</b><span>self-report</span></li>
+        <li><b>wk 4</b><span>debrief</span></li>
+      </ul>
+      <div class="with"><b>proposed with</b><span>IHL peer supporters 18+</span><span>IMPART LEVEL</span><span>Youth Corps Singapore</span></div>
     </div>
-    <svg class="arrow" viewBox="0 0 70 28"><path d="M4 14 H62 M50 4 L64 14 L50 24"/></svg>
-    <div class="stk z pop" style="--t:.06">
+    <div class="stk z pay pop" style="--t:.06">
       <p class="zt">Pay</p><span class="chip tag">(estimate)</span>
       <p class="money">≈ S$380–620</p>
       <p class="r">/ yr per 1,000 students</p>
-      <p class="r2"><b>funding to seek:</b> NYC Young ChangeMakers, PAYM</p>
-      <p class="r2"><b>yr 2 option:</b> IHL wellness office</p>
+      <p class="r2"><b>funding:</b> NYC Young ChangeMakers, PAYM</p>
     </div>
   </div>
-  <aside class="notes"><b>Say</b>We start at a table, not alone at 1 am. A facilitator runs our Marker and Beam card game, friends scan the card, and Hi-Lite is in their pocket. We'd invite adult peer supporters at our campuses first. HPB trained over 2,200 student peer supporters at IHLs in 2023. The pilot is four weeks, starting with practitioner review. Running it costs an estimated 380 to 620 dollars a year per thousand students, and we'd apply for funding through NYC and PAYM.<b>Do</b>Done by 4:25. Running long: skip the HPB sentence. Partners are proposed, not confirmed; cost is a planning estimate (appendix 4).</aside>
+  <aside class="notes"><b>Say</b>We start at a table, not alone at 1 am. A facilitator runs our Marker and Beam card game, friends scan the card, and Hi-Lite is in their pocket. We'd invite adult peer supporters at our campuses first. HPB trained over 2,200 student peer supporters at IHLs in 2023. The pilot is four weeks, starting with practitioner review. It costs an estimated 380 to 620 dollars a year per thousand students; we'd seek funding through NYC and PAYM.<b>Do</b>Done by 4:25. Running long: skip the HPB sentence. Partners are proposed, not confirmed; cost is a planning estimate (appendix 4).</aside>
 </section>
 
 <style>
-#s10{--sh:#0b4a3a;--field:var(--f10)}
-#s10 .flow{position:absolute;left:56px;right:56px;top:318px;display:flex;justify-content:center;align-items:stretch;gap:18px}
-#s10 .z{width:560px;min-height:680px;padding:30px 38px 34px;display:flex;flex-direction:column;gap:16px;align-items:flex-start}
+#s10{--sh:#0f4a2a;--field:var(--f10)}
+#s10 .flow{position:absolute;left:28px;right:28px;top:296px;display:flex;justify-content:center;align-items:stretch;gap:18px}
+#s10 .z{min-height:720px;padding:28px 36px 32px;display:flex;flex-direction:column;gap:14px;align-items:flex-start}
+#s10 .start{width:720px}
+#s10 .pilot{width:570px;margin-right:12px}
+#s10 .pay{width:470px}
 #s10 .arrow{align-self:center;width:52px;flex:none;color:#fff}
-#s10 .zt{font-family:var(--d);font-size:66px;line-height:1}
-#s10 .tag{margin-top:-4px}
-#s10 .r{font:600 40px/1.2 var(--f)}
-#s10 .r2{font:500 33px/1.25 var(--f);color:var(--ink)}
+#s10 .zt{font-family:var(--d);font-size:64px;line-height:1}
+#s10 .tag{margin-top:-2px}
+#s10 .r{font:600 36px/1.2 var(--f)}
+#s10 .r2{font:500 31px/1.25 var(--f);color:var(--ink);margin-top:6px}
 #s10 .r2 b{font-weight:700}
-#s10 .game{position:relative;height:360px;width:100%}
-#s10 .card{position:absolute;width:220px;height:200px;display:grid;place-items:center;font-family:var(--d);font-size:42px;border:5px solid var(--ink);border-radius:30px;box-shadow:var(--stk)}
-#s10 .g1{left:4px;top:56px;rotate:-8deg;background:var(--lime)}
-#s10 .g2{left:252px;top:80px;rotate:6deg;background:var(--paper)}
-#s10.play .g2{animation:s10-slap .22s cubic-bezier(.5,0,.6,1.6) .06s backwards}
-@keyframes s10-slap{from{transform:translateY(-60px) scale(1.15);opacity:0}}
-#s10 .wk{list-style:none;margin:10px 0 6px;padding:0;display:flex;flex-direction:column;gap:16px}
-#s10 .wk li{font:500 38px/1.15 var(--f)}
-#s10 .wk b{display:inline-block;min-width:132px;font-weight:700}
-#s10 .money{font-family:var(--d);font-size:64px;white-space:nowrap;line-height:1;margin-top:20px}
+/* the table, seen from above */
+#s10 .scene{position:relative;width:648px;height:520px;align-self:center;margin:24px 0 0}
+#s10 .table{position:absolute;left:94px;top:40px;width:460px;height:460px;border-radius:50%;background:#eaf7b4;border:5px solid var(--ink);box-shadow:var(--stk-s)}
+#s10 .seat{position:absolute;width:76px;height:76px;border-radius:50%;background:var(--paper);border:5px solid var(--ink);box-shadow:var(--stk-s)}
+#s10 .seat.alt{background:var(--lime)}
+#s10 .s1{left:50px;top:12px}#s10 .s2{left:522px;top:12px}#s10 .s3{left:50px;top:424px}
+#s10 .seat.nib{left:500px;top:396px;width:120px;height:120px;border:0;border-radius:0;background:none;box-shadow:none}
+#s10 .gc{position:absolute;display:grid;place-items:center;text-align:center;white-space:nowrap;font-family:var(--d);font-size:29px;line-height:1.05;padding:12px 16px;border:5px solid var(--ink);border-radius:18px;box-shadow:var(--stk-s)}
+#s10 .ga{left:104px;top:112px;width:196px;height:124px;background:var(--lime);rotate:-7deg}
+#s10 .gb{left:316px;top:150px;width:258px;height:124px;background:var(--paper);rotate:6deg}
+#s10 .ph{position:absolute;left:206px;top:288px;width:128px;height:206px;border-radius:26px;background:var(--ink);padding:16px 10px;box-sizing:border-box;rotate:-4deg;box-shadow:var(--stk-s);display:grid;place-items:center}
+#s10 .ph img{width:104px;height:104px;background:#fff;border-radius:8px;padding:6px;box-sizing:border-box}
+#s10.play .deal{animation:s10-deal .24s cubic-bezier(.3,1.3,.5,1) calc(var(--t,0)*1s) backwards}
+@keyframes s10-deal{from{transform:translate(-30px,-40px) scale(1.1);opacity:0}}
+#s10 .wk{list-style:none;margin:8px 0 4px;padding:0;display:flex;flex-direction:column;gap:14px;width:100%}
+#s10 .wk li{display:grid;grid-template-columns:118px 1fr;column-gap:10px;font:500 33px/1.15 var(--f)}
+#s10 .wk b{font-weight:700}
+#s10 .with{margin-top:auto;display:flex;flex-direction:column;gap:6px;font:500 31px/1.2 var(--f);padding-top:14px;border-top:4px dashed rgba(43,35,80,.3);width:100%}
+#s10 .with b{font-weight:700}
+#s10 .money{font-family:var(--d);font-size:56px;white-space:nowrap;line-height:1;margin-top:18px}
 </style>

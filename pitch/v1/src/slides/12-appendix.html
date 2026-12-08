@@ -73,18 +73,18 @@
   <div class="acard" data-card="8"><h3>Consent first, adults first (proposed)</h3>
     <table class="tb"><tr><td>Who first</td><td>IHL peer supporters aged 18+</td></tr><tr><td>Under 18</td><td>a JC Peer Support Leader cohort, only after school consent</td></tr><tr><td>Data</td><td>consent agreed with the host's DPO; drafts stay on the phone</td></tr></table></div>
   <div class="acard" data-card="9"><h3>Singlish misreads</h3>
-    <table class="tb"><tr><td>Phrase library</td><td>"dun stress lah", "tahan a bit", "bo bian" map to a move</td></tr><tr><td>Wrong cue?</td><td>dismiss it with ×; you still write the reply</td></tr><tr><td>Before a live pilot</td><td>test ambiguous Singlish and pity with youths and practitioners</td></tr></table>
-    <p>src/coach.ts · PACK FAQ 8</p></div>
+    <table class="tb"><tr><td>Phrase library</td><td>"dun stress lah", "tahan a bit", "bo bian" map to a move</td></tr><tr><td>Wrong cue?</td><td>dismiss it with ×; you still write the reply</td></tr><tr><td>Before a live pilot</td><td>test ambiguous Singlish and pity with youths and practitioners</td></tr></table></div>
   <div class="acard" data-card="10"><h3>Links</h3>
-    <table class="tb"><tr><td>Live app</td><td>hi-lite.54-251-104-130.sslip.io</td></tr><tr><td>Code</td><td>github.com/Collaboration95/hi-lite</td></tr></table></div>
+    <table class="tb"><tr><td>Live app</td><td><a data-go="hi-lite.54-251-104-130.sslip.io/">hi-lite.54-251-104-130.sslip.io</a></td></tr><tr><td>Code</td><td><a data-go="github.com/Collaboration95/hi-lite">github.com/Collaboration95/hi-lite</a></td></tr></table></div>
   <aside class="notes"><b>Do</b>Q&amp;A only. Press 1–9 or 0 to open a card; Esc closes.</aside>
 </section>
 
 <style>
 #s12{--sh:var(--ink);--field:var(--f12);color:var(--ink)}
 #s12 h2{text-align:left}
-#s12 .tiles{grid-template-columns:repeat(5,1fr);gap:26px;margin-top:50px}
-#s12 .tile-q{background:var(--paper);border:5px solid var(--ink);border-radius:30px;box-shadow:var(--stk);min-height:300px;padding:24px 26px}
+#s12 a{color:inherit;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:5px}
+#s12 .tiles{grid-template-columns:repeat(5,1fr);gap:30px;margin-top:60px}
+#s12 .tile-q{background:var(--paper);border:5px solid var(--ink);border-radius:30px;box-shadow:var(--stk);min-height:360px;padding:28px 30px}
 #s12 .tile-q .k{font:700 26px/1 var(--f);width:46px;height:46px;border-radius:14px;background:var(--lime);box-shadow:0 0 0 4px var(--ink) inset;color:var(--ink)}
 #s12 .tile-q b{font-family:var(--d);font-weight:400;font-size:40px;letter-spacing:0;line-height:1.05}
 #s12 .tile-q span:not(.k){font:500 28px/1.2 var(--f);color:var(--ink-2)}
@@ -103,4 +103,11 @@
 #s12 .dg .bx rect:nth-child(-n+3){fill:#f4ffc2}
 #s12 .dg .ar path{fill:none;stroke:var(--ink);stroke-width:6;stroke-linecap:round}
 #s12 .dg .tx text{font:600 30px var(--f);fill:var(--ink);text-anchor:middle}
+/* PDF only (@media print, not the ?print=1 stills): every card becomes its own page after the tile grid */
+@media print{
+  #s12{height:auto!important;overflow:visible!important;padding-bottom:80px}
+  #s12 .acard[data-card="10"]{margin-bottom:0}
+  #s12 .acard{display:block!important;position:relative;inset:auto;width:1720px;height:920px;box-sizing:border-box;margin:80px 0 80px;break-before:page;page-break-before:always}
+  #s12 .tiles{height:auto}
+}
 </style>

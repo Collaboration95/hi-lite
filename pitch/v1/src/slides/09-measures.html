@@ -1,35 +1,42 @@
-<!-- 9 · Outcome → behaviour we can count. Three sticker columns, one per problem-statement outcome, each with one
-     small ink icon of the behaviour (no tallies: nothing that looks like a result). Footer: how we compare. -->
+<!-- 9 · Outcome → behaviour we can count, as a recap of the demo: each sticker column carries the picture the judge
+     just watched (slide 4's sent reply, slide 5's level beam, slide 6's capped Nib), then the outcome, the behaviour
+     and how it is counted. Footer: how we compare. -->
 <section class="slide" id="s9">
   <h2>Each outcome becomes a behaviour we can count.</h2>
   <div class="cols">
-    <div class="stk col pop" style="--t:.05">
-      <svg class="ic" viewBox="0 0 160 110" aria-hidden="true"><path class="ink" d="M20 14 H140 Q150 14 150 24 V70 Q150 80 140 80 H70 L44 100 V80 H20 Q10 80 10 70 V24 Q10 14 20 14 Z" fill="#e4ff3a"/><text x="80" y="66" class="q">?</text></svg>
+    <div class="stk col pop" style="--t:0">
+      <div class="pic"><span class="sent">still awake? want to vent or just sit on call?</span></div>
       <p class="o">Respectful action</p><p class="m">reply offering a choice sent</p><p class="h">7-day self-report</p></div>
-    <div class="stk col pop" style="--t:.15">
-      <svg class="ic" viewBox="0 0 160 110" aria-hidden="true"><rect class="ink" x="30" y="12" width="100" height="72" rx="10" fill="#fdfcff"/><text x="80" y="58" class="pb">Part B</text><circle class="ink" cx="22" cy="94" r="12" fill="#e4ff3a"/><circle class="ink" cx="138" cy="94" r="12" fill="#e4ff3a"/><path class="ink" d="M32 88 L48 78 M128 88 L112 78"/></svg>
-      <p class="o">Inclusive spaces</p><p class="m">equal-choice offer after a disclosure</p></div>
-    <div class="stk col pop" style="--t:.25">
-      <svg class="ic" viewBox="0 0 160 110" aria-hidden="true"><path class="ink" d="M6 78 H154 M22 78 V104 M138 78 V104 M50 78 V92 M80 78 V92 M110 78 V92"/><circle class="ink" cx="26" cy="54" r="14" fill="#e4ff3a"/><circle class="ink" cx="134" cy="54" r="14" fill="#fdfcff"/><path class="ink" d="M50 26 H108 M94 14 L110 26 L94 38"/></svg>
-      <p class="o">Help-seeking as strength</p><p class="m">bridge completed in a fictional drill, adult brought in</p></div>
+    <div class="stk col pop" style="--t:.03">
+      <div class="pic"><div class="lv"><span class="chip eq">equal teammate</span><i class="bar"></i><i class="end l"></i><i class="end r"></i><i class="ful"></i></div></div>
+      <p class="o">Inclusive spaces</p><p class="m">equal-choice offer after a disclosure</p><p class="h">7-day self-report</p></div>
+    <div class="stk col pop" style="--t:.06">
+      <div class="pic adult"><img src="../assets/art/nib-capped.svg" alt=""><span>bring in an adult <i>with</i> them</span></div>
+      <p class="o">Help-seeking as strength</p><p class="m">bridge completed in a fictional drill, adult brought in</p><p class="h">facilitated drill</p></div>
   </div>
-  <div class="foot" data-enter style="--t:.6"><span class="chip">vs a static tip card</span><span class="chip">blind-rated drafts</span><span class="chip">WHO-5</span></div>
-  <aside class="notes"><b>Say</b>Each outcome in the brief becomes something we can count. Respectful action: did you send a reply offering a choice? Inclusion: after a disclosure, did you offer an equal choice? Help-seeking: did you complete the bridge and bring in an adult? We compare against a static tip card, with blind ratings and a seven-day check-in.<b>Do</b>Done by 3:55. All measures are proposed.</aside>
+  <div class="foot" data-enter style="--t:.1"><span class="chip">vs a static tip card</span><span class="chip">blind-rated drafts</span><span class="chip">WHO-5 wellbeing</span></div>
+  <aside class="notes"><b>Say</b>The brief asks us to move young people to active empathy, inclusion and support. Each outcome becomes something we can count. Respectful action: did you send a reply offering a choice? Inclusion: after a disclosure, did you offer an equal choice? Help-seeking: did you complete the bridge and bring in an adult? We compare against a static tip card, with blind ratings and a seven-day check-in.<b>Do</b>Done by 3:55. All measures are proposed.</aside>
 </section>
 
 <style>
-#s9{--sh:#07463f;--field:var(--f9)}
+#s9{--sh:#0a4530;--field:var(--f9)}
 #s9 h2{max-width:1500px;margin:0 auto}
-#s9 .cols{position:absolute;left:0;right:0;top:300px;display:flex;justify-content:center;gap:40px}
-#s9 .col{width:580px;min-height:520px;padding:34px 42px;display:flex;flex-direction:column}
+#s9 .cols{position:absolute;left:0;right:0;top:292px;display:flex;justify-content:center;gap:40px}
+#s9 .col{width:580px;min-height:580px;padding:30px 40px 32px;display:flex;flex-direction:column}
 #s9 .col:nth-child(2){rotate:-1deg}#s9 .col:nth-child(3){rotate:1deg}
-#s9 .ic{width:200px;height:138px;overflow:visible;margin-bottom:22px}
-#s9 .ic .ink{stroke:var(--ink);stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
-#s9 .ic path.ink:not([fill]){fill:none}
-#s9 .ic .q{font:700 52px var(--f);fill:var(--ink);text-anchor:middle}
-#s9 .ic .pb{font:700 28px var(--f);fill:var(--ink);text-anchor:middle}
-#s9 .o{font-family:var(--d);font-size:54px;line-height:1.05;min-height:116px}
-#s9 .m{font:600 35px/1.18 var(--f);margin-top:14px}
-#s9 .h{font:500 30px/1 var(--f);color:var(--ink-2);margin-top:auto}
-#s9 .foot{position:absolute;left:0;right:0;bottom:96px;display:flex;justify-content:center;gap:24px}
+#s9 .pic{height:210px;margin:0 -12px 18px;border-radius:22px;background:#eeecf6;display:flex;align-items:center;justify-content:center;padding:0 22px}
+#s9 .sent{font:600 30px/1.22 var(--f);background:var(--lime);border:4px solid var(--ink);border-radius:26px 26px 6px 26px;padding:16px 22px;box-shadow:var(--stk-s);max-width:400px;margin-left:auto}
+#s9 .lv{position:relative;width:420px;height:150px}
+#s9 .lv .bar{position:absolute;left:20px;right:20px;top:84px;height:18px;border-radius:9px;background:var(--paper);border:5px solid var(--ink)}
+#s9 .lv .end{position:absolute;top:76px;width:34px;height:34px;border-radius:50%;background:var(--paper);border:5px solid var(--ink);box-sizing:border-box}
+#s9 .lv .end.l{left:4px}#s9 .lv .end.r{right:4px}
+#s9 .lv .ful{position:absolute;left:50%;top:104px;margin-left:-30px;border:30px solid transparent;border-bottom:46px solid var(--ink);border-top:0}
+#s9 .lv .eq{position:absolute;left:50%;top:6px;transform:translateX(-50%);background:var(--lime);font-size:30px;padding:12px 22px}
+#s9 .adult{gap:18px;justify-content:flex-start}
+#s9 .adult img{width:118px;height:118px;flex:none}
+#s9 .adult span{font:600 32px/1.2 var(--f)}
+#s9 .o{font-family:var(--d);font-size:52px;line-height:1.05}
+#s9 .m{font:600 34px/1.18 var(--f);margin-top:12px}
+#s9 .h{font:500 30px/1 var(--f);color:var(--ink-2);margin-top:auto;padding-top:16px}
+#s9 .foot{position:absolute;left:0;right:0;bottom:60px;display:flex;justify-content:center;gap:24px}
 </style>

@@ -6,7 +6,7 @@
     <div class="stk hero pop" style="--t:0">
       <div class="big">94.1%</div>
       <p class="lab">of Beyond the Label participants were aware of support and resources</p>
-      <div class="falls">
+      <div class="falls"><span class="yet">yet</span>
         <span class="chip fall" style="--t:0">positive attitudes <svg viewBox="0 0 24 30" class="dn"><path d="M12 3 V26 M4 18 L12 27 L20 18"/></svg></span>
         <span class="chip fall" style="--t:.03">willingness to seek help <svg viewBox="0 0 24 30" class="dn"><path d="M12 3 V26 M4 18 L12 27 L20 18"/></svg></span>
       </div>
@@ -14,28 +14,33 @@
     </div>
     <div class="stk side pop" style="--t:.04">
       <div class="big2">35.1%</div>
-      <p class="lab2">of 940 Singapore students aged 14–18</p>
+      <p class="lab2">of 940 Singapore students, 14–18,</p>
       <p class="lab2">expected most friends to see them as weak if they had a mental illness</p>
       <p class="cite">Pang 2017</p>
     </div>
   </div>
+  <img class="nibw" src="../assets/art/nib-tilt.svg" alt="">
   <aside class="notes"><b>Say</b>The problem statement says awareness isn't the gap. In the Beyond the Label FY2025 evaluation, 94.1% of participants were aware of support and resources, yet positive attitudes and willingness to seek help both fell. Stigma sits among friends: in a survey of 940 Singapore students aged 14 to 18, 35.1% expected most friends would see them as weak if they had a mental illness. And MOH reported this year that 70% of young people with symptoms did not seek professional support. So the moment that matters is the reply a friend writes.<b>Do</b>Done by 0:55. Running long: cut the 70% line.</aside>
 </section>
 
 <style>
 #s2{--sh:#170a35;--field:var(--f2)}
-#s2 .pair{position:absolute;left:0;right:0;top:318px;display:flex;justify-content:center;align-items:stretch;gap:50px}
-#s2 .hero{width:900px;padding:30px 40px 36px;text-align:center}
+#s2 .pair{position:absolute;left:0;right:0;top:318px;display:flex;justify-content:center;align-items:stretch;gap:40px}
+#s2 .hero{width:1000px;padding:30px 36px 36px;text-align:center}
 #s2 .big{font-family:var(--d);font-size:250px;line-height:.95;letter-spacing:-.01em;white-space:nowrap;font-variant-numeric:tabular-nums}
 #s2 .lab{font:600 40px/1.18 var(--f);margin-top:10px;text-wrap:balance}
-#s2 .falls{display:flex;justify-content:center;gap:16px;margin-top:28px}
-#s2 .dn{width:26px;height:32px}
-#s2 .dn path{fill:none;stroke:#c2185b;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+#s2 .falls{display:flex;justify-content:center;align-items:center;gap:12px;margin-top:28px}
+#s2 .yet{font-family:var(--d);font-size:40px;line-height:1;margin-right:2px}
+#s2 .fall{border-color:#c2185b;padding:10px 18px 10px 24px;gap:6px}
+#s2 .dn{width:36px;height:46px}
+#s2 .dn path{fill:none;stroke:#c2185b;stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round}
 #s2 .src{font:500 28px/1.2 var(--f);color:var(--ink-2);margin-top:28px}
-#s2 .side{width:660px;padding:40px 44px;rotate:1.2deg;align-self:center}
+#s2 .side{width:640px;padding:40px 36px;rotate:1.2deg;align-self:center}
 #s2 .big2{font-family:var(--d);font-size:130px;line-height:1}
-#s2 .lab2{font:600 33px/1.2 var(--f);margin-top:12px}
+#s2 .lab2{font:600 31px/1.2 var(--f);margin-top:12px}
 #s2 .cite{font:500 28px/1 var(--f);color:var(--ink-2);margin-top:22px}
+#s2 .so{position:absolute;left:0;right:0;bottom:70px;text-align:center;font:600 46px/1 var(--f)}
+#s2 .nibw{position:absolute;right:120px;bottom:40px;width:150px;height:150px}
 #s2.play .fall{animation:s2-fall .3s cubic-bezier(.5,0,.3,1.4) calc(var(--t)*1s) backwards}
 @keyframes s2-fall{from{transform:translateY(-22px);opacity:.3}}
 #s2.play .fall .dn{animation:s2-dn .2s cubic-bezier(.6,0,.4,1) calc(var(--t)*1s + .05s) backwards}
