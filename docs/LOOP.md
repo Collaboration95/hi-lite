@@ -69,3 +69,4 @@ One line per round or heartbeat. Newest last. Times SGT.
 - 01:52 · R10 judges 8.63 (PS 9.20) → docs/audits/r10-judges.md. R10b queued after R10a merges (safety.ts overlap). USER ITEM: judges cap Needs at 8.1 without 5–6 real student quotes — only the user can supply; never fabricate.
 - 01:57 · heartbeat: R10a running (R10b queued behind it); not BLOCKED; nothing to start.
 - 02:08 · R10a merged (sleep-never-wake → clear, secrecy refusal good vs promise, comparative minimisers, flowId across reload, keyboard-only coach focus ring (shots 04/09/16/17 byte-identical), bridge opener on replay). 514 tests ✓ · shots ✓ · secrets ✓. Launching R10b (judges).
+- 02:17 · heartbeat: R10b running; not BLOCKED; nothing to start.
