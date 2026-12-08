@@ -167,6 +167,12 @@ try {
   await tid(page, 'screen-sent').waitFor(WAIT_OPTS);
   const sentHeadHeavy = (await page.locator('[data-testid="screen-sent"] header').textContent()) ?? '';
   if (!sentHeadHeavy.includes('dramatised chat')) throw new Error('missing dramatised chat header label');
+  const heavyInitialDrama = (
+    await page.locator('[data-testid="friend-initial"] [data-testid="initial-dramatised"].bubble-drama').textContent()
+  )?.trim();
+  if (heavyInitialDrama !== 'dramatised') {
+    throw new Error(`Kai initial bubble missing in-bubble dramatised label (got ${JSON.stringify(heavyInitialDrama)})`);
+  }
   await tid(page, 'sent-composer').waitFor(WAIT_OPTS);
   const heavyComposerText = (await tid(page, 'sent-composer-text').textContent()) ?? '';
   if (!heavyComposerText.includes(HEAVY_REWRITE)) throw new Error('heavy composer does not show copied text');
@@ -203,8 +209,45 @@ try {
 
   await tid(page, 'check-draft').click();
   await tid(page, 'screen-coach').waitFor(WAIT_OPTS);
-  await tid(page, 'move-card').waitFor(WAIT_OPTS);
   await tid(page, 'beam').waitFor(WAIT_OPTS);
+  // Fix 8: while first coaching result is pending (level and mid-tilt), all 3 labels stay neutral (no is-start outline).
+  const meiPhonePendingSamples = await page.evaluate(() => {
+    return new Promise((resolve) => {
+      const samples = [];
+      const start = performance.now();
+      const tick = (now) => {
+        const beam = document.querySelector('[data-testid="beam"]');
+        if (beam) {
+          samples.push({
+            t: Math.round(now - start),
+            dataZone: beam.getAttribute('data-zone'),
+            targetNeutral: beam.classList.contains('beam-zone-neutral'),
+            targetPity: beam.classList.contains('beam-zone-pity'),
+            activeTags: beam.querySelectorAll('.beam-tag.is-active').length,
+            startTags: beam.querySelectorAll('.beam-tag.is-start').length,
+            litKnobs: beam.querySelectorAll('.beam-knob.is-lit').length,
+          });
+          if (beam.getAttribute('data-zone') === 'pity' || now - start > 6000) {
+            resolve(samples);
+            return;
+          }
+        }
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    });
+  });
+  const meiPhoneNeutral = meiPhonePendingSamples.filter((s) => s.dataZone === 'neutral');
+  const meiPhoneBadStart = meiPhoneNeutral.filter((s) => s.startTags > 0 || s.activeTags > 0 || s.litKnobs > 0);
+  if (!meiPhoneNeutral.length || meiPhoneBadStart.length > 0) {
+    throw new Error(
+      `Mei phone coach beam showed outline/accent while pending: ${JSON.stringify({
+        neutralFrames: meiPhoneNeutral.length,
+        bad: meiPhoneBadStart.slice(0, 3),
+      })}`,
+    );
+  }
+  await tid(page, 'move-card').waitFor(WAIT_OPTS);
   await page.waitForFunction(
     () => document.querySelector('[data-testid="beam"]')?.getAttribute('data-zone') === 'pity',
     undefined,
@@ -216,6 +259,39 @@ try {
   await tid(page, 'screen-rewrite').waitFor(WAIT_OPTS);
   await tid(page, 'beam').waitFor(WAIT_OPTS);
   await tid(page, 'rewrite-input').fill(OPENED_REWRITE);
+  // Fix 8 regression guard: everyday rewrite/edit sequence keeps outlined start -> equal on landing.
+  await page.waitForFunction(
+    () => document.querySelector('[data-testid="beam"]')?.getAttribute('data-zone') === 'neutral',
+    undefined,
+    WAIT_OPTS,
+  );
+  const rwEditOutline = await page.evaluate(() => {
+    const beam = document.querySelector('[data-testid="beam"]');
+    return {
+      dataZone: beam?.getAttribute('data-zone') ?? null,
+      startTags: beam?.querySelectorAll('.beam-tag.is-start').length ?? -1,
+      activeTags: beam?.querySelectorAll('.beam-tag.is-active').length ?? -1,
+    };
+  });
+  if (rwEditOutline.dataZone !== 'neutral' || rwEditOutline.startTags !== 1 || rwEditOutline.activeTags !== 0) {
+    throw new Error(`everyday rewrite lost outlined start on edit: ${JSON.stringify(rwEditOutline)}`);
+  }
+  await page.waitForFunction(
+    () => document.querySelector('[data-testid="beam"]')?.classList.contains('beam-zone-equal'),
+    undefined,
+    WAIT_OPTS,
+  );
+  const rwPreLandOutline = await page.evaluate(() => {
+    const beam = document.querySelector('[data-testid="beam"]');
+    return {
+      dataZone: beam?.getAttribute('data-zone') ?? null,
+      startTags: beam?.querySelectorAll('.beam-tag.is-start').length ?? -1,
+      activeTags: beam?.querySelectorAll('.beam-tag.is-active').length ?? -1,
+    };
+  });
+  if (rwPreLandOutline.dataZone === 'neutral' && rwPreLandOutline.startTags !== 1) {
+    throw new Error(`everyday rewrite lost outlined start before equal landing: ${JSON.stringify(rwPreLandOutline)}`);
+  }
   await tid(page, 'nod').waitFor(WAIT_OPTS);
   const openedNodText = (await tid(page, 'nod').textContent())?.trim();
   if (openedNodText !== 'you left the choice with them') {
@@ -236,6 +312,12 @@ try {
     WAIT_OPTS,
   );
   await tid(page, 'screen-sent').waitFor(WAIT_OPTS);
+  const meiInitialDrama = (
+    await page.locator('[data-testid="friend-initial"] [data-testid="initial-dramatised"].bubble-drama').textContent()
+  )?.trim();
+  if (meiInitialDrama !== 'dramatised') {
+    throw new Error(`Mei initial bubble missing in-bubble dramatised label (got ${JSON.stringify(meiInitialDrama)})`);
+  }
   await tid(page, 'sent-composer').waitFor(WAIT_OPTS);
   const openedComposerText = (await tid(page, 'sent-composer-text').textContent()) ?? '';
   if (!openedComposerText.includes(OPENED_REWRITE)) throw new Error('opened composer does not show copied text');
@@ -324,6 +406,12 @@ try {
   const noNodBubble = (await tid(page, 'sent-bubble').textContent()) ?? '';
   if (!noNodBubble.includes("poor thing, we'll take your slides")) {
     throw new Error('no-nod sent bubble did not show exact copied draft');
+  }
+  const noNodInitialDrama = (
+    await page.locator('[data-testid="friend-initial"] [data-testid="initial-dramatised"].bubble-drama').textContent()
+  )?.trim();
+  if (noNodInitialDrama !== 'dramatised') {
+    throw new Error(`no-nod initial bubble missing in-bubble dramatised label (got ${JSON.stringify(noNodInitialDrama)})`);
   }
   if (await tid(page, 'friend-reply').count()) throw new Error('friend reply appeared without nod');
   if (await tid(page, 'dramatised').count()) throw new Error('dramatised reply pill appeared without nod');
@@ -1745,8 +1833,62 @@ try {
   await shot(desk, '16-desktop-coach-heavy');
 
   await desk.goto(`${BASE}?demo=1&clean=1&screen=coach&chip=opened`);
-  await tid(desk, 'move-card').waitFor(WAIT_OPTS);
   await tid(desk, 'beam').waitFor(WAIT_OPTS);
+  // Fix 8: frame-sample 1080p Mei coach sequence from pending -> mid-tilt -> pity landing
+  const mei1080Samples = await desk.evaluate(() => {
+    return new Promise((resolve) => {
+      const samples = [];
+      const start = performance.now();
+      const tick = (now) => {
+        const beam = document.querySelector('[data-testid="beam"]');
+        const arm = beam?.querySelector('.beam-arm');
+        if (beam) {
+          samples.push({
+            t: Math.round(now - start),
+            dataZone: beam.getAttribute('data-zone'),
+            targetNeutral: beam.classList.contains('beam-zone-neutral'),
+            targetPity: beam.classList.contains('beam-zone-pity'),
+            armTransform: arm ? getComputedStyle(arm).transform : null,
+            activeTags: beam.querySelectorAll('.beam-tag.is-active').length,
+            activeText: beam.querySelector('.beam-tag.is-active')?.textContent?.trim() ?? null,
+            startTags: beam.querySelectorAll('.beam-tag.is-start').length,
+            litKnobs: beam.querySelectorAll('.beam-knob.is-lit').length,
+          });
+          if (beam.getAttribute('data-zone') === 'pity' || now - start > 6000) {
+            resolve(samples);
+            return;
+          }
+        }
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    });
+  });
+  const mei1080Neutral = mei1080Samples.filter((s) => s.dataZone === 'neutral');
+  const mei1080PreTilt = mei1080Neutral.filter((s) => s.targetNeutral);
+  const mei1080MidTilt = mei1080Neutral.filter((s) => s.targetPity);
+  const mei1080BadPending = mei1080Neutral.filter((s) => s.startTags > 0 || s.activeTags > 0 || s.litKnobs > 0);
+  const mei1080Landed = mei1080Samples.find((s) => s.dataZone === 'pity');
+  if (
+    !mei1080PreTilt.length ||
+    !mei1080MidTilt.length ||
+    mei1080BadPending.length > 0 ||
+    !mei1080Landed ||
+    mei1080Landed.activeTags !== 1 ||
+    mei1080Landed.activeText !== 'pity' ||
+    mei1080Landed.startTags !== 0 ||
+    mei1080Landed.litKnobs !== 1
+  ) {
+    throw new Error(
+      `1080p Mei coach beam sequence check failed: ${JSON.stringify({
+        preTiltFrames: mei1080PreTilt.length,
+        midTiltFrames: mei1080MidTilt.length,
+        badPending: mei1080BadPending.slice(0, 3),
+        landed: mei1080Landed ?? null,
+      })}`,
+    );
+  }
+  await tid(desk, 'move-card').waitFor(WAIT_OPTS);
   await desk.waitForFunction(
     () => document.querySelector('[data-testid="beam"]')?.getAttribute('data-zone') === 'pity',
     undefined,
@@ -1886,6 +2028,7 @@ try {
       );
       const tick = (now) => {
         const comp = document.querySelector('[data-testid="sent-composer-text"]');
+        const initialDrama = document.querySelector('[data-testid="friend-initial"] [data-testid="initial-dramatised"]');
         const bubble = document.querySelector('[data-testid="sent-bubble"]');
         const reply = document.querySelector('[data-testid="friend-reply"]');
         const foot = document.querySelector('.foot.flow-foot');
@@ -1893,6 +2036,7 @@ try {
         samples.push({
           t: clickT === null ? -1 : Math.round(now - clickT),
           hasComposer: Boolean(comp),
+          hasInitialDrama: initialDrama?.textContent?.trim() === 'dramatised',
           hasBubble: Boolean(bubble),
           bubOp: bubble ? parseFloat(getComputedStyle(bubble).opacity) : null,
           hasReply: Boolean(reply),
@@ -1912,6 +2056,7 @@ try {
   await tid(desk, 'send-demo').click();
   const sentSamples = await sentSamplePromise;
   const sentPost = sentSamples.filter((s) => s.t >= 0);
+  const missingInitialDrama = sentSamples.filter((s) => !s.hasInitialDrama);
   const blankSentFrames = sentPost.filter((s) => !s.hasComposer && (!s.hasBubble || (s.bubOp ?? 0) < 0.5));
   const firstReplySample = sentPost.find((s) => s.hasReply);
   const footTops = sentSamples.map((s) => s.footTop).filter((v) => v !== null);
@@ -1920,6 +2065,7 @@ try {
   const sentFootDrift = sentFootTops.length ? Math.max(...sentFootTops) - Math.min(...sentFootTops) : 999;
   if (
     sentPost.length < 20 ||
+    missingInitialDrama.length > 0 ||
     blankSentFrames.length > 0 ||
     !firstReplySample ||
     firstReplySample.t < 650 ||

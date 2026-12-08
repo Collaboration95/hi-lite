@@ -112,8 +112,11 @@ export default function SentScreen({
       </header>
 
       <div className="bubbles" aria-live="polite">
-        <div className="bubble them">
-          {friendText}
+        <div className="bubble them" data-testid="friend-initial">
+          <span className="bubble-drama" data-testid="initial-dramatised">
+            dramatised
+          </span>
+          <span className="bubble-reply-text">{friendText}</span>
           <time>{inTime}</time>
         </div>
 
