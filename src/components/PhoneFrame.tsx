@@ -5,6 +5,7 @@ export const PHONE_W = 390;
 export const PHONE_H = 844;
 export const STAGE_MIN_W = 1200;
 export const STAGE_MIN_H = 700;
+export const BARE_MAX_H = 540;
 
 type LayoutMode = 'bare' | 'framed' | 'stage';
 
@@ -13,10 +14,8 @@ interface Fit {
   scale: number;
 }
 
-function measure(): Fit {
-  const w = window.innerWidth;
-  const h = window.innerHeight;
-  const q = new URLSearchParams(window.location.search);
+export function computeFit(w: number, h: number, search: string): Fit {
+  const q = new URLSearchParams(search);
   const forceFrame = q.get('frame') === '1';
   const forceStage = q.get('stage') === '1';
 
@@ -27,7 +26,7 @@ function measure(): Fit {
   if (forceStage || (w >= STAGE_MIN_W && h >= STAGE_MIN_H)) {
     return { mode: 'stage', scale: 1 };
   }
-  if (w <= 430) {
+  if (w <= 430 || (w > h && h <= BARE_MAX_H)) {
     return { mode: 'bare', scale: 1 };
   }
   // Account for 6px border each side + 10px chunky bottom shadow so margins stay generous on desktop.
@@ -35,8 +34,12 @@ function measure(): Fit {
   return { mode: 'framed', scale };
 }
 
+function measure(): Fit {
+  return computeFit(window.innerWidth, window.innerHeight, window.location.search);
+}
+
 /**
- * On phones ≤430px wide, fills the screen.
+ * On phones ≤430px wide or short landscape viewports, fills the screen unscaled.
  * On wide desktop/projector (≥1200×700 or ?stage=1), opens the bezel-free stage canvas.
  * On mid-size viewports or ?frame=1, sits in the classic framed phone on the cream stage.
  */

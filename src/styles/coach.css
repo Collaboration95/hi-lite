@@ -85,6 +85,11 @@
   outline: none;
 }
 
+.coach-paper-text:focus-visible {
+  outline: 3px solid var(--ink, #2b2350);
+  outline-offset: 3px;
+}
+
 .coach-base-probe {
   display: inline-block;
   width: 0;

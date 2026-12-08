@@ -11,32 +11,32 @@ interface ContactCard {
   ariaLabel: string;
 }
 
-const CONTACT_META: Record<string, Omit<ContactCard, 'id' | 'href'>> = {
+const CONTACT_META: Record<string, Omit<ContactCard, 'id' | 'href' | 'ariaLabel'>> = {
   sos: {
     label: 'SOS',
     number: '1767',
     note: '24/7 call',
-    ariaLabel: 'SOS 1767, 24/7 call',
   },
   caretext: {
     label: 'SOS CareText',
     number: '9151 1767',
     note: 'WhatsApp',
-    ariaLabel: 'SOS CareText, WhatsApp 9151 1767',
   },
   mindline: {
     label: 'mindline',
     number: '1771',
     note: '24/7 call',
-    ariaLabel: 'mindline 1771, 24/7 call',
   },
   'mindline-wa': {
     label: 'mindline',
     number: '+65 6669 1771',
     note: 'WhatsApp',
-    ariaLabel: 'mindline WhatsApp, +65 6669 1771',
   },
 };
+
+function buildContactAriaLabel(label: string, number: string, note: string): string {
+  return [label, number, note].filter(Boolean).join(' ');
+}
 
 /** The crisis bridge. Grey, matte, still, capped Nib. No motion, no sound, no jokes. */
 export default function CrisisBridge({
@@ -46,13 +46,14 @@ export default function CrisisBridge({
   onClose: () => void;
   backLabel?: string;
 }) {
+  const emergencyRef = useRef<HTMLAnchorElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
 
   useEffect(() => {
     const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    headingRef.current?.focus();
+    (emergencyRef.current ?? headingRef.current)?.focus({ preventScroll: true });
     return () => {
       if (opener && opener.isConnected) {
         opener.focus();
@@ -75,7 +76,12 @@ export default function CrisisBridge({
   const contacts: ContactCard[] = SUPPORT.filter((s) => s.id !== '995').map((s) => {
     const meta = CONTACT_META[s.id];
     if (meta) {
-      return { id: s.id, href: s.href, ...meta };
+      return {
+        id: s.id,
+        href: s.href,
+        ...meta,
+        ariaLabel: buildContactAriaLabel(meta.label, meta.number, meta.note),
+      };
     }
     return {
       id: s.id,
@@ -83,7 +89,7 @@ export default function CrisisBridge({
       number: s.note,
       note: '',
       href: s.href,
-      ariaLabel: `${s.name}, ${s.note}`,
+      ariaLabel: buildContactAriaLabel(s.name, s.note, ''),
     };
   });
 
@@ -105,7 +111,7 @@ export default function CrisisBridge({
         </button>
 
         {e995 && (
-          <a className="bridge-995" href={e995.href}>
+          <a ref={emergencyRef} className="bridge-995" href={e995.href}>
             Danger now? Call 995 first.
           </a>
         )}
@@ -138,9 +144,14 @@ export default function CrisisBridge({
               target={c.href.startsWith('http') ? '_blank' : undefined}
               rel={c.href.startsWith('http') ? 'noreferrer' : undefined}
             >
-              <span className="line-label">{c.label}</span>
+              <span className="line-label">{c.label}</span>{' '}
               <span className="line-num">{c.number}</span>
-              {c.note && <span className="line-note">{c.note}</span>}
+              {c.note && (
+                <>
+                  {' '}
+                  <span className="line-note">{c.note}</span>
+                </>
+              )}
             </a>
           ))}
         </div>
