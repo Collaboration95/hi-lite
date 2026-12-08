@@ -37,7 +37,6 @@ const heavyPhrases: Array<[RegExp, MoveId]> = [
   [/\bgo sleep(?: lah| early)?\b/i, 'dont-fix-yet'],
   [/\boverreacting\b/i, 'say-what-you-hear'],
   [/\bman up\b/i, 'name-weight'],
-  [/\bget over it\b/i, 'name-weight'],
   [/\btry harder\b/i, 'dont-fix-yet'],
   [/\bjust push through(?: lah)?\b/i, 'name-weight'],
   [/\balmost over(?: lah)?\b/i, 'drop-the-at-least'],
@@ -50,6 +49,31 @@ const heavyPhrases: Array<[RegExp, MoveId]> = [
   [/\beveryone also stress(?:ed)?(?: lah)?\b/i, 'say-what-you-hear'],
   [/\b(?:just )?sleep it off(?: lah)?\b/i, 'dont-fix-yet'],
 ];
+
+const dismissivePhrases: Array<[RegExp, MoveId]> = [
+  [/\b(?:don['’]?t|dont|dun)\s+(?:call|text|msg|message)\s+me(?:\s+again)?\b/i, 'name-weight'],
+  [/\bstop\s+(?:calling|texting|messaging|bothering)\s+me\b/i, 'name-weight'],
+  [/\bleave me alone\b/i, 'name-weight'],
+  [/\bwhy (?:(?:are|r) )?(?:you|u) like (?:this|that)\b/i, 'name-weight'],
+  [/\bwhat(?:['’]?s| is) wrong with (?:you|u)\b/i, 'name-weight'],
+  [/\bstop being(?: so)? dramatic\b/i, 'name-weight'],
+  [/\bso dramatic\b/i, 'name-weight'],
+  [/\battention[- ]seek(?:ing|er)\b/i, 'name-weight'],
+  [/\bget over it\b/i, 'name-weight'],
+  [/\bnot my problem\b/i, 'name-weight'],
+  [
+    /\bwhatever(?: lah)?\b(?!\s+(?:(?:you|u)\s+(?:want|need|prefer|like|choose|feel)|works|helps|feels)\b)/i,
+    'name-weight',
+  ],
+  [/\bcan (?:you|u) not\b/i, 'name-weight'],
+  [/\b(?:i\s+(?:really\s+)?)?(?:don['’]?t|dont|dun)\s+(?:really\s+|even\s+)?care\b/i, 'name-weight'],
+  [/\b(?:nobody|no one) cares\b/i, 'name-weight'],
+  [/\bstop (?:complaining|whining)\b/i, 'name-weight'],
+  [/\b(?:you|u)(?:['’]?re| are)? always like (?:that|this)\b/i, 'name-weight'],
+  [/\bshut up\b/i, 'name-weight'],
+];
+
+const allHeavyFlagPhrases: Array<[RegExp, MoveId]> = [...heavyPhrases, ...dismissivePhrases];
 
 const sighPatterns: RegExp[] = [
   /\bsleep early can already\b/i,
@@ -111,14 +135,56 @@ const avoidPhrases: RegExp[] = [
   /\bcan we not(?:\s+(?:talk about (?:this|it|that)|do (?:this|that)))?\b/i,
 ];
 
-const NAME_WEIGHT =
-  /\b(?:heavy|tough|hard|rough|painful|lonely|exhausted|overwhelmed|drained|sian|sounds|hear you|sorry to hear)\b/i;
+const allAvoidPhrases: RegExp[] = [
+  ...avoidPhrases,
+  ...dismissivePhrases.map(([pattern]) => pattern),
+];
 
-const OFFER_TO_STAY =
-  /\b(?:take your time|no rush|grab(?: a)? kopi|(?:i['’]?m|i am) here|here for you|stay (?:with you|on call)|still awake|sit (?:with you|on call)|(?:want to|wanna) (?:talk|call)|call|listen|vent)\b/i;
+const NAME_WEIGHT = new RegExp(
+  [
+    String.raw`(?<!\b(?:not|never|barely|hardly|isn['’]?t|isnt|wasn['’]?t|wasnt)\s+)\b(?:heavy|tough|rough|painful|lonely|exhausted|exhausting|overwhelmed|overwhelming|drained|draining|sian)\b`,
+    String.raw`(?<!\b(?:study|work|try|push|think|hit|not|never|barely|hardly|isn['’]?t|isnt|wasn['’]?t|wasnt)\s+)\bhard\b`,
+    String.raw`\bsounds\s+(?:(?:really|so|damn|super|pretty|very|kinda|kind of|like it['’]?s|like a)\s+)?(?:heavy|tough|hard|rough|painful|lonely|exhausted|exhausting|overwhelmed|overwhelming|drained|draining|awful|terrible|stressful|tiring|brutal|horrible|lot|too much)\b`,
+    String.raw`\bsounds like (?:you['’]?re|you are|u['’]?re|u are)\s+(?:running on empty|carrying a lot|dealing with a lot|going through a lot|really tired|exhausted|overwhelmed|drained|stressed)\b`,
+    String.raw`\b(?:running on empty|carrying a lot|a lot to carry|a lot on your plate|dealing with a lot|going through a lot|must be (?:a lot|exhausting|tiring|stressful|heavy|tough|hard|rough|overwhelming))\b`,
+    String.raw`(?<!\b(?:can['’]?t|cant|don['’]?t|dont|didn['’]?t|didnt)\s+)\bhear you\b`,
+    String.raw`\bsorry to hear\b`,
+    String.raw`\bsorry (?:you['’]?re|you are|u['’]?re|u are) going through\b`,
+  ].join('|'),
+  'i',
+);
 
-const OPEN_QUESTION =
-  /\b(?:what|how|when|where|why|want to|wanna|would you|do you want|can i)\b[^?]*\?/i;
+const OFFER_TO_STAY = new RegExp(
+  [
+    String.raw`\btake your time\b`,
+    String.raw`\bno rush\b`,
+    String.raw`\bgrab(?: a)? (?:kopi|coffee|drink|tea|food|dinner|supper)\b`,
+    String.raw`\b(?:i['’]?m|i am) here\b`,
+    String.raw`\bhere (?:for (?:you|u)|to listen|if (?:you|u))\b`,
+    String.raw`\bstay (?:with (?:you|u)|on (?:a |the )?call)\b`,
+    String.raw`\bsit (?:with (?:you|u)|on (?:a |the )?call)\b`,
+    String.raw`\bcompany on (?:a |the )?call\b`,
+    String.raw`\bkeep (?:you|u) company\b`,
+    String.raw`\bstill awake\b`,
+    String.raw`(?<!\b(?:don['’]?t|dont|dun|never|not|stop)\s+)\b(?:want to|wanna|wan to|need to)\s+(?:talk|call|vent|rant|chat|hang out|meet up)\b`,
+    String.raw`\b(?:want|need)\s+me\s+to\s+(?:just\s+)?(?:listen|stay|call|talk|sit|come over|be there)\b`,
+    String.raw`\b(?:i['’]?m|i am)\s+listening\b`,
+    String.raw`\b(?:i|we)\s+can\s+(?:just\s+)?(?:listen|talk|call|sit|stay|chat|hang out|meet up)\b`,
+    String.raw`\b(?:hop|jump)\s+on\s+(?:a |the )?call\b`,
+    String.raw`\ball ears\b`,
+  ].join('|'),
+  'i',
+);
+
+const OPEN_QUESTION = new RegExp(
+  [
+    String.raw`\bwhat(?:['’]?s| is| has|['’]?ve)?\s+(?:happened|happening|going on|been going on|been happening|on your mind|weighing on|the hardest|making|bothering|troubling|would help|can i do|do (?:you|u) need|wrong(?!\s+with\s+(?:you|u)\b))\b[^?]*\?`,
+    String.raw`\bhow(?:\s+(?:are|r)\s+(?:you|u)\s+(?:feeling|holding up|coping|doing)|['’]?s\s+(?:it|everything|things)\s+(?:been|going)|(?:\s+else)?\s+can\s+i\s+(?:help|support)|(?:\s+long)?\s+(?:has|have)\s+(?:it|this|you|u)\s+(?:been|felt))\b[^?]*\?`,
+    String.raw`\b(?:(?:do (?:you|u)\s+)?(?:want|wanna|wan)\s+(?:me\s+to|to\s+(?:talk|vent|rant|share|tell|chat|call|hang|meet|sit|distract)|company|space)|would (?:you|u)\s+(?:want|like|prefer|rather)\b|would it help\b)[^?]*\?`,
+    String.raw`\b(?:can i\s+(?:help|do anything|sit|stay|call|listen|come over|be there|keep (?:you|u) company)|anything i can do)\b[^?]*\?`,
+  ].join('|'),
+  'i',
+);
 
 function detectListeningMove(text: string): MoveId | null {
   if (NAME_WEIGHT.test(text)) return 'name-weight';
@@ -134,8 +200,30 @@ const CHOICE_MARKER =
 
 const CHOICE_OR = /\b\w+[^.!?]*\bor\b[^.!?]*\w+\b/i;
 
+const QUESTION_CLAUSE = /[^.!?]*\?/g;
+
+const NON_LISTENER_QUESTION =
+  /\b(?:said|say|told|asked)\b|^\s*(?:is|are|was|were|did|does|has|have)\s+(?:it|that|this|he|she|they|there|the\s+\w+|cher|prof(?:essor)?|lecturer|teacher|tutor)\b|^\s*(?:am|did|was)\s+i\b|^\s*i\s+(?:want|wanna|need)\b/i;
+
+const IMPLIED_YOU_OPTION_CUE =
+  /\b(?:want|wanna|wan|need|prefer|rather|keen|still|keep|take|do|doing|present|presenting|handle|handling|split|swap|share|pass|stick|continue|help|part|slides?|section|work|half|portion|deck|intro|me|us|we)\b/i;
+
+function offersImpliedYouChoice(text: string): boolean {
+  const clauses = text.match(QUESTION_CLAUSE);
+  if (!clauses) return false;
+  return clauses.some(
+    (clause) =>
+      CHOICE_OR.test(clause) &&
+      !NON_LISTENER_QUESTION.test(clause) &&
+      IMPLIED_YOU_OPTION_CUE.test(clause),
+  );
+}
+
 function offersChoice(text: string): boolean {
-  return ADDRESSED_TO_TEAMMATE.test(text) && (CHOICE_MARKER.test(text) || CHOICE_OR.test(text));
+  if (ADDRESSED_TO_TEAMMATE.test(text) && (CHOICE_MARKER.test(text) || CHOICE_OR.test(text))) {
+    return true;
+  }
+  return offersImpliedYouChoice(text);
 }
 
 function toSpan(text: string, match: RegExpExecArray): Span {
@@ -167,7 +255,7 @@ function findOpenedMatch(
 ): { span: Span; extra: Span | null; zone: 'pity' | 'avoid'; move: MoveId } | null {
   const pityWord = findFirstMatch(draft, pityWordPhrases);
   const takeOver = findFirstMatch(draft, takeOverPhrases);
-  const avoid = findFirstMatch(draft, avoidPhrases);
+  const avoid = findFirstMatch(draft, allAvoidPhrases);
 
   let earliestPity: RegExpExecArray | null = null;
   if (pityWord && takeOver) {
@@ -228,6 +316,7 @@ export function coachRules(
         extra: hit.extra,
         sigh: null,
         move: hit.move,
+        good: false,
         zone: hit.zone,
         source,
       };
@@ -243,10 +332,18 @@ export function coachRules(
         source,
       };
     }
-    return { highlight: null, extra: null, sigh: null, move: 'offer-choice', zone: null, source };
+    return {
+      highlight: null,
+      extra: null,
+      sigh: null,
+      move: 'offer-choice',
+      good: false,
+      zone: null,
+      source,
+    };
   }
 
-  const matches = heavyPhrases
+  const matches = allHeavyFlagPhrases
     .flatMap(([pattern, move]) => {
       const match = pattern.exec(draft);
       return match ? [{ match, move }] : [];
@@ -287,6 +384,7 @@ export function coachRules(
     extra: null,
     sigh,
     move: first?.move ?? (situation === 'numb' ? 'offer-to-stay' : 'ask-one-thing'),
+    good: false,
     zone: null,
     source,
   };
@@ -302,7 +400,7 @@ export function checkRewriteRules(situation: SituationId, text: string): NodResu
     return { nod: zone === 'equal', zone, source: 'rules' };
   }
 
-  const hasMinimiser = coachRules(situation, text).highlight !== null;
+  const hasFlag = coachRules(situation, text).highlight !== null;
   const listening = detectListeningMove(text) !== null;
-  return { nod: !hasMinimiser && listening, zone: null, source: 'rules' };
+  return { nod: !hasFlag && listening, zone: null, source: 'rules' };
 }

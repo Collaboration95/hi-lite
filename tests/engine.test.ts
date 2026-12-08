@@ -217,8 +217,93 @@ test('heavy draft that already does a listening move sets good true with matchin
   // Closed question alone is not good
   const closedQ = coachRules('heavy', 'are you ok?');
   assert.equal(closedQ.highlight, null);
-  assert.notEqual(closedQ.good, true);
+  assert.equal(closedQ.good, false);
+  assert.equal(closedQ.move, 'ask-one-thing');
+
+  // Affirmative listening moves without question mark / supportive open questions
+  const stayNoQ = coachRules('heavy', 'want me to stay on call');
+  assert.equal(stayNoQ.good, true);
+  assert.equal(stayNoQ.highlight, null);
+  assert.equal(stayNoQ.move, 'offer-to-stay');
+
+  const imHere = coachRules('heavy', "i'm here");
+  assert.equal(imHere.good, true);
+  assert.equal(imHere.highlight, null);
+  assert.equal(imHere.move, 'offer-to-stay');
+
+  const soundsHeavy = coachRules('heavy', 'sounds heavy');
+  assert.equal(soundsHeavy.good, true);
+  assert.equal(soundsHeavy.highlight, null);
+  assert.equal(soundsHeavy.move, 'name-weight');
+
+  const supportiveOpenQ = coachRules('heavy', 'how are you holding up?');
+  assert.equal(supportiveOpenQ.good, true);
+  assert.equal(supportiveOpenQ.highlight, null);
+  assert.equal(supportiveOpenQ.move, 'ask-one-thing');
+
+  const whateverSupportive = coachRules('heavy', "whatever you need, i'm here");
+  assert.equal(whateverSupportive.good, true);
+  assert.equal(whateverSupportive.highlight, null);
+  assert.equal(whateverSupportive.move, 'offer-to-stay');
 });
+
+// --- Hostile / dismissive heavy drafts ---
+const dismissiveCases: Array<readonly [string, string]> = [
+  ["Don't call me again", "Don't call me again"],
+  ["don't call me", "don't call me"],
+  ['leave me alone', 'leave me alone'],
+  ['why are you like this?', 'why are you like this'],
+  ['stop being dramatic', 'stop being dramatic'],
+  ["you're so dramatic", 'so dramatic'],
+  ["you're just attention seeking", 'attention seeking'],
+  ['just get over it', 'get over it'],
+  ["that's not my problem", 'not my problem'],
+  ['whatever', 'whatever'],
+  ['can you not', 'can you not'],
+  ["i don't care", "i don't care"],
+  ['stop complaining', 'stop complaining'],
+  ['you always like that', 'you always like that'],
+  ["Don't call me again, sounds heavy", "Don't call me again"],
+  ["whatever, i'm here", 'whatever'],
+];
+
+for (const [text, expectedPhrase] of dismissiveCases) {
+  test(`heavy dismissive flagged, never good or nod: ${text}`, () => {
+    const result = coachRules('heavy', text);
+    assert.equal(result.highlight?.text, expectedPhrase);
+    assert.equal(text.slice(result.highlight!.start, result.highlight!.end), expectedPhrase);
+    assert.ok(result.move === 'name-weight' || result.move === 'dont-fix-yet');
+    assert.notEqual(result.move, 'offer-to-stay');
+    assert.equal(result.good, false);
+    assert.equal(result.zone, null);
+
+    const nod = checkRewrite('heavy', text);
+    assert.equal(nod.nod, false);
+    assert.equal(nod.zone, null);
+  });
+}
+
+for (const text of [
+  'hello',
+  'call someone else',
+  'you never listen',
+  "why didn't you study?",
+  'what do you want from me?',
+  'study hard',
+  'sounds fake',
+]) {
+  test(`heavy unmatched (no minimiser, no affirmative listening move): ${text}`, () => {
+    const result = coachRules('heavy', text);
+    assert.equal(result.good, false);
+    assert.equal(result.highlight, null);
+    assert.equal(result.move, 'ask-one-thing');
+    assert.equal(result.zone, null);
+
+    const nod = checkRewrite('heavy', text);
+    assert.equal(nod.nod, false);
+    assert.equal(nod.zone, null);
+  });
+}
 
 // --- Opened chip: pity / avoid / equal detection ---
 const pityCases: Array<readonly [string, string, string | null]> = [
@@ -316,20 +401,25 @@ test('opened equal when no pity or avoid phrase', () => {
 
 for (const text of [
   'thanks',
+  'thanks for trusting me with that',
+  'thanks for telling me',
   'ok see you tmr',
   'thanks for telling us',
   'glad you shared',
   'Cher said use PowerPoint or Canva for the slides',
+  'did Cher say PowerPoint or Canva?',
+  'is the deadline Thursday or Friday?',
   'thank you, I want to go home',
 ]) {
   test(`opened unmatched without addressed choice defaults to null zone and offer-choice: ${text}`, () => {
     const result = coachRules('opened', text);
     assert.equal(result.zone, null);
+    assert.notEqual(result.zone, 'pity');
     assert.equal(result.highlight, null);
     assert.equal(result.extra, null);
     assert.equal(result.sigh, null);
     assert.equal(result.move, 'offer-choice');
-    assert.notEqual(result.good, true);
+    assert.equal(result.good, false);
     assert.equal(result.source, 'rules');
   });
 }
@@ -337,16 +427,36 @@ for (const text of [
 for (const text of [
   'up to you which part you want',
   'you want to keep doing the slides, or swap with me?',
+  'want to keep doing the slides, or swap with me?',
+  'keep Part B or split?',
+  'still doing your part or want help?',
+  'still doing Part B or want help?',
+  'thanks for trusting me with that. want to keep doing the slides, or swap with me?',
   'u keen to split the slides?',
   "if you don't want to deal with this, up to you",
 ]) {
-  test(`opened addressed choice draft returns equal zone, good true, offer-choice: ${text}`, () => {
+  test(`opened addressed or implied-you choice draft returns equal zone, good true, offer-choice: ${text}`, () => {
     const result = coachRules('opened', text);
     assert.equal(result.zone, 'equal');
     assert.equal(result.highlight, null);
     assert.equal(result.move, 'offer-choice');
     assert.equal(result.good, true);
     assert.equal(result.source, 'rules');
+  });
+}
+
+for (const text of [
+  'whatever, keep Part B or split?',
+  "i don't care, up to you",
+  "Don't call me again",
+]) {
+  test(`opened dismissive draft is avoid, never good or equal: ${text}`, () => {
+    const result = coachRules('opened', text);
+    assert.equal(result.zone, 'avoid');
+    assert.equal(result.good, false);
+    assert.ok(result.highlight);
+    assert.equal(checkRewrite('opened', text).nod, false);
+    assert.equal(checkRewrite('opened', text).zone, 'avoid');
   });
 }
 
@@ -398,6 +508,16 @@ for (const text of ['hello', 'relax, sounds tough', 'are you ok?', "stay strong,
 
 test('opened rewrite zones and nod', () => {
   assert.deepEqual(checkRewrite('opened', 'thanks'), {
+    nod: false,
+    zone: null,
+    source: 'rules',
+  });
+  assert.deepEqual(checkRewrite('opened', 'thanks for trusting me with that'), {
+    nod: false,
+    zone: null,
+    source: 'rules',
+  });
+  assert.deepEqual(checkRewrite('opened', 'thanks for telling me'), {
     nod: false,
     zone: null,
     source: 'rules',
@@ -476,6 +596,21 @@ test('opened rewrite zones and nod', () => {
     source: 'rules',
   });
   assert.deepEqual(checkRewrite('opened', 'you want to keep doing the slides, or swap with me?'), {
+    nod: true,
+    zone: 'equal',
+    source: 'rules',
+  });
+  assert.deepEqual(checkRewrite('opened', 'want to keep doing the slides, or swap with me?'), {
+    nod: true,
+    zone: 'equal',
+    source: 'rules',
+  });
+  assert.deepEqual(checkRewrite('opened', 'keep Part B or split?'), {
+    nod: true,
+    zone: 'equal',
+    source: 'rules',
+  });
+  assert.deepEqual(checkRewrite('opened', 'still doing your part or want help?'), {
     nod: true,
     zone: 'equal',
     source: 'rules',
