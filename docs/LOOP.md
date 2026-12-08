@@ -57,3 +57,4 @@ One line per round or heartbeat. Newest last. Times SGT.
 - 00:57 · R8b merged (458 tests ✓; fixed shots.mjs direct-ask assertions for new copy). Slides fixed deck slide 15 (a9810bd). MILESTONE DEPLOY main@171ad87 live ✓ (decided-to-die → 422 safety). Launching R8c.
 - 00:58 · heartbeat: R8c running; not BLOCKED; nothing to start.
 - 01:04 · local preview :5181 hit its background limit; restarted (2 h limit, task bbggspbcf).
+- 01:08 · R8c merged (more self-risk phrases, can't-take-it ambiguous, privacy copy count, consent copy, drill debrief, phone demo badge). 493 tests ✓ · shots ✓ · secrets ✓. DEPLOY main@68fefca live ✓. Next: R9 audits — accessibility/PWA/offline/perf (Astra) + wow-moment motion/audio (Sol).
