@@ -26,3 +26,12 @@
 2. Trust gaps: beam false positives ("thanks" → pity; refusal → equal), bridge re-trap when typing the bridge's own question, "copied" shown on clipboard failure, browser Back exits.
 3. Stage layout continuity: the sentence moves between draft/coach/edit; Nib holds an empty card; bridge needs scrolling at 1200×700.
 **Next (R4, running):** rules trust + good drafts · coach fidelity (sweep lane, beam sync, card hold, calm neutral Nib, focus) · App trust (bridge loop, copy, Back, send-in-demo composer, debounced beam) · bridge-first layout + draft help · practice paste guard + pending caption. Then R4b stage continuity, then milestone deploy.
+
+## Round 4 · 22:55 SGT · main@ed3e283 (milestone deploy, live)
+**Scores:** pending R4 re-audit (Sol + Astra running locally). R3 judge panel still out.
+**Shipped:** all 15 R3 Sol/Astra items: beam evidence rules ("thanks" neutral, refusals avoid, equal only for an addressed choice), good-draft path ("use my reply"), sweep lane + felt-tip band, clack/label/nod on one frame after typing settles, Nib holds the card, calm neutral Nib + speaker-neutral check-in, bridge 995-first and no re-trap, honest copy, in-app Back, send-in-demo composer, practice paste guard + pending caption, stage continuity + bridge fits 1200×700. 246 tests, 19 shots, 0 console errors, live practice 200.
+**Top 3 weaknesses**
+1. Live practice AI can misjudge a good addressed choice as avoid (R5 guardrail running).
+2. Wow beats not yet re-verified frame by frame for the video.
+3. Judge-panel view of R3/R4 still missing.
+**Next:** R5 practice-AI guardrail; Sol (incl. filming notes) + Astra R4 re-audits → R5 fixes.
