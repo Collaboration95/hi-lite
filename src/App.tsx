@@ -549,7 +549,7 @@ export default function App() {
 
   let body;
   if (bridge) {
-    body = <CrisisBridge onClose={closeBridge} />;
+    body = <CrisisBridge onClose={closeBridge} backLabel={screen === 'draft' || screen === 'rewrite' ? 'back to my reply' : 'back'} />;
   } else if (privacy) {
     body = <PrivacySheet onClose={closePrivacy} onTalk={openBridge} />;
   } else {
