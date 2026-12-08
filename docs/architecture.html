@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hi-Lite — two data paths</title>
+<meta name="description" content="How Hi-Lite keeps everyday reply coaching on-device while fictional practice uses a strict JSON proxy, with an offline crisis bridge on every screen.">
+<link rel="icon" href="art/nib-happy.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Titan+One&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #2b2350;
+    --ink-soft: #5d5680;
+    --cream: #fff8ec;
+    --paper: #fffdf8;
+    --hl: #e4ff3a;
+    --hl-deep: #bfd924;
+    --lav: #e7e2fa;
+    --peach: #ffdfb8;
+    --calm: #e9e7ef;
+    --calm-ink: #3b3557;
+    --lane-a: #f5ecd8;
+    --lane-a-line: #d9cbb0;
+    --lane-b: #ede8f7;
+    --lane-b-line: #cec4e3;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--ink);
+    font-family: 'Fredoka', system-ui, sans-serif;
+    color: var(--ink);
+  }
+
+  .pagebar {
+    display: flex;
+    gap: 24px;
+    align-items: center;
+    justify-content: center;
+    min-height: 58px;
+    padding: 10px 16px;
+    background: var(--cream);
+    border-bottom: 3px solid var(--ink);
+  }
+
+  .pagebar a {
+    color: var(--ink);
+    font-size: 16px;
+    font-weight: 600;
+    text-decoration: none;
+    padding: 8px 10px;
+  }
+
+  .pagebar a:hover { text-decoration: underline; }
+
+  .capture .pagebar { display: none; }
+
+  .frame {
+    width: 100%;
+    max-width: 1600px;
+    margin: 0 auto;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .map {
+    position: absolute;
+    width: 1600px;
+    height: 980px;
+    transform-origin: 0 0;
+    background: var(--cream);
+    overflow: hidden;
+  }
+
+  .kicker {
+    position: absolute;
+    left: 64px;
+    top: 40px;
+    margin: 0;
+    font-size: 19px;
+    letter-spacing: 0.14em;
+    font-weight: 600;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+
+  h1 {
+    position: absolute;
+    left: 64px;
+    top: 72px;
+    margin: 0;
+    font: 62px/1.08 'Titan One', sans-serif;
+    letter-spacing: -1px;
+    color: var(--ink);
+  }
+
+  .intro {
+    position: absolute;
+    left: 64px;
+    top: 150px;
+    margin: 0;
+    font-size: 24px;
+    font-weight: 500;
+    color: var(--ink);
+  }
+
+  .hero-nib {
+    position: absolute;
+    right: 68px;
+    top: 28px;
+    width: 156px;
+    height: 156px;
+    object-fit: contain;
+  }
+
+  .lane {
+    position: absolute;
+    left: 64px;
+    width: 1472px;
+    height: 258px;
+    border-radius: 26px;
+  }
+
+  .lane-everyday {
+    top: 208px;
+    background: var(--lane-a);
+    border: 3px solid var(--lane-a-line);
+  }
+
+  .lane-practice {
+    top: 500px;
+    background: var(--lane-b);
+    border: 3px solid var(--lane-b-line);
+  }
+
+  .lane-head {
+    position: absolute;
+    left: 24px;
+    right: 24px;
+    top: 14px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .lane-tag {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 999px;
+    border: 2.5px solid var(--ink);
+    background: var(--paper);
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink);
+  }
+
+  .lane-everyday .lane-tag { background: var(--hl); }
+
+  .lane-sub {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--ink-soft);
+  }
+
+  .node {
+    position: absolute;
+    width: 308px;
+    height: 176px;
+    border: 4px solid var(--ink);
+    border-radius: 22px;
+    padding: 18px 22px;
+    box-shadow: 0 7px 0 var(--ink);
+    background: var(--paper);
+  }
+
+  .node h2 {
+    font: 24px/1.15 'Titan One', sans-serif;
+    margin: 0 0 10px;
+    color: var(--ink);
+  }
+
+  .node p {
+    font-size: 19px;
+    line-height: 1.32;
+    font-weight: 500;
+    margin: 0;
+    color: var(--ink);
+  }
+
+  .node .mono {
+    font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace;
+    font-size: 16px;
+    font-weight: 700;
+  }
+
+  .e1 { left: 88px; top: 266px; background: var(--paper); }
+  .e2 { left: 460px; top: 266px; background: var(--lav); }
+  .e3 { left: 832px; top: 266px; background: var(--hl); }
+  .e4 { left: 1204px; top: 266px; background: var(--paper); }
+
+  .p1 { left: 88px; top: 558px; background: var(--paper); }
+  .p2 { left: 460px; top: 558px; background: var(--peach); }
+  .p3 { left: 832px; top: 558px; background: var(--ink); color: var(--cream); }
+  .p3 h2 { color: var(--hl); }
+  .p3 p { color: var(--cream); }
+  .p4 { left: 1204px; top: 558px; background: var(--lav); }
+
+  .bridge {
+    position: absolute;
+    left: 64px;
+    top: 794px;
+    width: 1472px;
+    height: 118px;
+    border: 4px solid var(--ink);
+    border-radius: 22px;
+    box-shadow: 0 7px 0 var(--ink);
+    background: var(--calm);
+    padding: 20px 28px 20px 124px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .bridge img {
+    position: absolute;
+    left: 22px;
+    top: 15px;
+    width: 84px;
+    height: 84px;
+    object-fit: contain;
+  }
+
+  .bridge h2 {
+    font: 24px/1.15 'Titan One', sans-serif;
+    margin: 0 0 6px;
+    color: var(--ink);
+  }
+
+  .bridge p {
+    font-size: 19px;
+    line-height: 1.32;
+    font-weight: 500;
+    margin: 0;
+    color: var(--calm-ink);
+  }
+
+  .connections {
+    position: absolute;
+    inset: 0;
+    width: 1600px;
+    height: 980px;
+    pointer-events: none;
+  }
+
+  .bridge-note {
+    position: absolute;
+    left: 256px;
+    top: 763px;
+    padding: 2px 10px;
+    background: var(--cream);
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--ink-soft);
+  }
+
+  .ui-note {
+    position: absolute;
+    left: 1368px;
+    top: 472px;
+    padding: 2px 10px;
+    background: var(--cream);
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--ink-soft);
+  }
+
+  .footer {
+    position: absolute;
+    left: 64px;
+    top: 936px;
+    margin: 0;
+    font-size: 19px;
+    font-weight: 500;
+    color: var(--ink-soft);
+  }
+
+  .mobile { display: none; }
+
+  @media (max-width: 650px) {
+    body { background: var(--cream); }
+    .frame { display: none; }
+    .mobile { display: block; padding: 28px 22px 40px; }
+    .mobile h1 { position: static; font-size: 38px; line-height: 1.1; }
+    .mobile h2 { font: 23px/1.2 'Titan One', sans-serif; margin: 0 0 8px; }
+    .mobile p { font-size: 18px; line-height: 1.45; margin: 0 0 12px; }
+    .mobile section {
+      border-top: 3px solid var(--lane-b-line);
+      margin-top: 24px;
+      padding-top: 16px;
+    }
+    .mobile img { width: 96px; float: right; margin: 0 0 8px 12px; }
+  }
+</style>
+</head>
+<body>
+<nav class="pagebar" aria-label="Hi-Lite navigation">
+  <a href="../README.md">← README</a>
+  <a href="brief/SPEC.md">Spec</a>
+  <a href="CONTRACT.md">Contract</a>
+</nav>
+
+<div class="frame">
+  <main class="map" aria-label="Hi-Lite two data paths architecture">
+    <p class="kicker">Hi-Lite · two data paths</p>
+    <h1>Real drafts stay on your phone</h1>
+    <p class="intro">Everyday coaching runs on-device. Cloud practice only sees fictional drafts and never writes a reply.</p>
+    <img class="hero-nib" src="art/nib-sweep.png" alt="Nib the highlighter sweeping a lime marker streak">
+
+    <div class="lane lane-everyday" aria-label="Everyday on-device path">
+      <div class="lane-head">
+        <span class="lane-tag">Everyday · on-device only</span>
+        <span class="lane-sub">Their text stays out · zero network calls</span>
+      </div>
+    </div>
+
+    <div class="lane lane-practice" aria-label="Practice fictional cloud path">
+      <div class="lane-head">
+        <span class="lane-tag">Practice · fictional only</span>
+        <span class="lane-sub">5 fictional SG scenarios · model never writes a reply</span>
+      </div>
+    </div>
+
+    <svg class="connections" viewBox="0 0 1600 980" aria-hidden="true">
+      <defs>
+        <marker id="head" markerWidth="10" markerHeight="10" refX="7.5" refY="5" orient="auto">
+          <path d="M1 1.5 L8 5 L1 8.5" fill="none" stroke="#2b2350" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+        </marker>
+        <marker id="head-soft" markerWidth="10" markerHeight="10" refX="7.5" refY="5" orient="auto">
+          <path d="M1 1.5 L8 5 L1 8.5" fill="none" stroke="#5d5680" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+        </marker>
+      </defs>
+      <!-- Everyday flow arrows -->
+      <g fill="none" stroke="#2b2350" stroke-width="4.5" stroke-linecap="round" marker-end="url(#head)">
+        <path d="M402 354 H448" />
+        <path d="M774 354 H820" />
+        <path d="M1146 354 H1192" />
+      </g>
+      <!-- Practice flow arrows -->
+      <g fill="none" stroke="#2b2350" stroke-width="4.5" stroke-linecap="round" marker-end="url(#head)">
+        <path d="M402 646 H448" />
+        <path d="M774 646 H820" />
+        <path d="M1146 646 H1192" />
+      </g>
+      <!-- Same UI return indicator from Practice validation up toward Everyday coach UI -->
+      <path d="M1358 552 V454" fill="none" stroke="#5d5680" stroke-width="3.5" stroke-dasharray="8 7" stroke-linecap="round" marker-end="url(#head-soft)" />
+      <!-- Clear risk trigger down to Crisis Bridge -->
+      <path d="M242 742 V784" fill="none" stroke="#5d5680" stroke-width="3.5" stroke-linecap="round" marker-end="url(#head-soft)" />
+    </svg>
+
+    <!-- Everyday nodes -->
+    <section class="node e1">
+      <h2>1. Your draft</h2>
+      <p>Helper types own reply only.<br>No login, no chat import.<br>Their text stays out.</p>
+    </section>
+
+    <section class="node e2">
+      <h2>2. Safety + paste</h2>
+      <p>Two-beat safety gate first.<br>On-device paste blocker flags pasted friend quotes.</p>
+    </section>
+
+    <section class="node e3">
+      <h2>3. On-device rules</h2>
+      <p>Rules + phrase library.<br>One span + one move (+ beam zone). No rewrite.</p>
+    </section>
+
+    <section class="node e4">
+      <h2>4. Rewrite &amp; copy</h2>
+      <p>Helper rewrites in own voice.<br>Nib nods, beam levels.<br>Copy logs timestamp only.</p>
+    </section>
+
+    <!-- Practice nodes -->
+    <section class="node p1">
+      <h2>1. Fictional draft</h2>
+      <p>Pick a fictional SG scenario.<br>Same two-beat safety gate runs before any call.</p>
+    </section>
+
+    <section class="node p2">
+      <h2>2. Server proxy</h2>
+      <p><span class="mono">POST /api/llm</span><br>Key stays server-side.<br>Safety gate re-checked.</p>
+    </section>
+
+    <section class="node p3">
+      <h2>3. OpenAI (JSON)</h2>
+      <p><span class="mono">{span, zone, moveId}</span><br>Strict JSON only.<br>Never writes a reply.</p>
+    </section>
+
+    <section class="node p4">
+      <h2>4. Validate → UI</h2>
+      <p>Checks span + moveId.<br>Feeds the same coach UI.<br>Any error → scripted fallback.</p>
+    </section>
+
+    <span class="ui-note">same coach UI</span>
+    <span class="bridge-note">clear risk → straight to bridge</span>
+
+    <!-- Crisis Bridge bar -->
+    <section class="bridge" aria-label="Crisis bridge">
+      <img src="art/nib-capped.png" alt="Nib capped in calm grey">
+      <h2>Crisis bridge · reachable from every screen · cached offline</h2>
+      <p>Opens from "I'm worried", "Talk to a person now", or any clear-risk gate. Grey, still, no motion. 995 first · SOS 1767 · SOS CareText WhatsApp 9151 1767 · mindline 1771.</p>
+    </section>
+
+    <p class="footer">Service worker precaches the app shell and crisis bridge offline · /api/* is never cached · No accounts, no chat import.</p>
+  </main>
+</div>
+
+<main class="mobile">
+  <img src="art/nib-happy.png" alt="Nib the highlighter">
+  <h1>Real drafts stay on your phone</h1>
+  <p>Everyday coaching runs on-device. Cloud practice only sees fictional drafts and never writes a reply.</p>
+  <section>
+    <h2>Everyday (on-device only)</h2>
+    <p>Helper types their own draft → deterministic two-beat safety gate → paste blocker → on-device rules + phrase library → one span + one move (+ beam zone) → helper rewrites in their own voice → copy logs a content-free timestamp.</p>
+  </section>
+  <section>
+    <h2>Practice (fictional only)</h2>
+    <p>Fictional SG draft → safety gate → server proxy (POST /api/llm, key server-side) → OpenAI returns strict JSON {span, zone, moveId} → validated → same coach UI. Any error or timeout falls back to scripted rules.</p>
+  </section>
+  <section>
+    <h2>Crisis bridge (offline)</h2>
+    <p>Reachable from every screen and cached offline by the service worker. Capped grey Nib, no motion. 995 first, SOS 1767, SOS CareText WhatsApp 9151 1767, mindline 1771.</p>
+  </section>
+</main>
+
+<script>
+const frame = document.querySelector('.frame');
+const map = document.querySelector('.map');
+function fit() {
+  const scale = frame.clientWidth / 1600;
+  frame.style.height = `${980 * scale}px`;
+  map.style.transform = `scale(${scale})`;
+}
+addEventListener('resize', fit);
+if (new URLSearchParams(location.search).has('capture')) {
+  document.body.classList.add('capture');
+}
+fit();
+</script>
+</body>
+</html>
