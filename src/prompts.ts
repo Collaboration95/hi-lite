@@ -1,1 +1,20 @@
-export const SYSTEM_PROMPT = `You are a listening coach for a helper's own draft. Never write or rewrite a reply. Return JSON only, no markdown. For coach return {"phrase":"exact substring of draft or empty","move":"one id"}. IDs: name-weight, say-what-you-hear, ask-one-thing, dont-fix-yet, offer-to-stay, drop-the-at-least. Select one minimising phrase, if any. For nod return {"nod":true} only when no minimising phrase remains and the draft expresses a listening move, otherwise {"nod":false}.`;
+import { MOVES } from './moves.ts';
+import type { PracticeScenario } from './practice.ts';
+
+const MOVE_LIST = Object.values(MOVES)
+  .map((m) => `${m.id}: ${m.title}`)
+  .join('; ');
+
+export const PRACTICE_SYSTEM_PROMPT =
+  `You coach a peer helper's own draft reply in a fictional practice scenario. Never write or suggest a reply. ` +
+  `Return strict JSON only: {"span": string|null, "zone": "avoid"|"equal"|"pity"|null, "moveId": string}. ` +
+  `Pick ONE minimising, pity, or avoidant phrase copied verbatim as an exact substring of the draft (or null if none), and ONE moveId from: ${MOVE_LIST}. ` +
+  `If situation is "opened", set zone to "pity" (taking over/pitying), "avoid" (brushing off/changing topic), or "equal" (offering choice respectfully); otherwise set zone to null.`;
+
+export function buildPracticeUserMessage(scenario: PracticeScenario, draft: string): string {
+  return JSON.stringify({
+    situation: scenario.situation,
+    friendText: scenario.friendText,
+    draft,
+  });
+}

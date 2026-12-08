@@ -1,18 +1,28 @@
 import type { Plugin } from 'vite';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { classify } from '../src/safety.ts';
-import { validateCoach } from '../src/llm.ts';
-import { SYSTEM_PROMPT } from '../src/prompts.ts';
+import { validatePractice } from '../src/llm.ts';
+import { getPracticeScenario } from '../src/practice.ts';
+import { buildPracticeUserMessage, PRACTICE_SYSTEM_PROMPT } from '../src/prompts.ts';
+
+const MAX_BODY_BYTES = 4096;
+const MAX_DRAFT_CHARS = 600;
 
 /** Prefer the newest numbered GPT family, then nano over mini, then the canonical ID. */
 export function pickModel(ids: string[]): string | null {
-  const candidates = ids.flatMap(id => {
+  const candidates = ids.flatMap((id) => {
     const match = /^gpt-(\d+)(?:\.(\d+))?-(nano|mini)(?:-(\d{4}-\d{2}-\d{2}))?$/.exec(id);
-    return match ? [{ id, major: Number(match[1]), minor: Number(match[2] ?? 0), size: match[3], date: match[4] ?? '' }] : [];
+    return match
+      ? [{ id, major: Number(match[1]), minor: Number(match[2] ?? 0), size: match[3], date: match[4] ?? '' }]
+      : [];
   });
-  candidates.sort ( (a, b) => b.major - a.major || b.minor - a.minor ||
-    (a.size === b.size ? 0 : a.size === 'nano' ? -1 : 1) ||
-    (a.date === b.date ? 0 : !a.date ? -1 : !b.date ? 1 : b.date.localeCompare(a.date)) );
+  candidates.sort(
+    (a, b) =>
+      b.major - a.major ||
+      b.minor - a.minor ||
+      (a.size === b.size ? 0 : a.size === 'nano' ? -1 : 1) ||
+      (a.date === b.date ? 0 : !a.date ? -1 : !b.date ? 1 : b.date.localeCompare(a.date)),
+  );
   return candidates[0]?.id ?? null;
 }
 
@@ -20,26 +30,33 @@ export function llmPlugin(apiKey: string, configuredModel = ''): Plugin {
   let modelPromise: Promise<string | null> | undefined;
   const getModel = (signal: AbortSignal): Promise<string | null> => {
     if (configuredModel.trim()) return Promise.resolve(configuredModel.trim());
-    return modelPromise ??= (async () => {
+    return (modelPromise ??= (async () => {
       const response = await fetch('https://api.openai.com/v1/models', {
-        headers: { Authorization: `Bearer ${apiKey}` }, signal,
+        headers: { Authorization: `Bearer ${apiKey}` },
+        signal,
       });
       if (!response.ok) return null;
       const data: unknown = await response.json();
       if (!data || typeof data !== 'object' || !Array.isArray((data as { data?: unknown }).data)) return null;
-      const ids = (data as { data: unknown[] }).data.flatMap(item =>
-        item && typeof item === 'object' && typeof (item as { id?: unknown }).id === 'string' ? [(item as { id: string }).id] : []);
+      const ids = (data as { data: unknown[] }).data.flatMap((item) =>
+        item && typeof item === 'object' && typeof (item as { id?: unknown }).id === 'string'
+          ? [(item as { id: string }).id]
+          : [],
+      );
       return pickModel(ids);
-    })().catch(() => null);
+    })().catch(() => null));
   };
+
   const handler = async (req: IncomingMessage, res: ServerResponse) => {
     const send = (status: number, body: object) => {
       res.statusCode = status;
       res.setHeader('content-type', 'application/json');
       res.end(JSON.stringify(body));
     };
+
     if (req.method !== 'POST') return send(405, { error: 'method' });
     if (!apiKey) return send(503, { error: 'no-key' });
+
     let body: unknown;
     try {
       let size = 0;
@@ -47,48 +64,98 @@ export function llmPlugin(apiKey: string, configuredModel = ''): Plugin {
       for await (const chunk of req) {
         const bytes = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
         size += bytes.length;
-        if (size > 4096) return send(413, { error: 'too-large' });
+        if (size > MAX_BODY_BYTES) return send(413, { error: 'too-large' });
         chunks.push(bytes);
       }
       body = JSON.parse(Buffer.concat(chunks).toString('utf8'));
-    } catch { return send(400, { error: 'invalid-request' }); }
+    } catch {
+      return send(400, { error: 'invalid-request' });
+    }
+
     if (!body || typeof body !== 'object') return send(400, { error: 'invalid-request' });
-    const { task, situation, draft } = body as Record<string, unknown>;
-    if ((task !== 'coach' && task !== 'nod') || !['exam', 'numb', 'family', 'ghost', 'safety'].includes(String(situation)) || typeof draft !== 'string') return send(400, { error: 'invalid-request' });
-    if (situation === 'safety' || classify(draft).level !== 'none') return send(422, { error: 'safety' });
+    const { task, scenarioId, draft } = body as Record<string, unknown>;
+    if (
+      task !== 'practice' ||
+      typeof scenarioId !== 'string' ||
+      typeof draft !== 'string' ||
+      draft.length > MAX_DRAFT_CHARS
+    ) {
+      return send(400, { error: 'invalid-request' });
+    }
+
+    const scenario = getPracticeScenario(scenarioId);
+    if (!scenario) return send(400, { error: 'invalid-request' });
+
+    if (scenario.safetyDrill || classify(draft).level !== 'none') {
+      return send(422, { error: 'safety' });
+    }
+
     try {
       const signal = AbortSignal.timeout(5000);
       const model = await getModel(signal);
       if (!model) return send(502, { error: 'upstream' });
+
       const payload = {
-        model, response_format: { type: 'json_object' }, max_completion_tokens: 120,
-        messages: [{ role: 'system', content: SYSTEM_PROMPT }, { role: 'user', content: JSON.stringify({ task, situation, draft }) }],
+        model,
+        response_format: { type: 'json_object' },
+        max_completion_tokens: 120,
+        messages: [
+          { role: 'system', content: PRACTICE_SYSTEM_PROMPT },
+          { role: 'user', content: buildPracticeUserMessage(scenario, draft) },
+        ],
       };
-      const request = (data: object) => fetch('https://api.openai.com/v1/chat/completions', {
-        method: 'POST', headers: { 'content-type': 'application/json', Authorization: `Bearer ${apiKey}` },
-        body: JSON.stringify(data), signal,
-      });
+
+      const request = (data: object) =>
+        fetch('https://api.openai.com/v1/chat/completions', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json', Authorization: `Bearer ${apiKey}` },
+          body: JSON.stringify(data),
+          signal,
+        });
+
       let response = await request(payload);
       if (!response.ok && response.status === 400) {
         const error: unknown = await response.json();
-        const detail = error && typeof error === 'object' ? (error as { error?: { param?: unknown; code?: unknown } }).error : undefined;
-        if (detail?.param === 'max_completion_tokens' && (detail.code === 'unsupported_parameter' || detail.code === 'unknown_parameter')) {
+        const detail =
+          error && typeof error === 'object'
+            ? (error as { error?: { param?: unknown; code?: unknown } }).error
+            : undefined;
+        if (
+          detail?.param === 'max_completion_tokens' &&
+          (detail.code === 'unsupported_parameter' || detail.code === 'unknown_parameter')
+        ) {
           const { max_completion_tokens, ...rest } = payload;
           response = await request({ ...rest, max_tokens: max_completion_tokens });
         }
       }
+
       if (!response.ok) return send(502, { error: 'upstream' });
       const result: unknown = await response.json();
-      const text = (result as { choices?: Array<{ message?: { content?: unknown } }> })?.choices?.[0]?.message?.content;
+      const text = (result as { choices?: Array<{ message?: { content?: unknown } }> })?.choices?.[0]?.message
+        ?.content;
       if (typeof text !== 'string' || text.includes(apiKey)) return send(502, { error: 'upstream' });
+
       const value: unknown = JSON.parse(text);
-      if (task === 'coach' ? !validateCoach(value, draft) : !value || typeof value !== 'object' || typeof (value as Record<string, unknown>).nod !== 'boolean') return send(502, { error: 'upstream' });
-      return send(200, { text });
-    } catch { return send(502, { error: 'upstream' }); }
+      const validated = validatePractice(value, draft, scenario.situation);
+      if (!validated) return send(502, { error: 'upstream' });
+
+      return send(200, {
+        span: validated.highlight?.text ?? null,
+        zone: validated.zone,
+        moveId: validated.move,
+      });
+    } catch {
+      return send(502, { error: 'upstream' });
+    }
   };
+
   return {
     name: 'hi-lite-llm',
-    configureServer(server) { server.middlewares.use('/api/llm', handler); },
-    configurePreviewServer(server) { server.middlewares.use('/api/llm', handler); },
+    configureServer(server) {
+      server.middlewares.use('/api/llm', handler);
+    },
+    configurePreviewServer(server) {
+      server.middlewares.use('/api/llm', handler);
+    },
   };
 }

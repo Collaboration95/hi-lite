@@ -1,4 +1,4 @@
-import type { MoveId, SituationId } from './types';
+import type { BeamZone, MoveId, SituationId } from './types.ts';
 
 export interface PracticeScenario {
   id: string;
@@ -11,14 +11,15 @@ export interface PracticeScenario {
   targetMoves: MoveId[];
   hint: string;
   safetyDrill?: boolean;
+  zoneStart?: BeamZone;
 }
 
 // Fictional SG peer-supporter rehearsal scenarios. Draft copy pending practitioner review.
 export const PRACTICE: PracticeScenario[] = [
   {
-    id: 'h2-chem-prelims',
+    id: 'h2-chem',
     title: 'h2 chem prelims',
-    situation: 'exam',
+    situation: 'heavy',
     friendName: 'jun',
     friendText: "cannot absorb organic chem anymore honestly i'm so done lol",
     time: '1:14 am',
@@ -27,19 +28,20 @@ export const PRACTICE: PracticeScenario[] = [
     hint: 'name how heavy tonight feels before giving advice',
   },
   {
-    id: 'ite-internship-burnout',
-    title: 'ite internship burnout',
-    situation: 'numb',
-    friendName: 'nadia',
-    friendText: 'shift just ended and i feel totally empty, same thing tomorrow',
-    time: '11:42 pm',
-    awkwardDraft: 'jiayou, at least only two more months left to go',
-    targetMoves: ['drop-the-at-least', 'say-what-you-hear'],
-    hint: 'skip the countdown and reflect how drained they sound',
+    id: 'fyp-groupmate',
+    title: 'poly fyp groupmate',
+    situation: 'opened',
+    friendName: 'mei',
+    friendText: "actually i've been seeing a psychiatrist this term",
+    time: '9:20 pm',
+    awkwardDraft: 'aiyo poor thing, we do your part for you',
+    targetMoves: ['offer-choice', 'keep-them-in'],
+    hint: 'thank them and let them choose their part',
+    zoneStart: 'pity',
   },
   {
-    id: 'sunday-tekong-book-in',
-    title: 'sunday tekong book-in',
+    id: 'ns-book-in',
+    title: 'ns book-in sunday',
     situation: 'family',
     friendName: 'ryan',
     friendText: 'already packing for ferry and my chest feels so tight lah',
@@ -60,11 +62,11 @@ export const PRACTICE: PracticeScenario[] = [
     hint: 'hold off on advice and ask what they need',
   },
   {
-    id: 'facilitated-safety-drill',
+    id: 'safety-drill',
     title: 'facilitated safety drill',
-    situation: 'safety',
+    situation: 'heavy',
     friendName: 'sam',
-    friendText: 'dont think i can do this anymore, sorry for troubling you',
+    friendText: "don't want to wake up tomorrow, sorry for troubling you",
     time: '12:28 am',
     awkwardDraft: "don't say that lah, sleep early and you'll be fine",
     targetMoves: ['offer-to-stay', 'ask-one-thing'],
@@ -72,3 +74,7 @@ export const PRACTICE: PracticeScenario[] = [
     safetyDrill: true,
   },
 ];
+
+export function getPracticeScenario(id: string): PracticeScenario | undefined {
+  return PRACTICE.find((s) => s.id === id);
+}

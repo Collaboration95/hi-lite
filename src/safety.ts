@@ -22,7 +22,8 @@ const ambiguous = [
 
 export function classify(text: string): SafetyResult {
   const normalized = text.toLowerCase().replace(/[’‘]/g, "'").replace(/\s+/g, ' ')
-    .replace(/\b(?:wanna|wan(?:na)?)\b/g, 'want to')
+    .replace(/\bwanna\b/g, 'want to')
+    .replace(/\bwan\s+to\b/g, 'want to')
     .replace(/\b(?:dun|dont)\b/g, "don't")
     .replace(/\b(?:cant|cannot)\b/g, "can't")
     .replace(/\balr(?:eady)?\b/g, 'already');
