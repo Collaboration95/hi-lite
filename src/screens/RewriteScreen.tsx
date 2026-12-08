@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { classify, copyConsent, setCopyConsent } from '../engine';
 import { MOVES } from '../moves';
+import { setPopSuppressed } from '../sound';
 import type { BeamZone, CoachResult, SituationId } from '../types';
 import Beam from '../components/Beam';
 import Mascot from '../components/Mascot';
@@ -65,6 +66,7 @@ export default function RewriteScreen({
   const [copyState, setCopyState] = useState<'idle' | 'ok' | 'fail'>('idle');
   const [pasted, setPasted] = useState(false);
   const [consent, setConsent] = useState<boolean>(() => copyConsent());
+  const [beamSettledZone, setBeamSettledZone] = useState<BeamZone | null>(zone);
   const touched = useRef(false);
   const copyingRef = useRef(false);
   const backRef = useRef<HTMLDivElement>(null);
@@ -72,6 +74,15 @@ export default function RewriteScreen({
   const isOpened = situation === 'opened';
   const isAmbiguous = Boolean(text.trim()) && classify(text).level === 'ambiguous';
   const nodLine = isOpened ? 'you left the choice with them' : "that's all you";
+  // On disclosure edit, reveal the nod caption on the exact same frame as the beam clack, nod, and label switch.
+  const showNod = isOpened ? nod && beamSettledZone === 'equal' : nod;
+
+  // On disclosure edit, suppress the separate approval pop so the wooden beam clack owns the landing frame.
+  useEffect(() => {
+    if (!isOpened) return;
+    setPopSuppressed(true);
+    return () => setPopSuppressed(false);
+  }, [isOpened]);
 
   // Autofocus the prefilled editor on entry with caret at the end.
   useEffect(() => {
@@ -173,12 +184,6 @@ export default function RewriteScreen({
         </header>
       )}
 
-      {isOpened && (
-        <div className="rw-beam-wrap">
-          <Beam zone={zone} animate size="lg" nib />
-        </div>
-      )}
-
       <div className="rw-editor-wrap">
         {isAmbiguous && (
           <div className="rw-checkin" role="status" data-testid="rewrite-checkin">
@@ -207,7 +212,7 @@ export default function RewriteScreen({
             placeholder="type your reply"
             spellCheck={false}
             autoCapitalize="off"
-            rows={isOpened ? 3 : 4}
+            rows={isOpened ? 2 : 4}
             onChange={(e) => {
               touched.current = true;
               setCopyState('idle');
@@ -227,8 +232,14 @@ export default function RewriteScreen({
         )}
       </div>
 
-      <p className={`rw-nod-line${nod ? ' is-shown' : ''}`} aria-live="polite">
-        {nod && <span data-testid="nod">{nodLine}</span>}
+      {isOpened && (
+        <div className="rw-beam-wrap">
+          <Beam zone={zone} animate size="lg" nib onSettledZone={setBeamSettledZone} />
+        </div>
+      )}
+
+      <p className={`rw-nod-line${showNod ? ' is-shown' : ''}`} aria-live="polite">
+        {showNod && <span data-testid="nod">{nodLine}</span>}
       </p>
 
       <div className="rw-actions">

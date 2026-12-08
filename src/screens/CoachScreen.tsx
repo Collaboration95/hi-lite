@@ -8,7 +8,7 @@ import TalkNow from '../components/TalkNow';
 import { cardSnap, sigh as sighSound, squeak } from '../sound';
 import '../styles/coach.css';
 
-type Phase = 'wait' | 'hop' | 'sigh' | 'sweep' | 'beam' | 'card' | 'done';
+type Phase = 'wait' | 'hop' | 'sigh' | 'sweep' | 'beam' | 'lift' | 'card' | 'done';
 
 export interface CoachScreenProps {
   situation: SituationId;
@@ -49,6 +49,9 @@ const T = {
   toCard: 220,
   toBeam: 220,
   beamTilt: 500,
+  beamLandBeat: 100,
+  beamLift: 300,
+  beamSettle: 280,
   card: 340,
 };
 
@@ -143,6 +146,7 @@ export default function CoachScreen({
   const sighEl = useRef<HTMLSpanElement>(null);
   const slot = useRef<HTMLDivElement>(null);
   const beamWrap = useRef<HTMLDivElement>(null);
+  const moveCardRef = useRef<HTMLDivElement>(null);
   const flyer = useRef<HTMLDivElement>(null);
   const onPlayedRef = useRef(onPlayed);
   onPlayedRef.current = onPlayed;
@@ -155,6 +159,7 @@ export default function CoachScreen({
   const [marked, setMarked] = useState(() => Boolean(!pending && played && hl));
   const [extraMarked, setExtraMarked] = useState(() => Boolean(!pending && played && ex));
   const [beamZone, setBeamZone] = useState<BeamZone | null>(() => (!pending && played ? targetZone : null));
+  const [beamLifting, setBeamLifting] = useState(false);
   const [dismissed, setDismissed] = useState(false);
   const [copyState, setCopyState] = useState<'idle' | 'ok' | 'fail'>('idle');
   const [announcement, setAnnouncement] = useState('');
@@ -278,6 +283,7 @@ export default function CoachScreen({
       setMarked(false);
       setExtraMarked(false);
       setBeamZone(null);
+      setBeamLifting(false);
       return;
     }
     if (played) {
@@ -286,6 +292,7 @@ export default function CoachScreen({
       setMarked(Boolean(hl));
       setExtraMarked(Boolean(ex));
       setBeamZone(targetZone);
+      setBeamLifting(false);
       return;
     }
 
@@ -295,6 +302,7 @@ export default function CoachScreen({
       setMarked(Boolean(hl));
       setExtraMarked(Boolean(ex));
       setBeamZone(targetZone);
+      setBeamLifting(false);
       setPhase('done');
       onPlayedRef.current();
     };
@@ -311,6 +319,7 @@ export default function CoachScreen({
     setMarked(false);
     setExtraMarked(false);
     setBeamZone(null);
+    setBeamLifting(false);
 
     const runQuietSweep = async (
       spanEl: HTMLSpanElement | null,
@@ -353,37 +362,55 @@ export default function CoachScreen({
       const paperRects = rectsOf(spanEl, paperEl);
       const bdRoot = baselineDeltaOf(spanEl, rootEl, rects);
       const bdPaper = baselineDeltaOf(spanEl, paperEl, paperRects);
+      const fontSize = draftTextRef.current ? parseFloat(getComputedStyle(draftTextRef.current).fontSize) || 26 : 26;
+      const sweepScale = Math.max(0.55, Math.min(1.05, (fontSize / 26) * 0.6));
       const SH = (SWEEP_W * SWEEP_BOX.h) / SWEEP_BOX.w;
-      const tipTo = (x: number, y: number) => ({ x: x - SWEEP_TIP.fx * SWEEP_W, y: y - SWEEP_TIP.fy * SH });
-      // Nib's marker tip sits exactly 3 px BELOW the marked line's baseline.
+      const tipOffsetX = SWEEP_W / 2 + (SWEEP_TIP.fx - 0.5) * SWEEP_W * sweepScale;
+      const tipOffsetY = SH / 2 + (SWEEP_TIP.fy - 0.5) * SH * sweepScale;
+      const tipTo = (x: number, y: number) => ({ x: x - tipOffsetX, y: y - tipOffsetY });
+      // Nib's marker tip sits exactly 3 px BELOW the marked line's baseline (band's bottom edge).
       const lineY = (r: Box) => r.y + bdRoot + TIP_BELOW_BASELINE;
       const total = rects.reduce((acc, r) => acc + r.w, 0);
       const first = tipTo(rects[0].x, lineY(rects[0]));
-      const tr = (x: number, y: number) => `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+      const tr = (x: number, y: number, s = 1) =>
+        `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) scale(${s.toFixed(3)})`;
 
       // Route entry cleanly along the margin/lane so Nib never crosses any line of text.
       const startPos = from
-        ? { x: from.x + (from.w - SWEEP_W) / 2, y: from.y }
+        ? { x: from.x + (from.w - SWEEP_W) / 2, y: from.y + (from.h - SH) / 2 }
         : { x: -SWEEP_W - 8, y: first.y };
+      const entryStartScale = from ? Math.min(1.15, from.w / SWEEP_W) : sweepScale;
+      const visW = SWEEP_W * sweepScale;
+      const visH = SH * sweepScale;
 
-      setFlyAt(tr(startPos.x, startPos.y));
+      setFlyAt(tr(startPos.x, startPos.y, entryStartScale));
       setFlyPose('sweep');
       setPhase('sweep');
       await nextFrame();
-      if (dead || !flyer.current) return from ?? { x: first.x, y: first.y, w: SWEEP_W, h: SH };
+      if (dead || !flyer.current) return from ?? { x: first.x, y: first.y, w: visW, h: visH };
 
       const entryFrames: Keyframe[] =
         from && from.y < P.y
           ? [
-              { transform: tr(startPos.x, startPos.y) },
-              { transform: tr(Math.min(first.x, P.x - SWEEP_W * 0.25), P.y - SH * 0.55), offset: 0.45 },
-              { transform: tr(first.x, first.y) },
+              { transform: tr(startPos.x, startPos.y, entryStartScale) },
+              {
+                transform: tr(
+                  Math.min(first.x, P.x - SWEEP_W * 0.25),
+                  P.y - SH * 0.55,
+                  (entryStartScale + sweepScale) / 2,
+                ),
+                offset: 0.45,
+              },
+              { transform: tr(first.x, first.y, sweepScale) },
             ]
-          : [{ transform: tr(startPos.x, startPos.y) }, { transform: tr(first.x, first.y) }];
+          : [
+              { transform: tr(startPos.x, startPos.y, entryStartScale) },
+              { transform: tr(first.x, first.y, sweepScale) },
+            ];
 
       flyer.current.animate(entryFrames, { duration: jumpMs, easing: 'ease-in-out', fill: 'forwards' });
       await wait(jumpMs);
-      if (dead || !flyer.current) return from ?? { x: first.x, y: first.y, w: SWEEP_W, h: SH };
+      if (dead || !flyer.current) return from ?? { x: first.x, y: first.y, w: visW, h: visH };
 
       const frames: Keyframe[] = [];
       const barList: Bar[] = [];
@@ -396,8 +423,8 @@ export default function CoachScreen({
         barList.push({ ...barFor(paperRects[i] ?? r, bdPaper), key: `${keyPrefix}-${i}`, delay: o0 * sweepMs, dur });
         acc += r.w;
         const o1 = acc / total;
-        frames.push({ transform: tr(a.x, a.y), offset: i === 0 ? 0 : Math.min(1, o0 + 0.001) });
-        frames.push({ transform: tr(b.x, b.y), offset: o1 });
+        frames.push({ transform: tr(a.x, a.y, sweepScale), offset: i === 0 ? 0 : Math.min(1, o0 + 0.001) });
+        frames.push({ transform: tr(b.x, b.y, sweepScale), offset: o1 });
       });
 
       // Start lime stroke, marker travel, and squeak together at exact first contact.
@@ -405,10 +432,15 @@ export default function CoachScreen({
       setTargetBars(barList);
       flyer.current.animate(frames, { duration: sweepMs, easing: 'linear', fill: 'forwards' });
       await wait(sweepMs);
-      if (dead) return from ?? { x: first.x, y: first.y, w: SWEEP_W, h: SH };
+      if (dead) return from ?? { x: first.x, y: first.y, w: visW, h: visH };
       const endRect = rects[rects.length - 1];
       const e = tipTo(endRect.x + endRect.w, lineY(endRect));
-      return { x: e.x, y: e.y, w: SWEEP_W, h: SH };
+      return {
+        x: e.x + (SWEEP_W - visW) / 2,
+        y: e.y + (SH - visH) / 2,
+        w: visW,
+        h: visH,
+      };
     };
 
     (async () => {
@@ -503,6 +535,7 @@ export default function CoachScreen({
               })();
           const destX = targetBox.x + (targetBox.w - FLY_W) / 2;
           const destY = targetBox.y + (targetBox.h - H) / 2;
+          const startScale = last.w / FLY_W;
           const scl = targetBox.w / FLY_W;
           setFlyPose('hop');
           await nextFrame();
@@ -511,9 +544,12 @@ export default function CoachScreen({
           const sy = last.y + (last.h - H) / 2;
           flyer.current.animate(
             [
-              { transform: `${tr(sx, sy)} scale(1)` },
-              { transform: `${tr((sx + destX) / 2, Math.min(sy, destY) - 24)} scale(${(1 + scl) / 2})`, offset: 0.45 },
-              { transform: `${tr(destX, destY)} scale(${scl})` },
+              { transform: `${tr(sx, sy)} scale(${startScale.toFixed(3)})` },
+              {
+                transform: `${tr((sx + destX) / 2, Math.min(sy, destY) - 24)} scale(${((startScale + scl) / 2).toFixed(3)})`,
+                offset: 0.45,
+              },
+              { transform: `${tr(destX, destY)} scale(${scl.toFixed(3)})` },
             ],
             { duration: T.toBeam, easing: 'ease-in-out', fill: 'forwards' },
           );
@@ -526,13 +562,76 @@ export default function CoachScreen({
         await nextFrame();
         if (dead) return;
         setBeamZone(targetZone);
-        await wait(T.beamTilt);
+        await wait(T.beamTilt + T.beamLandBeat);
         if (dead) return;
 
-        setPhase('card');
-        cardSnap();
-        await wait(T.card);
-        if (dead) return;
+        // Nib lifts the move card briefly (~300 ms) from the beam before it settles in its slot.
+        // Measure and attach the WAAPI lift before revealing the card so it never flashes in its slot first.
+        const cardEl = moveCardRef.current;
+        const nibEl =
+          (beamWrap.current?.querySelector('.beam-nib') as HTMLElement | null) ??
+          (beamWrap.current?.querySelector('.beam-nib-wrap') as HTMLElement | null);
+        if (cardEl && nibEl) {
+          const cardBox = relTo(cardEl.getBoundingClientRect(), rootEl);
+          const nibBox = relTo(nibEl.getBoundingClientRect(), rootEl);
+          const isWide = cardBox.w > 480;
+          const liftScale = isWide ? Math.min(0.58, (nibBox.w * 4.3) / cardBox.w) : 0.84;
+          const scaledW = cardBox.w * liftScale;
+          const scaledH = cardBox.h * liftScale;
+          const rawCx = nibBox.x + nibBox.w * 0.45;
+          const minCx = isWide ? Math.max(scaledW / 2 + 12, P.x + P.w + 20 + scaledW / 2) : scaledW / 2 + 12;
+          const liftCx = Math.max(minCx, Math.min(rootEl.offsetWidth - scaledW / 2 - 12, rawCx));
+          const minTop = isWide ? 24 : P.y + P.h + 8;
+          const liftTop = Math.max(minTop, nibBox.y - scaledH + 14);
+          const liftCy = liftTop + scaledH / 2;
+          const dx = liftCx - (cardBox.x + cardBox.w / 2);
+          const dy = liftCy - (cardBox.y + cardBox.h / 2);
+          const totalLiftMs = T.beamLift + T.beamSettle;
+          const holdOffset = T.beamLift / totalLiftMs;
+
+          cardEl.animate(
+            [
+              {
+                transform: `translate(${dx.toFixed(1)}px, ${(dy + 18).toFixed(1)}px) scale(${(liftScale * 0.88).toFixed(3)})`,
+                opacity: 0,
+              },
+              {
+                transform: `translate(${dx.toFixed(1)}px, ${(dy - 6).toFixed(1)}px) scale(${liftScale.toFixed(3)})`,
+                opacity: 1,
+                offset: 0.18,
+              },
+              {
+                transform: `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) scale(${liftScale.toFixed(3)})`,
+                opacity: 1,
+                offset: holdOffset,
+              },
+              {
+                transform: 'translate(0px, 0px) scale(1)',
+                opacity: 1,
+              },
+            ],
+            { duration: totalLiftMs, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'none' },
+          );
+          setBeamLifting(true);
+          setPhase('lift');
+          cardSnap();
+          await wait(T.beamLift);
+          if (dead) return;
+          setBeamLifting(false);
+          setPhase('card');
+          await wait(T.beamSettle);
+          if (dead) return;
+        } else {
+          setBeamLifting(true);
+          setPhase('lift');
+          cardSnap();
+          await wait(T.beamLift);
+          if (dead) return;
+          setBeamLifting(false);
+          setPhase('card');
+          await wait(T.card);
+          if (dead) return;
+        }
 
         setPhase('done');
         onPlayedRef.current();
@@ -613,12 +712,16 @@ export default function CoachScreen({
         const destX = S.x + (S.w - FLY_W) / 2;
         const destY = S.y + (S.h - H) / 2;
         const midX = Math.max(sx, P.x + P.w - FLY_W * 0.45);
+        const startScale = last.w / FLY_W;
         const scl = S.w / FLY_W;
         flyer.current.animate(
           [
-            { transform: `${tr(sx, sy)} scale(1)` },
-            { transform: `${tr(midX, Math.min(sy, destY))} scale(${(1 + scl) / 2})`, offset: 0.45 },
-            { transform: `${tr(destX, destY)} scale(${scl})` },
+            { transform: `${tr(sx, sy)} scale(${startScale.toFixed(3)})` },
+            {
+              transform: `${tr(midX, Math.min(sy, destY))} scale(${((startScale + scl) / 2).toFixed(3)})`,
+              offset: 0.45,
+            },
+            { transform: `${tr(destX, destY)} scale(${scl.toFixed(3)})` },
           ],
           { duration: T.toCard, easing: 'ease-in-out', fill: 'forwards' },
         );
@@ -643,14 +746,20 @@ export default function CoachScreen({
   }, [coach, pending, played, isBeam, isGood, targetZone, draft, checkin]);
 
   const showReveal = !pending && (effectivePhase === 'card' || effectivePhase === 'done');
-  const showCard = showReveal && !dismissed;
-  const animatePop = !played && !reduced && !checkin && effectivePhase === 'card';
+  const isBeamLift = !pending && isBeam && !played && !reduced && !checkin && !isGood && effectivePhase === 'lift';
+  const showCard = (showReveal || isBeamLift) && !dismissed;
+  const animatePop = !played && !reduced && !checkin && effectivePhase === 'card' && !isBeam;
   const showBeamNib =
     !pending &&
     isBeam &&
     !flyPose &&
-    (checkin || isGood || effectivePhase === 'beam' || effectivePhase === 'card' || effectivePhase === 'done');
-  const isNibHolding = !pending && !isBeam && !checkin && !isGood && showCard;
+    (checkin ||
+      isGood ||
+      effectivePhase === 'beam' ||
+      effectivePhase === 'lift' ||
+      effectivePhase === 'card' ||
+      effectivePhase === 'done');
+  const isNibHolding = !pending && !isBeam && !checkin && !isGood && showReveal;
 
   // Announce the move once via aria-live polite region when the card appears.
   useEffect(() => {
@@ -750,10 +859,11 @@ export default function CoachScreen({
     .join(' ');
 
   const moveCard = (extraClass = '') => {
-    if (dismissed) return null;
+    const isVisibleOrFading = showCard || (dismissed && (showReveal || isBeamLift));
     return (
       <div
-        className={`coach-move-card${showCard ? ' is-up' : ''}${animatePop ? ' is-pop' : ''}${extraClass ? ` ${extraClass}` : ''}`}
+        ref={moveCardRef}
+        className={`coach-move-card${isVisibleOrFading ? ' is-up' : ''}${dismissed ? ' is-dismissed' : ''}${animatePop && !dismissed ? ' is-pop' : ''}${isBeamLift || (isBeam && effectivePhase === 'card' && !played && !reduced) ? ' is-lifting' : ''}${extraClass ? ` ${extraClass}` : ''}`}
         data-testid={showCard ? 'move-card' : undefined}
         aria-hidden={!showCard}
       >
@@ -767,6 +877,7 @@ export default function CoachScreen({
               data-testid="move-dismiss"
               aria-label="dismiss move"
               onClick={handleDismiss}
+              disabled={!showCard}
               tabIndex={showCard ? 0 : -1}
             >
               <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">
@@ -841,6 +952,7 @@ export default function CoachScreen({
             animate={!played && !reduced && !checkin && !isGood}
             size="lg"
             nib={showBeamNib}
+            lifting={beamLifting}
             calm={checkin}
           />
           {moveCard('coach-beam-card')}

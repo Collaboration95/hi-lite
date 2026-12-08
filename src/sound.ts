@@ -11,6 +11,7 @@ const EPS = 0.0001;
 let audioCtx: AudioContext | null = null;
 let noiseBuf: AudioBuffer | null = null;
 let muted = false;
+let popSuppressed = false;
 
 function getContext(): AudioContext | null {
   if (typeof window === 'undefined') return null;
@@ -94,6 +95,7 @@ function withAudio(play: (ctx: AudioContext, t: number, v: number) => void): voi
 
 export function setMuted(value: boolean): void { muted = Boolean(value); }
 export function isMuted(): boolean { return muted; }
+export function setPopSuppressed(value: boolean): void { popSuppressed = Boolean(value); }
 
 /** Call on the first user gesture to create and resume the shared AudioContext. */
 export function unlockAudio(): void {
@@ -149,6 +151,7 @@ export function sigh(): void {
 // Warm wooden pop for the mascot nod (~120 ms):
 // hollow sine pitch scoop (270 -> 540 -> 470 Hz) + short triangle wood-knock overtone (820 -> 610 Hz).
 export function pop(): void {
+  if (popSuppressed) return;
   withAudio((ctx, t, v) => {
     playTone(ctx, 'sine', t, 0.125, [[0, 270], [0.032, 540], [0.12, 470]], [[0.008, 0.21 * v], [0.05, 0.09 * v], [0.12, EPS]]);
     playTone(ctx, 'triangle', t, 0.046, [[0, 820], [0.038, 610]], [[0.004, 0.065 * v], [0.042, EPS]]);

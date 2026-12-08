@@ -30,7 +30,11 @@
   margin-top: 66px;
 }
 
-.coach.coach-beam-mode .coach-paper,
+.coach.coach-beam-mode .coach-paper {
+  margin-top: 66px;
+  min-height: 128px;
+}
+
 .coach.coach-calm .coach-paper {
   margin-top: 14px;
 }
@@ -153,10 +157,6 @@
   margin-top: 20px;
 }
 
-.coach-card-stage.is-dismissed {
-  margin-top: 16px;
-}
-
 .coach-loading-stage {
   display: flex;
   justify-content: center;
@@ -182,14 +182,28 @@
   border-radius: 22px;
   box-shadow: 0 6px 0 var(--ink, #2b2350);
   visibility: hidden;
+  opacity: 1;
+  transition: opacity 0.22s ease;
 }
 
 .coach-move-card.is-up {
   visibility: visible;
 }
 
+.coach-move-card.is-lifting {
+  z-index: 15;
+}
+
 .coach-move-card.is-pop {
   animation: coach-card-pop 0.34s cubic-bezier(0.2, 1.32, 0.4, 1) both;
+}
+
+.coach-move-card.is-dismissed {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  animation: none;
+  transition: opacity 0.22s ease, visibility 0s linear 0.22s;
 }
 
 .coach-beam-card {
@@ -254,12 +268,6 @@
   margin-top: -9px;
 }
 
-.coach-card-stage.is-dismissed .coach-slot {
-  align-self: center;
-  margin-right: 0;
-  margin-top: 0;
-}
-
 .coach-slot-mascot {
   width: 96px;
 }
@@ -272,7 +280,7 @@
 .coach-beam-stage {
   position: relative;
   z-index: 1;
-  margin-top: 10px;
+  margin-top: 12px;
 }
 
 /* Nib line + CTA right under the content (no big void) */
@@ -288,11 +296,6 @@
 
 .coach-beam-mode .coach-cta-wrap {
   margin-top: 20px;
-}
-
-.coach.coach-dismissed .coach-cta-wrap,
-.coach.coach-beam-mode.coach-dismissed .coach-cta-wrap {
-  margin-top: 24px;
 }
 
 .coach-cta-wrap.is-up {
@@ -475,7 +478,7 @@
 }
 
 .beam.beam-anim .beam-arm {
-  transition: transform 500ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 500ms cubic-bezier(0.4, 0, 0.8, 0.85);
 }
 
 .beam.beam-zone-neutral .beam-arm,
@@ -665,6 +668,13 @@
   font-size: 15px;
 }
 
+.beam .beam-tag.is-start {
+  background: transparent;
+  color: var(--ink, #2b2350);
+  border-color: var(--ink, #2b2350);
+  font-weight: 700;
+}
+
 .beam .beam-tag.is-active {
   background: var(--hl, #e4ff3a);
   color: var(--ink, #2b2350);
@@ -746,7 +756,9 @@
 @media (prefers-reduced-motion: reduce) {
   .beam.beam-anim .beam-arm,
   .beam.beam-anim .beam-rider,
-  .coach-sigh-span {
+  .coach-sigh-span,
+  .coach-move-card,
+  .coach-move-card.is-dismissed {
     transition: none !important;
   }
   .coach-hl-bar.is-drawing,
