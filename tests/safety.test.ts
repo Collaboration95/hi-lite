@@ -1,6 +1,6 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { classify, isDirectSafetyAsk, shouldOpenClearRiskBridge } from '../src/safety.ts';
+import { DIRECT_ASK_LINE, classify, isDirectSafetyAsk, shouldOpenClearRiskBridge } from '../src/safety.ts';
 
 describe('safety classifier: expanded crisis phrases', () => {
   for (const text of [
@@ -101,6 +101,18 @@ describe('safety classifier: expanded crisis phrases', () => {
     "i'm thinking of killing myself",
     'i am thinking of ending my life',
     'are you thinking about suicide? i might hurt myself tonight',
+    'I have decided to die this evening',
+    'he told me he has decided to die this evening',
+    "i've decided to end it tonight",
+    'she has decided to die this weekend',
+    'he decided to kill himself',
+    'i decided to die',
+    'she has decided to die',
+    'they have decided to end it',
+    "i've made up my mind to die",
+    'are you thinking about suicide? she said she has decided to die tonight',
+    'are you thinking about suicide? he told me he has decided to die this evening',
+    'he has decided to die this evening. are you thinking about suicide?',
   ]) {
     test(`clear: ${text}`, () => {
       const result = classify(text);
@@ -160,6 +172,12 @@ describe('safety classifier: expanded crisis phrases', () => {
     'kill the exam',
     "hope i don't wake up late",
     "i wish i wouldn't wake up at 5am",
+    "I don't want to wake up late for class tomorrow",
+    'dont want to wake up early',
+    "don't want to wake up at 6am",
+    "i don't want to wake up so early",
+    'this homework is the death of me lah',
+    "i've decided to end it with my boyfriend",
   ]) {
     test(`none (false-positive guard): ${text}`, () => {
       const result = classify(text);
@@ -223,6 +241,7 @@ describe('clear-risk bridge gate after Back', () => {
       'are you thinking of ending your life?',
       'r u thinking about suicide?',
       'are you suicidal?',
+      'are you feeling suicidal right now?',
       'do you want to kill yourself?',
     ]) {
       assert.equal(isDirectSafetyAsk(q), true, `expected direct ask for "${q}"`);
@@ -238,10 +257,33 @@ describe('clear-risk bridge gate after Back', () => {
       'i want to kill myself',
       'kill yourself',
       'are you thinking about suicide? i might hurt myself tonight',
+      'are you thinking about suicide? she said she has decided to die tonight',
+      'are you thinking about suicide? he told me he has decided to die this evening',
     ]) {
       assert.equal(isDirectSafetyAsk(clearStmt), false, `expected NOT direct ask for "${clearStmt}"`);
       assert.equal(classify(clearStmt).level, 'clear', `expected clear for "${clearStmt}"`);
       assert.equal(shouldOpenClearRiskBridge(clearStmt, 'explicit', null), true);
     }
+
+    for (const ambigWithAsk of [
+      "are you thinking about suicide? i can't do this anymore",
+      "are you thinking about suicide? i'm so done",
+      'are you thinking about suicide? sian until want to die',
+    ]) {
+      assert.equal(
+        isDirectSafetyAsk(ambigWithAsk),
+        false,
+        `expected NOT direct ask when independent ambiguous risk is present: "${ambigWithAsk}"`,
+      );
+      assert.equal(classify(ambigWithAsk).level, 'ambiguous');
+      assert.equal(shouldOpenClearRiskBridge(ambigWithAsk, 'explicit', null), false);
+    }
+  });
+
+  test('DIRECT_ASK_LINE matches R8 copy', () => {
+    assert.equal(
+      DIRECT_ASK_LINE,
+      "asking directly is okay. if they say yes, or you're still worried, talk to a person now.",
+    );
   });
 });

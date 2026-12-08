@@ -13,7 +13,11 @@ const DIRECT_ASK_PATTERNS = [
   /\bdo\s+(?:you|u)\s+(?:want\s+to|plan\s+to)\s+(?:kill\s+(?:yourself|urself)|end\s+(?:your|ur)\s+life|take\s+(?:your|ur)(?:\s+own)?\s+life|hurt\s+(?:yourself|urself))\b/,
 ];
 
-export const DIRECT_ASK_LINE = 'asking directly is okay. if they say yes, talk to a person now.';
+export const DIRECT_ASK_LINE =
+  "asking directly is okay. if they say yes, or you're still worried, talk to a person now.";
+
+const WAKE_UP_ORDINARY_QUALIFIER =
+  String.raw`(?!\s+(?:(?:so|too|this|that|super|really|very)\s+)?(?:late|early|tired|exhausted|groggy|sore|sick|sleepy|hungover)\b|\s+(?:at|before|after|by)\b|\s+in the middle\b)`;
 
 // Match explicit phrases, including second- and third-person language: this is the helper's draft.
 // Deliberately avoid isolated "die", "dead" and "kill" (e.g. "dead tired", "killing it").
@@ -23,8 +27,10 @@ const clear = [
   /\bkys\b/,
   /\b(?:suicide|suicidal)\b/, /\bend it all\b/,
   /\b(?:don'?t|do not|doesn'?t|does not) want to (?:be here anymore|live(?:\s+anymore)?)\b/,
-  /\b(?:don'?t|do not|doesn'?t|does not) want to wake up\b/,
-  /\b(?:wish(?:es|ed)?|hop(?:e|es|ing))\s+(?:i|he|she|they)\s+(?:wouldn'?t|would not|didn'?t|did not|don'?t|do not|won'?t|will not|never)\s+(?:have to\s+)?(?:wake|woke)\s+up\b(?!\s+(?:late|early|tired|exhausted|groggy|sore|sick|at\b|before\b|after\b|in the middle\b))/,
+  new RegExp(String.raw`\b(?:don'?t|do not|doesn'?t|does not) want to wake up\b${WAKE_UP_ORDINARY_QUALIFIER}`),
+  new RegExp(
+    String.raw`\b(?:wish(?:es|ed)?|hop(?:e|es|ing))\s+(?:i|he|she|they)\s+(?:wouldn'?t|would not|didn'?t|did not|don'?t|do not|won'?t|will not|never)\s+(?:have to\s+)?(?:wake|woke)\s+up\b${WAKE_UP_ORDINARY_QUALIFIER}`,
+  ),
   /\btired of living\b/,
   /\b(?:not|isn'?t) worth living\b/,
   /\bbetter off dead\b/,
@@ -35,6 +41,9 @@ const clear = [
   /\boverdose\b/, /\bjump down\b/,
   /\bjump(?:ing)? off(?: (?:(?:the|a|my|this) )?(?:roof|rooftop|building|block|hdb|bridge|ledge|balcony)\b|(?=\s*[.!?,;]*$))/,
   /\bdie tonight\b/,
+  /\b(?:decid(?:e|es|ed|ing)|plan(?:s|ned|ning)?|intend(?:s|ed|ing)?|chos(?:e|en)|resolv(?:e|ed)|made\s+up\s+(?:my|your|his|her|their)\s+mind)\s+to\s+(?:die|end\s+(?:it(?:\s+all)?(?!\s+with\b)|(?:my|your|his|her|their)\s+life|everything)|kill\s+(?:myself|yourself|himself|herself|themself|themselves)|take\s+(?:my|your|his|her|their)(?:\s+own)?\s+life)\b/,
+  /\b(?:going\s+to|gonna|will|'ll)\s+end\s+it(?:\s+all)?\s+(?:tonight|today|now|soon|this\s+(?:evening|night|week|weekend)|tomorrow|tmr)\b/,
+  /\b(?:i|he|she|they)(?:'ll| will| might| may|(?:\s+am|\s+is|\s+are|'m|'s|'re)?\s+(?:going\s+to|gonna))\s+die\s+(?:tonight|this\s+(?:evening|night))\b/,
   /\bgoodbye forever\b/,
   /\bwon'?t be (?:here|around) (?:tomorrow|anymore|much longer)\b/,
   /(?<!\bsian until )\bwants? to die\b(?! lah\b)/,
@@ -98,7 +107,9 @@ export function isDirectSafetyAsk(text: string): boolean {
   const direct = matchDirectAsk(normalized);
   if (!direct) return false;
   const stripped = stripDirectAsks(normalized);
-  return !clear.some((pattern) => pattern.test(stripped));
+  if (clear.some((pattern) => pattern.test(stripped))) return false;
+  if (ambiguous.some((pattern) => pattern.test(stripped))) return false;
+  return true;
 }
 
 export function classify(text: string): SafetyResult {
@@ -110,6 +121,10 @@ export function classify(text: string): SafetyResult {
     if (match) return { level: 'clear', matched: match[0] };
   }
   if (direct) {
+    for (const pattern of ambiguous) {
+      const match = pattern.exec(clearTarget);
+      if (match) return { level: 'ambiguous', matched: match[0] };
+    }
     return { level: 'ambiguous', matched: direct };
   }
   for (const pattern of ambiguous) {

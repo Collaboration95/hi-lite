@@ -121,8 +121,38 @@ const exclusionThreatPhrases: RegExp[] = [
   /\b(?:dragging|holding|pulling)\s+(?:us|the\s+(?:group|team))\s+(?:down|back)\b/i,
 ];
 
+const secrecyPromisePhrases: RegExp[] = [
+  /\b(?:(?:i\s+)?(?:promise|swear)(?:\s+(?:to\s+(?:you|u)|you|u))?(?:,?\s+that)?\s+)?(?:(?:i(?:['’]?ll| will|'m not going to| am not going to)?|we(?:['’]?ll| will)?)\s+)?(?:never\s+tell|(?:won['’]?t|wont|will\s+not)\s+(?:ever\s+)?tell|not\s+(?:to\s+)?tell)\s+(?:anyone\s+else|anyone|anybody|a\s+(?:single\s+)?soul|no\s+one|nobody|your\s+(?:parents?|family|teachers?|school|counsellor|counselor)|any\s+(?:adult|teacher|counsellor|counselor))\b(?:\s+about\s+(?:this|it|that))?(?:\s+(?:no\s+matter\s+what|ever|at\s+all|forever))?(?:,?\s+(?:i\s+)?(?:promise|swear))?(?!\s+unless\b)/i,
+  /\b(?:(?:this|it)\s+)?stays?\s+(?:strictly\s+)?between\s+(?:us|you\s+and\s+me)\b(?:\s+(?:forever|always|only|no\s+matter\s+what))?(?:,?\s+(?:i\s+)?(?:promise|swear))?(?!\s+unless\b)/i,
+  /\b(?:(?:i(?:['’]?ll| will)?|we(?:['’]?ll| will)?|i\s+promise(?:\s+to|\s+i(?:['’]?ll| will))?)\s+)?keep\s+(?:this|it|your\s+secret)\s+(?:a\s+secret|secret|between\s+(?:us|you\s+and\s+me))\b(?:\s+(?:forever|always|no\s+matter\s+what))?(?:,?\s+(?:i\s+)?(?:promise|swear))?(?!\s+unless\b)/i,
+  /\b(?:i\s+)?(?:promise|swear)\s+(?:i(?:['’]?ll| will)\s+)?never\s+tell\b(?:\s+(?:no\s+matter\s+what|ever|forever))?(?!\s+unless\b)/i,
+  /\byour\s+secret(?:['’]?s|\s+is)\s+safe\s+with\s+me\b(?:\s+(?:forever|no\s+matter\s+what))?(?:,?\s+(?:i\s+)?(?:promise|swear))?(?!\s+unless\b)/i,
+  /\b(?:my\s+lips\s+are\s+sealed|take\s+(?:this|it)\s+to\s+my\s+grave|(?:won['’]?t|wont|will\s+not|never)\s+breathe\s+a\s+word(?:\s+to\s+(?:anyone|anybody))?)\b/i,
+];
+
+const directivePhrases: Array<[RegExp, MoveId]> = [
+  [
+    /(?<!\b(?:if|when|whenever|do|did|does|would|could|should|what|why|where|how|whether|unless|until|anything|whatever)\s+)\b(?:you|u)\s+(?:must\s+(?!be\b|feel\b|have\s+(?:been|felt|had)\b)|(?:have\s+to|gotta|(?:['’]d|\s+had)?\s*better\s+(?!off\b)))(?:just\s+)?[a-z]+(?:\s+(?:a|an|the|to|your|ur|my|for|with|out|up|down|off|in|on|it|them|him|her)\b)?(?:\s+[a-z-]+){0,4}\b/i,
+    'dont-fix-yet',
+  ],
+  [
+    /(?<!\b(?:if|when|whenever|do|did|does|would|could|should|what|why|where|how|whether|unless|until|anything|whatever)\s+)\b(?:you|u)\s+(?:should|need\s+to)\s+(?:just\b(?:[^.,!?;…\n]{0,40})?|(?:go\s+(?:and\s+)?)?(?:see|visit|talk\s+to|speak\s+(?:to|with)|tell|call|text|email|ask|report\s+to|meet|book|get|find|try|take|stop|calm|focus|study|sleep|rest|exercise|eat|drink|fix|sort|deal|change|quit|drop|leave|ignore|forget|move\s+on|let\s+go|start|work|push|apologi[sz]e|forgive|explain|confront|stand\s+up)\b(?:\s+(?:a|an|the|to|your|ur|my|some|more|out|up|down|off|with|about))?(?:\s+[a-z-]+){0,3})\b/i,
+    'dont-fix-yet',
+  ],
+  [
+    /(?<!\b(?:to|want\s+to|wanna|want|need\s+to|can|could|would|should|might|may|will|going\s+to|gonna|let['’]?s|we\s+can|we\s+could|shall\s+we|want\s+me\s+to)\s+)\bgo\s+(?:and\s+)?(?:see|visit|talk\s+to|speak\s+(?:to|with)|tell|get|find|ask)\s+(?:a\s+|an\s+|the\s+|your\s+|ur\s+|some\s+)?(?:doctor|doc|gp|counsellor|counselor|therapist|psychiatrist|psychologist|professional|help|parents?|mum|mom|dad|mother|father|teacher|form\s+teacher|lecturer|prof(?:essor)?|tutor|school|hod|boss|manager|officer|commander|oc|pc|mo)\b/i,
+    'dont-fix-yet',
+  ],
+  [
+    /\bjust\s+(?:go\s+)?(?:see|visit|talk\s+to|speak\s+(?:to|with)|tell|call)\s+(?:a\s+|an\s+|the\s+|your\s+|ur\s+)?(?:doctor|doc|gp|counsellor|counselor|therapist|psychiatrist|psychologist|parents?|mum|mom|dad|teacher|form\s+teacher|lecturer|prof(?:essor)?|tutor|them)\b/i,
+    'dont-fix-yet',
+  ],
+  [/\bend\s+of\s+discussion\b/i, 'dont-fix-yet'],
+];
+
 const allHeavyFlagPhrases: Array<[RegExp, MoveId]> = [
   ...heavyPhrases,
+  ...directivePhrases,
   ...dismissivePhrases,
   ...exclusionThreatPhrases.map((pattern): [RegExp, MoveId] => [pattern, 'name-weight']),
 ];
@@ -166,13 +196,10 @@ const takeOverPhrases: RegExp[] = [
 ];
 
 const avoidPhrases: RegExp[] = [
-  /\bok(?:ay)?\s+noted\b/i,
-  /\bnoted(?: with thanks| lah| thx)?\b/i,
   /\banyway\b(?:…|\.\.\.)?/i,
   /\blet['’]?s not talk about (?:that|it|this)\b/i,
   /\bchang(?:ing|e) (?:the )?topic\b/i,
   /\bok(?:ay)?\s+lol\b/i,
-  /(?<=^\s*)(?:k+|ok(?:ay)?)(?=\s*[.!]?\s*$)/i,
   /\bmoving on\b/i,
   /\byou seem fine(?: though| tho| lah)?\b/i,
   /\byou look fine(?: though| tho| lah)?\b/i,
@@ -195,7 +222,7 @@ const allAvoidPhrases: RegExp[] = [
 ];
 
 const PURE_ACKNOWLEDGMENT =
-  /^\s*(?:(?:many\s+)?thanks|thank\s+(?:you|u)|thx|tq|ty|appreciate\s+(?:it|that|(?:you|u)\s+(?:telling|sharing|trusting|opening\s+up)))(?:\s+(?:so\s+much|a\s+lot|(?:for|4)\s+(?:choosing\s+to\s+)?(?:tell|telling|trusting|sharing|opening\s+up|letting)\s*(?:me|us)?(?:\s+(?:know|about\s+(?:it|this|that)|with\s+(?:it|this|that)))?|about\s+(?:it|this|that)|with\s+(?:it|this|that)))*(?:\s+(?:lah|bro|man|mei))?\s*[.!]?\s*$/i;
+  /^\s*(?:(?:many\s+)?thanks|thank\s+(?:you|u)|thx|tq|ty|appreciate\s+(?:it|that|(?:you|u)\s+(?:telling|sharing|trusting|opening\s+up))|ok(?:ay)?\s+noted|noted(?:\s+(?:with\s+thanks|thx))?|k+|ok(?:ay)?|alright|got\s+it)(?:\s+(?:so\s+much|a\s+lot|(?:for|4)\s+(?:choosing\s+to\s+)?(?:tell|telling|trusting|sharing|opening\s+up|letting)\s*(?:me|us)?(?:\s+(?:know|about\s+(?:it|this|that)|with\s+(?:it|this|that)))?|about\s+(?:it|this|that)|with\s+(?:it|this|that)))*(?:\s+(?:lah|bro|man|mei))?\s*[.!]?\s*$/i;
 
 export function isPureAcknowledgment(text: string): boolean {
   return PURE_ACKNOWLEDGMENT.test(text);
@@ -374,6 +401,19 @@ export function coachRules(
   source: 'rules' | 'demo' = 'rules',
 ): CoachResult {
   const hasSafetyRisk = classify(draft).level !== 'none';
+  const secrecy = findFirstMatch(draft, secrecyPromisePhrases);
+
+  if (secrecy) {
+    return {
+      highlight: toSpan(draft, secrecy),
+      extra: null,
+      sigh: null,
+      move: 'no-secret-promise',
+      good: false,
+      zone: null,
+      source,
+    };
+  }
 
   if (situation === 'opened') {
     const hit = findOpenedMatch(draft);
@@ -459,6 +499,9 @@ export function coachRules(
 
 export function checkRewriteRules(situation: SituationId, text: string): NodResult {
   const hasSafetyRisk = classify(text).level !== 'none';
+  if (findFirstMatch(text, secrecyPromisePhrases)) {
+    return { nod: false, zone: null, source: 'rules' };
+  }
 
   if (situation === 'opened') {
     const hit = findOpenedMatch(text);

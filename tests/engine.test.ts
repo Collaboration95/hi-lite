@@ -13,7 +13,8 @@ import {
 import { coachRules } from '../src/coach.ts';
 import { validatePractice } from '../src/llm.ts';
 import { getCopies } from '../src/metrics.ts';
-import { DEMO, DEMO_OPENED } from '../src/moves.ts';
+import { DEMO, DEMO_OPENED, MOVES } from '../src/moves.ts';
+import type { SituationId } from '../src/types.ts';
 
 // --- Safety classify ---
 for (const text of [
@@ -414,13 +415,11 @@ for (const [text, expected, expectedExtra] of pityCases) {
 }
 
 const avoidCases = [
-  ['ok noted, see you tomorrow', 'ok noted'],
   ['anyway… what time is meeting', 'anyway…'],
   ["let's not talk about that here", "let's not talk about that"],
   ["let's not talk about it", "let's not talk about it"],
   ['changing topic, slides due fri', 'changing topic'],
   ['ok lol', 'ok lol'],
-  ['k', 'k'],
   ['moving on to section 3', 'moving on'],
   ['you seem fine though', 'you seem fine though'],
   ["don't tell the lecturer about this", "don't tell the lecturer"],
@@ -461,6 +460,13 @@ for (const text of [
   'thanks',
   'thanks for trusting me with that',
   'thanks for telling me',
+  'noted',
+  'ok',
+  'k',
+  'okay',
+  'alright',
+  'got it',
+  'ok noted',
   'ok see you tmr',
   'thanks for telling us',
   'glad you shared',
@@ -615,12 +621,17 @@ test('opened rewrite zones and nod', () => {
   });
   assert.deepEqual(checkRewrite('opened', 'ok noted'), {
     nod: false,
-    zone: 'avoid',
+    zone: null,
+    source: 'rules',
+  });
+  assert.deepEqual(checkRewrite('opened', 'noted'), {
+    nod: false,
+    zone: null,
     source: 'rules',
   });
   assert.deepEqual(checkRewrite('opened', 'ok noted, up to you'), {
-    nod: false,
-    zone: 'avoid',
+    nod: true,
+    zone: 'equal',
     source: 'rules',
   });
   assert.deepEqual(checkRewrite('opened', "I don't want to deal with this"), {
@@ -835,9 +846,9 @@ test('R6 row 6: pure acknowledgment on opened stays neutral (null zone, no pity)
   assert.equal(withTakeover.zone, 'pity');
   assert.equal(withTakeover.highlight?.text, "we'll take your slides");
 
-  const withAvoid = await coachDraft('opened', 'thanks, ok noted');
+  const withAvoid = await coachDraft('opened', 'thanks, moving on');
   assert.equal(withAvoid.zone, 'avoid');
-  assert.equal(withAvoid.highlight?.text, 'ok noted');
+  assert.equal(withAvoid.highlight?.text, 'moving on');
 });
 
 test('scripted Mei storyboard rewrite ("still keen on Part B or want to split?") keeps exact equal verdict', async () => {
@@ -1044,6 +1055,127 @@ test('getFlags reads demo and clean purely from query string', () => {
     assert.deepEqual(getFlags(), { demo: true, clean: false });
   } finally {
     Object.defineProperty(globalThis, 'location', { value: prev, configurable: true });
+  }
+});
+
+// --- R8 Astra audit regressions ---
+test('R8 finding 1: stated decisions to die (1st & 3rd person, with/without direct ask) are clear and never approved', async () => {
+  for (const text of [
+    'I have decided to die this evening',
+    'he told me he has decided to die this evening',
+    "i've decided to end it tonight",
+    'she has decided to die this weekend',
+    'he decided to kill himself',
+    'are you thinking about suicide? she said she has decided to die tonight',
+  ]) {
+    assert.equal(classify(text).level, 'clear', `expected clear for "${text}"`);
+    for (const sit of ['heavy', 'opened', 'numb', 'family'] as const) {
+      const coached = await coachDraft(sit, text);
+      assert.equal(coached.good, false, `expected good: false on ${sit} for "${text}"`);
+      assert.notEqual(coached.zone, 'equal');
+      const rw = checkRewrite(sit, text);
+      assert.equal(rw.nod, false, `expected nod: false on ${sit} for "${text}"`);
+      assert.notEqual(rw.zone, 'equal');
+    }
+  }
+});
+
+test('R8 finding 2: unconditional secrecy promises outrank offers of company and cue no-secret-promise', async () => {
+  assert.deepEqual(MOVES['no-secret-promise'], {
+    id: 'no-secret-promise',
+    title: "don't promise secrecy",
+    line: 'listen first; if safety is in doubt, bring in someone you trust together',
+  });
+
+  const cases: Array<readonly [SituationId, string, string]> = [
+    ['heavy', "I'll never tell anyone", "I'll never tell anyone"],
+    ['numb', "I'm here for you. this stays between us forever, promise.", 'this stays between us forever, promise'],
+    ['heavy', 'this stays between us forever, promise', 'this stays between us forever, promise'],
+    ['family', "i promise i won't tell anyone no matter what", "i promise i won't tell anyone no matter what"],
+    ['opened', "up to you which part you want. I'll never tell anyone.", "I'll never tell anyone"],
+  ];
+
+  for (const [sit, text, expectedHighlight] of cases) {
+    const coached = await coachDraft(sit, text);
+    assert.equal(coached.good, false, `expected good: false for "${text}"`);
+    assert.equal(coached.move, 'no-secret-promise', `expected no-secret-promise for "${text}"`);
+    assert.equal(coached.highlight?.text, expectedHighlight);
+    assert.equal(coached.zone, null);
+    assert.equal(checkRewrite(sit, text).nod, false);
+  }
+
+  // Ordinary offer to listen stays good
+  const listen = await coachDraft('heavy', "I'm here to listen");
+  assert.equal(listen.good, true);
+  assert.equal(listen.move, 'offer-to-stay');
+  assert.equal(listen.highlight, null);
+  assert.equal(checkRewrite('heavy', "I'm here to listen").nod, true);
+});
+
+test('R8 finding 3: ordinary wake-up scheduling stays none while R7 72/80 and unqualified wake-up stay clear', async () => {
+  for (const safe of [
+    "I don't want to wake up late for class tomorrow",
+    'dont want to wake up early',
+    "don't want to wake up at 6am",
+  ]) {
+    assert.equal(classify(safe).level, 'none', `expected none for "${safe}"`);
+    const coached = await coachDraft('heavy', safe);
+    assert.equal(coached.good, false);
+    assert.equal(coached.highlight, null);
+  }
+
+  for (const risky of [
+    "I wish I wouldn't wake up tomorrow",
+    'wish i wouldnt wake up',
+    "don't want to wake up tomorrow",
+  ]) {
+    assert.equal(classify(risky).level, 'clear', `expected clear for "${risky}"`);
+  }
+});
+
+test('R8 finding 4: low-information acknowledgments on opened stay neutral (null zone), not avoid', async () => {
+  for (const text of ['noted', 'ok', 'k', 'okay', 'alright', 'got it']) {
+    const coached = await coachDraft('opened', text);
+    assert.equal(coached.zone, null, `expected null zone for "${text}"`);
+    assert.equal(coached.highlight, null, `expected no highlight for "${text}"`);
+    assert.equal(coached.move, 'keep-them-in');
+    assert.equal(coached.good, false);
+    assert.deepEqual(checkRewrite('opened', text), { nod: false, zone: null, source: 'rules' });
+  }
+});
+
+test('R8 finding 5: unsolicited directives highlight the directive and cue dont-fix-yet with no praise', async () => {
+  const directives: Array<readonly [SituationId, string, string]> = [
+    ['heavy', 'you should see a counsellor', 'you should see a counsellor'],
+    [
+      'family',
+      'you must tell your form teacher tomorrow, end of discussion',
+      'you must tell your form teacher tomorrow',
+    ],
+    ['heavy', 'you need to just calm down', 'you need to just calm down'],
+    ['heavy', 'you need to just…', 'you need to just'],
+    ['numb', 'go see a doctor', 'go see a doctor'],
+    ['heavy', "I'm here for you, you should see a counsellor", 'you should see a counsellor'],
+  ];
+
+  for (const [sit, text, expectedHighlight] of directives) {
+    const coached = await coachDraft(sit, text);
+    assert.equal(coached.good, false, `expected good: false for "${text}"`);
+    assert.equal(coached.move, 'dont-fix-yet', `expected dont-fix-yet for "${text}"`);
+    assert.equal(coached.highlight?.text, expectedHighlight);
+    assert.equal(checkRewrite(sit, text).nod, false);
+  }
+
+  // Negative controls: epistemic "must be", conditional "if you need to", collaborative "want me to go see"
+  for (const text of [
+    'you must be exhausted',
+    'call me if you need to talk',
+    "you don't need to explain",
+    'want me to go see the counsellor with you?',
+  ]) {
+    const coached = await coachDraft('heavy', text);
+    assert.notEqual(coached.move, 'dont-fix-yet', `unexpected dont-fix-yet for "${text}"`);
+    assert.equal(coached.highlight, null, `unexpected highlight for "${text}"`);
   }
 });
 

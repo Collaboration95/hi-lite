@@ -8,6 +8,11 @@ export const MOVES: Record<MoveId, Move> = {
   'dont-fix-yet': { id: 'dont-fix-yet', title: "don't fix yet", line: 'ask before you fix' },
   'offer-to-stay': { id: 'offer-to-stay', title: 'offer to stay', line: "say you're here now" },
   'drop-the-at-least': { id: 'drop-the-at-least', title: "drop the 'at least'", line: 'skip the silver lining' },
+  'no-secret-promise': {
+    id: 'no-secret-promise',
+    title: "don't promise secrecy",
+    line: 'listen first; if safety is in doubt, bring in someone you trust together',
+  },
   'offer-choice': { id: 'offer-choice', title: 'offer choice, not pity', line: 'let them choose what help they want' },
   'keep-them-in': { id: 'keep-them-in', title: 'keep them in', line: 'thank them, then carry on as normal' },
 };
