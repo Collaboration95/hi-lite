@@ -99,3 +99,4 @@ One line per round or heartbeat. Newest last. Times SGT.
 - 03:57 · heartbeat: R11b (last pre-freeze slice) running; not BLOCKED.
 - 04:01 · SLIDES: p.18 fixed @97224bd (also card 8 p.21 'everyday drafts stay on the phone'). media/deck.pdf refreshed, 23 pp, script unchanged.
 - 04:03 · R11b merged (P1 comparison/directive vs Part B choice, singular comparisons, FAIL-CLOSED self-harm-adjacent net + benign allow-list, README Known limits). 660 tests ✓ · shots ✓ · secrets ✓. CODE FREEZE now (v2@09838c8). Next: release deploy + live UAT, then final app-video recapture.
+- 04:07 · RELEASE DEPLOY main@65905ac live ✓ (/, card, sw, manifest 200; live AI equal/pity; unsafe → 422; idiom normal). Live UAT (Astra, live URL) running. Final demo (45.0 s) + walkthrough (82.0 s) recorded from the frozen build; final frame audit fanned out to 8 Neon agents (~20 frames each).

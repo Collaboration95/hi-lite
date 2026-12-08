@@ -90,3 +90,8 @@
 **Decisions:** skip judges' "centre 1080p heavy-coach framing" (Sol rates the stage framing 9.0+ and filming is locked to it); skip consent "for pilot" copy (current copy is accurate).
 **Next:** R10a (Astra) → R10b (judges: safety edges, Rewrite back button, "their text stays out" on Situation, duplicate favicon).
 **R10 shipped (main@f54ce5a, milestone deploy, live):** R10a (sleep-never-wake → clear, secrecy refusal + joint handoff good, comparative minimisers, flowId across reload, keyboard-only coach focus ring, bridge opener on replay) + R10b (third-person "better off without him" → clear, bare form ambiguous, "going to end it" → clear but "end it here" none, rewrite back link in footer, "their text stays out" on Situation, single favicon). 556 tests; storyboard coach shots byte-identical; live: both unsafe phrasings → 422 safety.
+
+## Round 11 · 04:15 SGT · RELEASE main@65905ac (code freeze, live)
+**Scores:** Neon judges 8.73 (PS 9.30; R10 8.63/9.20), submission package 8.8 (app 9.3, deck 9.1, videos 8.5, README 8.2) · Astra final regression 7/10 with 2 P0 + 2 P1 → all fixed in R11a/R11b.
+**Shipped:** R11a (want-to-be-dead / stop-existing / wish-dead / last-day / goodbye-forever + idiom guards; secrecy-promise variants) + R11b (Part B choice no longer masks comparisons/directives, singular comparisons, FAIL-CLOSED self-harm-adjacent net with benign allow-list, README Known limits). 660 tests. Live: unsafe → 422 safety, idiom → normal, choice → equal, "poor thing" → pity.
+**Freeze:** no further app changes; live UAT (Astra) + final media from this build.
