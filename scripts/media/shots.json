@@ -189,12 +189,12 @@
           "callouts": [
             {
               "start": 0.0,
-              "end": 5.7,
+              "end": 5.66,
               "text": "On-device rules · Let your teammate choose",
               "position": "lower-left"
             },
             {
-              "start": 5.7,
+              "start": 5.66,
               "end": 8.8,
               "text": "On-device rules · Scripted student typing",
               "position": "lower-left"
