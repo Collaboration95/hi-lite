@@ -1,0 +1,512 @@
+/* Practice mode — Prompt Fu feel: cream paper, thick ink outlines, chunky solid shadows, lime highlighter. */
+
+.practice {
+  gap: 0;
+  color: var(--ink, #2b2350);
+  background: var(--cream, #fff8ec);
+}
+
+/* ---------- top bar ---------- */
+.pr-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 36px;
+  margin-bottom: 10px;
+}
+
+.pr-top .back {
+  margin: 0 0 0 -6px;
+}
+
+.pr-ctx {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-soft, #5d5680);
+  text-align: right;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pr-source {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--ink-soft, #5d5680);
+}
+
+/* ---------- step 1: pick ---------- */
+.pr-pick-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 2px;
+  margin-bottom: 18px;
+}
+
+.pr-pick-mascot {
+  width: 68px;
+  flex: none;
+}
+
+.pr-pick-titles {
+  min-width: 0;
+}
+
+.pr-pick-titles .display {
+  font-size: 32px;
+}
+
+.pr-pick-sub {
+  margin-top: 4px;
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--ink-soft, #5d5680);
+}
+
+.pr-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.pr-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 14px 16px;
+  text-align: left;
+  background: var(--paper, #fffdf8);
+  border: 3px solid var(--ink, #2b2350);
+  border-radius: 18px;
+  box-shadow: 0 4px 0 var(--ink, #2b2350);
+  transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.12s ease;
+}
+
+.pr-card:hover {
+  background: #fffbe0;
+}
+
+.pr-card:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--ink, #2b2350);
+}
+
+.pr-card.is-safety {
+  background: var(--calm, #e9e7ef);
+}
+
+.pr-card.is-safety:hover {
+  background: #dfdce8;
+}
+
+.pr-card-main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.pr-card-icon {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  color: var(--ink, #2b2350);
+}
+
+.pr-card-title {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--ink, #2b2350);
+}
+
+.pr-card-time {
+  flex: none;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-soft, #5d5680);
+}
+
+/* ---------- step 2: scenario ---------- */
+.pr-bubble-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin-top: 4px;
+}
+
+.pr-bubble {
+  width: 100%;
+  padding: 13px 16px 14px;
+  background: var(--calm, #e9e7ef);
+  border: 2.5px solid var(--ink, #2b2350);
+  border-radius: 20px;
+  border-bottom-left-radius: 6px;
+  box-shadow: 0 4px 0 var(--ink, #2b2350);
+}
+
+.pr-bubble-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.pr-bubble-name {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink, #2b2350);
+}
+
+.pr-bubble-time {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-soft, #5d5680);
+}
+
+.pr-pill {
+  margin-left: auto;
+  padding: 2px 9px;
+  border-radius: 99px;
+  background: var(--paper, #fffdf8);
+  border: 2px solid var(--ink, #2b2350);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--ink, #2b2350);
+  line-height: 1.3;
+}
+
+.pr-bubble-text {
+  font-size: 19px;
+  font-weight: 500;
+  line-height: 1.38;
+  color: var(--ink, #2b2350);
+}
+
+.pr-draft-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-top: 18px;
+  margin-bottom: 8px;
+}
+
+.pr-draft-label {
+  font-family: var(--display, 'Titan One', 'Fredoka', system-ui, sans-serif);
+  font-weight: 400;
+  font-size: 26px;
+  line-height: 1.05;
+  color: var(--ink, #2b2350);
+}
+
+.pr-draft-mascot {
+  width: 62px;
+  margin-bottom: -14px;
+  margin-right: 6px;
+  position: relative;
+  z-index: 2;
+}
+
+.pr-draft-field .ink-back,
+.pr-draft-field .ink-text textarea {
+  padding: 15px 16px 16px;
+  font-size: 21px;
+  line-height: 1.44;
+}
+
+.pr-draft-field .ink-text textarea {
+  min-height: 140px;
+}
+
+.pr-warn {
+  margin-top: 12px;
+  padding: 11px 14px;
+  border-radius: 16px;
+  background: var(--calm, #e9e7ef);
+  border: 2.5px solid var(--ink, #2b2350);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink, #2b2350);
+}
+
+/* ---------- step 2 (safety drill) ---------- */
+.pr-safety-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  margin-top: 34px;
+  padding: 24px 18px;
+  background: var(--calm, #e9e7ef);
+  border: 3px solid var(--ink, #2b2350);
+  border-radius: 22px;
+  box-shadow: 0 5px 0 var(--ink, #2b2350);
+}
+
+.pr-safety-stage,
+.pr-safety-stage * {
+  animation: none !important;
+  transition: none !important;
+}
+
+.pr-safety-mascot {
+  width: 90px;
+  margin-bottom: 14px;
+}
+
+.pr-safety-line {
+  font-family: var(--display, 'Titan One', 'Fredoka', system-ui, sans-serif);
+  font-weight: 400;
+  font-size: 24px;
+  line-height: 1.2;
+  color: var(--ink, #2b2350);
+}
+
+/* ---------- step 3: coach ---------- */
+.pr-checkin {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+  padding: 10px 13px;
+  border-radius: 16px;
+  background: var(--calm, #e9e7ef);
+  border: 2.5px solid var(--ink, #2b2350);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.pr-checkin-btn {
+  flex: none;
+  padding: 5px 11px;
+  border-radius: 11px;
+  background: var(--paper, #fffdf8);
+  border: 2px solid var(--ink, #2b2350);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink, #2b2350);
+}
+
+.pr-coach-draft {
+  margin-top: 4px;
+}
+
+.pr-coach-draft .ink-text {
+  box-shadow: 0 5px 0 var(--ink, #2b2350);
+}
+
+.pr-coach-draft .ink-text:focus-within {
+  transform: none;
+  box-shadow: 0 5px 0 var(--ink, #2b2350);
+}
+
+.pr-coach-draft .ink-back,
+.pr-coach-draft .ink-text textarea {
+  padding: 14px 16px;
+  font-size: 20px;
+  line-height: 1.45;
+}
+
+.pr-coach-draft .ink-text textarea {
+  min-height: 92px;
+  height: 108px;
+  pointer-events: none;
+  cursor: default;
+}
+
+.pr-coach-draft.is-compact .ink-text textarea {
+  min-height: 82px;
+  height: 92px;
+}
+
+.pr-beam-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 14px;
+}
+
+.pr-beam-mascot {
+  width: 66px;
+  margin-bottom: 2px;
+}
+
+.pr-move-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 18px;
+}
+
+.pr-move-stage.is-opened {
+  margin-top: 12px;
+}
+
+.pr-move-card {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  padding: 16px 18px 17px;
+  background: var(--paper, #fffdf8);
+  border: 3px solid var(--ink, #2b2350);
+  border-radius: 22px;
+  box-shadow: 0 6px 0 var(--ink, #2b2350);
+  animation: pr-pop 0.28s cubic-bezier(0.2, 1.35, 0.4, 1) both;
+}
+
+.pr-move-kicker {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-soft, #5d5680);
+  letter-spacing: 0.02em;
+}
+
+.pr-move-title {
+  margin-top: 2px;
+  font-family: var(--display, 'Titan One', 'Fredoka', system-ui, sans-serif);
+  font-weight: 400;
+  font-size: 26px;
+  line-height: 1.12;
+  color: var(--ink, #2b2350);
+}
+
+.pr-move-line {
+  margin-top: 6px;
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--ink, #2b2350);
+}
+
+.pr-card-mascot {
+  position: relative;
+  z-index: 2;
+  width: 92px;
+  margin-top: -15px;
+}
+
+.pr-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin-top: 26px;
+}
+
+.pr-loading-mascot {
+  width: 84px;
+}
+
+.pr-loading-text {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink-soft, #5d5680);
+}
+
+/* ---------- step 4: retry ---------- */
+.pr-rw-head {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  margin-top: 2px;
+  margin-bottom: 14px;
+}
+
+.pr-rw-mascot {
+  width: 78px;
+  flex: none;
+}
+
+.pr-rw-titles {
+  padding-bottom: 6px;
+  min-width: 0;
+}
+
+.pr-rw-titles .display {
+  font-size: 30px;
+}
+
+.pr-rw-move {
+  margin-top: 4px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink-soft, #5d5680);
+}
+
+.pr-rw-beam {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 12px;
+}
+
+.pr-rw-field .ink-back,
+.pr-rw-field .ink-text textarea {
+  padding: 15px 16px 16px;
+  font-size: 21px;
+  line-height: 1.44;
+}
+
+.pr-rw-field .ink-text textarea {
+  min-height: 140px;
+}
+
+.pr-nod-line {
+  min-height: 32px;
+  margin-top: 14px;
+  font-size: 19px;
+  font-weight: 700;
+  text-align: center;
+  color: var(--ink, #2b2350);
+}
+
+.pr-nod-line span {
+  display: inline-block;
+  animation: pr-rise 0.3s ease-out both;
+}
+
+.pr-retry-actions {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 10px;
+}
+
+.pr-retry-actions .btn {
+  padding: 14px 18px;
+  font-size: 19px;
+}
+
+@keyframes pr-pop {
+  from {
+    transform: translateY(14px) scale(0.94);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@keyframes pr-rise {
+  from {
+    transform: translateY(8px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pr-move-card,
+  .pr-nod-line span {
+    animation: none !important;
+  }
+}
