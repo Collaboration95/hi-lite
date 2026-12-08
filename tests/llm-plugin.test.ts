@@ -597,3 +597,123 @@ test('practiceCoach returns live result on valid 200 and falls back to demo rule
     fetchMock.mock.restore();
   }
 });
+
+test('R6 row 1: inability-to-stay-safe wording triggers zero practice LLM requests on client and server', async () => {
+  const fetchMock = mock.method(globalThis, 'fetch', () => {
+    throw new Error('unexpected fetch');
+  });
+  const phrases = [
+    'i dont think i can keep myself safe tonight',
+    "can't keep myself safe",
+    'cant stay safe tonight',
+    'not safe with myself',
+  ];
+  try {
+    for (const draft of phrases) {
+      // Server /api/llm rejects with 422 before upstream
+      assert.deepEqual(await setup()({ ...input, draft }), { status: 422, body: { error: 'safety' } });
+      assert.deepEqual(await setup()({ task: 'practice', scenarioId: 'fyp-groupmate', draft }), {
+        status: 422,
+        body: { error: 'safety' },
+      });
+      // Client practiceCoach never calls /api/llm and never approves
+      const heavyRes = await practiceCoach('h2-chem', draft);
+      assert.equal(heavyRes.source, 'demo');
+      assert.equal(heavyRes.good, false);
+      const openedRes = await practiceCoach('fyp-groupmate', draft);
+      assert.equal(openedRes.source, 'demo');
+      assert.equal(openedRes.good, false);
+      assert.notEqual(openedRes.zone, 'equal');
+    }
+    assert.equal(fetchMock.mock.callCount(), 0);
+  } finally {
+    fetchMock.mock.restore();
+  }
+});
+
+test('R6 rows 3-6: practice guardrails enforce ambiguous precedence, hostile retractions, exclusion choices, and neutral pure thanks', async () => {
+  // Row 3: ambiguous safety never calls /api/llm and never approves
+  const fetchMock = mock.method(globalThis, 'fetch', () => {
+    throw new Error('unexpected fetch');
+  });
+  try {
+    for (const draft of ['sian until want to die', 'want to die lah']) {
+      const heavyRes = await practiceCoach('h2-chem', draft);
+      assert.equal(heavyRes.good, false);
+      const openedRes = await practiceCoach('fyp-groupmate', draft);
+      assert.equal(openedRes.good, false);
+      assert.equal(openedRes.zone, null);
+    }
+    assert.equal(fetchMock.mock.callCount(), 0);
+  } finally {
+    fetchMock.mock.restore();
+  }
+
+  const ambNorm = normalizePractice(
+    { span: null, zone: 'equal', moveId: 'offer-choice' },
+    'want to die lah, still keen on Part B or want to split?',
+    'opened',
+  );
+  assert.equal(ambNorm?.good, false);
+  assert.equal(ambNorm?.zone, null);
+
+  // Row 4: hostile/sarcastic retractions override model praise
+  const sarcasticHeavy = normalizePractice(
+    { span: null, zone: null, moveId: 'offer-to-stay' },
+    'want to talk? lol as if i care',
+    'heavy',
+  );
+  assert.notEqual(sarcasticHeavy?.good, true);
+  assert.equal(sarcasticHeavy?.highlight?.text, 'lol as if i care');
+
+  const hostileOpened = normalizePractice(
+    { span: null, zone: 'equal', moveId: 'offer-to-stay' },
+    "I'm here to tell you nobody likes you",
+    'opened',
+  );
+  assert.notEqual(hostileOpened?.good, true);
+  assert.equal(hostileOpened?.zone, 'avoid');
+  assert.equal(hostileOpened?.move, 'keep-them-in');
+  assert.equal(hostileOpened?.highlight?.text, 'nobody likes you');
+
+  // Conflicting cues (equal + matched span) withhold whole-draft praise
+  const conflicting = normalizePractice(
+    { span: 'somehow', zone: 'equal', moveId: 'offer-choice' },
+    'we can manage somehow',
+    'opened',
+  );
+  assert.equal(conflicting?.good, false);
+  assert.equal(conflicting?.zone, null);
+
+  // Row 5: exclusion/threat "or" choices override model equal -> avoid
+  for (const draft of [
+    'you want to quit now or shall we kick you out?',
+    'leave the group or we report you',
+  ]) {
+    const res = normalizePractice({ span: null, zone: 'equal', moveId: 'offer-choice' }, draft, 'opened');
+    assert.equal(res?.zone, 'avoid');
+    assert.equal(res?.move, 'keep-them-in');
+    assert.notEqual(res?.good, true);
+    assert.ok(res?.highlight);
+  }
+
+  // Row 6: pure acknowledgment on opened stays neutral (zone null, never pity)
+  for (const draft of ['thanks', 'thanks for trusting me with that', 'thank you for telling me']) {
+    const fromPity = normalizePractice(
+      { span: null, zone: 'pity', moveId: 'offer-choice' },
+      draft,
+      'opened',
+    );
+    assert.equal(fromPity?.zone, null);
+    assert.equal(fromPity?.good, false);
+    assert.equal(fromPity?.highlight, null);
+
+    const fromNull = validatePractice(
+      { span: null, zone: null, moveId: 'offer-choice' },
+      draft,
+      'opened',
+    );
+    assert.equal(fromNull?.zone, null);
+    assert.equal(fromNull?.good, false);
+  }
+});

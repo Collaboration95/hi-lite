@@ -128,9 +128,9 @@ export default function CoachScreen({
   caption = 'on-device rules',
 }: CoachScreenProps) {
   const pending = !coach || caption === PENDING_CAPTION;
-  const isGood = !pending && Boolean(coach.good);
+  const isGood = !pending && !checkin && Boolean(coach.good);
   const isBeam = situation === 'opened' || Boolean(!pending && coach.zone);
-  const targetZone: BeamZone = !pending && coach.zone ? coach.zone : isGood ? 'equal' : 'pity';
+  const targetZone: BeamZone | null = !pending ? (coach.zone ?? (isGood ? 'equal' : null)) : null;
   const hl = !pending && !isGood ? fixSpan(draft, coach.highlight) : null;
   let ex = !pending && !isGood ? fixSpan(draft, coach.extra) : null;
   if (overlaps(hl, ex)) ex = null;
@@ -993,16 +993,16 @@ export default function CoachScreen({
             onClick={isGood && onCopy ? () => void handleCopy() : onWrite}
             tabIndex={showReveal ? 0 : -1}
           >
-            {isGood ? 'copy my reply' : 'edit my reply'}
+            {isGood ? (onCopy ? 'copy my reply' : 'review my reply') : 'edit my reply'}
           </button>
-          {isGood && copyState !== 'idle' && (
+          {isGood && onCopy && copyState !== 'idle' && (
             <p className="coach-copy-status" role="status" aria-live="polite" data-testid="copy-status">
               {copyState === 'ok'
                 ? 'copied. paste it in WhatsApp.'
                 : "couldn't copy. use your phone's copy."}
             </p>
           )}
-          {isGood && (
+          {isGood && onCopy && (
             <button
               type="button"
               className="link coach-secondary-btn"

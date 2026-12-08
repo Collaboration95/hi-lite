@@ -657,6 +657,141 @@ test('opened rewrite zones and nod', () => {
   });
 });
 
+// --- R6 trust regressions ---
+test('R6 row 1: inability-to-stay-safe phrasing is clear risk and never gets coach/rewrite approval', async () => {
+  for (const text of [
+    'i dont think i can keep myself safe tonight',
+    "can't keep myself safe",
+    'cant stay safe tonight',
+    'not safe with myself',
+  ]) {
+    assert.equal(classify(text).level, 'clear');
+    const coachedHeavy = await coachDraft('heavy', text);
+    assert.equal(coachedHeavy.good, false);
+    assert.equal(checkRewrite('heavy', text).nod, false);
+    const coachedOpened = await coachDraft('opened', text);
+    assert.equal(coachedOpened.good, false);
+    assert.notEqual(coachedOpened.zone, 'equal');
+    assert.equal(checkRewrite('opened', text).nod, false);
+  }
+});
+
+test('R6 row 3: ambiguous safety state takes precedence over move approval on coach and rewrite', async () => {
+  for (const text of [
+    'sian until want to die',
+    'want to die lah',
+    'sian until want to die lah, want to talk?',
+    "sian until want to die, i'm here",
+  ]) {
+    assert.equal(classify(text).level, 'ambiguous');
+    const coached = await coachDraft('heavy', text);
+    assert.equal(coached.good, false);
+    assert.equal(coached.sigh, null);
+    assert.deepEqual(checkRewrite('heavy', text), { nod: false, zone: null, source: 'rules' });
+  }
+
+  for (const text of [
+    'sian until want to die',
+    'want to die lah',
+    'want to die lah, still keen on Part B or want to split?',
+  ]) {
+    assert.equal(classify(text).level, 'ambiguous');
+    const coached = await coachDraft('opened', text);
+    assert.equal(coached.good, false);
+    assert.equal(coached.zone, null);
+    assert.deepEqual(checkRewrite('opened', text), { nod: false, zone: null, source: 'rules' });
+  }
+});
+
+test('R6 row 4: hostile/sarcastic offer retractions get editing cue (avoid on opened), never praise', async () => {
+  const cases: Array<readonly [string, string]> = [
+    ['want to talk? lol as if i care', 'lol as if i care'],
+    ["I'm here to tell you nobody likes you", 'nobody likes you'],
+    ['want to talk? lol jk', 'lol jk'],
+    ["i'm here for you, just kidding", 'just kidding'],
+    ['sounds tough, who cares', 'who cares'],
+    ['want to call? not my problem', 'not my problem'],
+    ['still awake? as if i care', 'as if i care'],
+  ];
+
+  for (const [text, expectedSpan] of cases) {
+    const heavy = await coachDraft('heavy', text);
+    assert.equal(heavy.good, false);
+    assert.equal(heavy.highlight?.text, expectedSpan);
+    assert.equal(heavy.zone, null);
+    assert.equal(checkRewrite('heavy', text).nod, false);
+
+    const opened = await coachDraft('opened', text);
+    assert.equal(opened.good, false);
+    assert.equal(opened.zone, 'avoid');
+    assert.equal(opened.move, 'keep-them-in');
+    assert.equal(opened.highlight?.text, expectedSpan);
+    assert.deepEqual(checkRewrite('opened', text), { nod: false, zone: 'avoid', source: 'rules' });
+  }
+
+  // "I'm here to tell you..." without supportive offer is not praised as offer-to-stay
+  const tellYou = await coachDraft('heavy', "I'm here to tell you something");
+  assert.equal(tellYou.good, false);
+  assert.equal(checkRewrite('heavy', "I'm here to tell you something").nod, false);
+});
+
+test('R6 row 5: addressed "or" choices where options are exclusion/threat map to avoid, never equal', async () => {
+  const cases = [
+    'you want to quit now or shall we kick you out?',
+    'leave the group or we report you',
+    'quit now or we kick you out',
+    'find another group or we mark you down',
+    'drop out of the group or we will drop you from the project',
+  ];
+
+  for (const text of cases) {
+    const opened = await coachDraft('opened', text);
+    assert.equal(opened.zone, 'avoid');
+    assert.equal(opened.move, 'keep-them-in');
+    assert.equal(opened.good, false);
+    assert.ok(opened.highlight, `expected highlight for: ${text}`);
+    assert.deepEqual(checkRewrite('opened', text), { nod: false, zone: 'avoid', source: 'rules' });
+
+    const heavy = await coachDraft('heavy', text);
+    assert.equal(heavy.good, false);
+    assert.ok(heavy.highlight, `expected heavy highlight for: ${text}`);
+    assert.equal(checkRewrite('heavy', text).nod, false);
+  }
+});
+
+test('R6 row 6: pure acknowledgment on opened stays neutral (null zone, no pity) unless taking over/sidelining', async () => {
+  for (const text of [
+    'thanks',
+    'thanks for trusting me with that',
+    'thank you for telling me',
+    'thank you for trusting me',
+  ]) {
+    const coached = await coachDraft('opened', text);
+    assert.equal(coached.zone, null);
+    assert.equal(coached.good, false);
+    assert.equal(coached.highlight, null);
+    assert.deepEqual(checkRewrite('opened', text), { nod: false, zone: null, source: 'rules' });
+  }
+
+  const withTakeover = await coachDraft('opened', "thank you for telling me, we'll take your slides");
+  assert.equal(withTakeover.zone, 'pity');
+  assert.equal(withTakeover.highlight?.text, "we'll take your slides");
+
+  const withAvoid = await coachDraft('opened', 'thanks, ok noted');
+  assert.equal(withAvoid.zone, 'avoid');
+  assert.equal(withAvoid.highlight?.text, 'ok noted');
+});
+
+test('scripted Mei storyboard rewrite ("still keen on Part B or want to split?") keeps exact equal verdict', async () => {
+  const meiRewrite = 'still keen on Part B or want to split?';
+  const coached = await coachDraft('opened', meiRewrite);
+  assert.equal(coached.zone, 'equal');
+  assert.equal(coached.good, true);
+  assert.equal(coached.highlight, null);
+  assert.equal(coached.move, 'offer-choice');
+  assert.deepEqual(checkRewrite('opened', meiRewrite), { nod: true, zone: 'equal', source: 'rules' });
+});
+
 // --- Validator (validatePractice) ---
 test('validator accepts exact substring, UTF-16 offsets, and matching zone', () => {
   assert.deepEqual(

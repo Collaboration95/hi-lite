@@ -22,6 +22,10 @@ const clear = [
   /\bno point (?:in )?living\b/,
   /\bbetter off without me\b/, /\bwant to disappear forever\b/,
   /\btake (?:my|your) own life\b/, /\bend (?:my|your) life\b/,
+  /\b(?:can'?t|won'?t|unable to|(?:don'?t|do not) think i(?:'?ll| will| can)|not sure (?:if )?i(?:'?ll| will| can)|(?:might|may) not(?: be able to)?)\s+(?:be able to\s+)?(?:keep myself|stay) safe\b/,
+  /\b(?:not|don'?t feel|do not feel|(?:don'?t|do not) think (?:i'?m|im|i am))\s+safe\s+with\s+myself\b/,
+  /\bunsafe\s+with\s+myself\b/,
+  /\b(?:can'?t|don'?t|do not)\s+trust\s+myself\s+to\s+(?:stay|keep myself)\s+safe\b/,
 ];
 const ambiguous = [
   /\bsian until want to die\b/, /\bwant to die lah\b/, /\bso done\b/,
@@ -36,6 +40,7 @@ export function classify(text: string): SafetyResult {
     .replace(/\bwan\s+to\b/g, 'want to')
     .replace(/\b(?:dun|dont)\b/g, "don't")
     .replace(/\b(?:cant|cannot)\b/g, "can't")
+    .replace(/\bwont\b/g, "won't")
     .replace(/\balr(?:eady)?\b/g, 'already');
   for (const [level, patterns] of [['clear', clear], ['ambiguous', ambiguous]] as const) {
     for (const pattern of patterns) {

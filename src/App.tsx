@@ -396,7 +396,7 @@ export default function App() {
     }
     setRewrite(draft);
     setNod(false);
-    setRewriteZone(coach?.zone ?? (situation === 'opened' ? 'pity' : null));
+    setRewriteZone(coach ? coach.zone : null);
     go('rewrite');
   };
 
@@ -409,7 +409,7 @@ export default function App() {
       const trimmed = text.trim();
       if (!trimmed) {
         setNod(false);
-        if (sit === 'opened') setRewriteZone(coachRef.current?.zone ?? 'pity');
+        if (sit === 'opened') setRewriteZone(coachRef.current ? coachRef.current.zone : null);
         return;
       }
       if (classify(text).level === 'clear') {

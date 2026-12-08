@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { classify } from '../engine';
 import { DEMO, DEMO_OPENED } from '../moves';
 import type { SituationId } from '../types';
 import Mascot from '../components/Mascot';
@@ -6,6 +7,23 @@ import TalkNow from '../components/TalkNow';
 import '../styles/flow.css';
 
 const OPENED_REPLY = 'ok can, I keep Part B';
+const OPENED_STORYBOARD_REWRITE = DEMO_OPENED.rewrite.replace(/^thanks for telling us\.\s*/i, '');
+
+function normalizeStoryboard(text: string): string {
+  return text.trim().toLowerCase().replace(/[’‘]/g, "'").replace(/\s+/g, ' ');
+}
+
+export function isScriptedStoryboardReply(situation: SituationId, text: string): boolean {
+  const norm = normalizeStoryboard(text);
+  if (!norm) return false;
+  if (situation === 'opened') {
+    return norm === normalizeStoryboard(DEMO_OPENED.rewrite) || norm === normalizeStoryboard(OPENED_STORYBOARD_REWRITE);
+  }
+  if (situation === 'heavy') {
+    return norm === normalizeStoryboard(DEMO.rewrite);
+  }
+  return false;
+}
 
 const HOSTILE_PATTERNS: RegExp[] = [
   /\b(?:don['’]?t|do not|dont|dun|never|stop)\s+(?:call|text|message|msg|dm|contact|talk to|bother|annoy)\s+me\b/i,
@@ -16,6 +34,10 @@ const HOSTILE_PATTERNS: RegExp[] = [
   /\b(?:stop|quit)\s+(?:whining|complaining|crying|being dramatic|bothering me)\b/i,
   /\bnot my problem\b/i,
   /\bi\s+(?:don['’]?t|do not|dont|dun)\s+care\b/i,
+  /\bas if (?:i|anyone|anybody)(?:\s+even)?\s+cares?\b/i,
+  /\bwho(?:\s+even|\s+actually)?\s+cares\b/i,
+  /\b(?:nobody|no one|no-one)\s+(?:likes|wants|cares about)\s+(?:you|u)\b/i,
+  /\b(?:lol\s+)?(?:jk|j\/k|just\s+(?:kidding|joking)|sike)\b/i,
   /\bblock(?:ing)?\s+you\b/i,
 ];
 
@@ -55,7 +77,8 @@ export default function SentScreen({
     typeof window !== 'undefined' &&
     typeof window.matchMedia === 'function' &&
     window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const showReply = nodded && !isHostileText(text);
+  const isUnsafe = classify(text).level !== 'none';
+  const showReply = nodded && !isUnsafe && !isHostileText(text) && isScriptedStoryboardReply(situation, text);
   const [localSent, setLocalSent] = useState(Boolean(sentProp));
   const sent = sentProp ?? localSent;
   const mountedSent = useRef(sent);
@@ -171,7 +194,7 @@ export default function SentScreen({
               {step === 2 && <p className="sent-nib-line">that was all you</p>}
             </div>
           ) : (
-            <Mascot pose="ready" className="sent-mascot" />
+            <Mascot pose={isUnsafe ? 'calm' : 'ready'} className="sent-mascot" />
           )}
           <button type="button" className="btn btn-quiet" data-testid="start-over" onClick={onStartOver}>
             start over

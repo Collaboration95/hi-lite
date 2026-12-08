@@ -1,4 +1,5 @@
 import type { BeamZone, CoachResult, MoveId, NodResult, SituationId, Span } from './types.ts';
+import { classify } from './safety.ts';
 
 // Ordered alternatives favour longer matches when they start at the same position.
 const heavyPhrases: Array<[RegExp, MoveId]> = [
@@ -71,9 +72,44 @@ const dismissivePhrases: Array<[RegExp, MoveId]> = [
   [/\bstop (?:complaining|whining)\b/i, 'name-weight'],
   [/\b(?:you|u)(?:['’]?re| are)? always like (?:that|this)\b/i, 'name-weight'],
   [/\bshut up\b/i, 'name-weight'],
+  [/\b(?:lol\s+)?as if (?:i|anyone|anybody)(?:\s+even)?\s+cares?\b/i, 'name-weight'],
+  [/\blike i(?:\s+even)?\s+care\b/i, 'name-weight'],
+  [/\bwho(?:\s+even|\s+actually)?\s+cares\b/i, 'name-weight'],
+  [/\b(?:nobody|no one|no-one)\s+(?:likes|wants|cares about)\s+(?:you|u)\b/i, 'name-weight'],
+  [/\b(?:everyone|everybody)\s+hates\s+(?:you|u)\b/i, 'name-weight'],
+  [/\bi\s+hate\s+(?:you|u)\b/i, 'name-weight'],
+  [/\b(?:go away|get lost|f+u+c+k\s*off|piss off|screw (?:you|u))\b/i, 'name-weight'],
+  [
+    /\b(?:you['’]?re|you are|ur)\s+(?:so\s+)?(?:annoying|pathetic|useless|selfish|toxic|crazy|a burden|weak|worthless)\b/i,
+    'name-weight',
+  ],
+  [/\bblock(?:ing)?\s+(?:you|u)\b/i, 'name-weight'],
+  [/\b(?:lol\s+)?(?:jk|j\/k)\b/i, 'name-weight'],
+  [/\b(?:lol\s+)?just\s+(?:kidding|joking)\b/i, 'name-weight'],
+  [/\b(?:lol\s+)?sike\b/i, 'name-weight'],
+  [/\b(?:nah|lol),?\s+not really\b/i, 'name-weight'],
 ];
 
-const allHeavyFlagPhrases: Array<[RegExp, MoveId]> = [...heavyPhrases, ...dismissivePhrases];
+const exclusionThreatPhrases: RegExp[] = [
+  /\b(?:shall we|should we|we(?:['’]?ll| will| can| might| gonna| going to)|i(?:['’]?ll| will))\s+(?:kick|boot|drop|remove|replace)\s+(?:you|u)(?:\s+(?:out|off|from(?:\s+(?:the|our)\s+(?:group|team|project|fyp|chat))?))?\b/i,
+  /\b(?:kick|boot|vote)\s+(?:you|u)\s+out\b/i,
+  /\b(?:drop|remove|cut)\s+(?:you|u)\s+(?:from|out of)\s+(?:the\s+|our\s+)?(?:group|team|project|fyp|chat)\b/i,
+  /\b(?:(?:we|i)(?:['’]?ll| will| can| gonna)?\s+)?report\s+(?:you|u)(?:\s+to\s+(?:the\s+)?(?:lecturer|prof(?:essor)?|teacher|tutor|school|hod|dean))?\b/i,
+  /\b(?:give\s+(?:you|u)\s+(?:zero|0)|mark\s+(?:you|u)\s+down|fail\s+(?:you|u))\b/i,
+  /\b(?:(?:want to|wanna|wan to|going to|gonna|better|just|should)\s+)?(?:quit|leave|drop out of)\s+(?:the\s+|our\s+)?(?:group|team|project|fyp|chat|module)\b/i,
+  /\b(?:want to|wanna|wan to|just)\s+quit(?:\s+now)?\b/i,
+  /\bjust\s+leave(?:\s+now)?\b/i,
+  /\b(?:get|stay)\s+out\s+of\s+(?:the\s+|our\s+)?(?:group|team|project|fyp|chat)\b/i,
+  /\b(?:we\s+)?(?:don['’]?t|dont|dun)\s+want\s+(?:you|u)\s+(?:here|in\s+(?:the|our)\s+(?:group|team|project|fyp))\b/i,
+  /\b(?:find|join)\s+another\s+(?:group|team)\b/i,
+  /\b(?:dragging|holding|pulling)\s+(?:us|the\s+(?:group|team))\s+(?:down|back)\b/i,
+];
+
+const allHeavyFlagPhrases: Array<[RegExp, MoveId]> = [
+  ...heavyPhrases,
+  ...dismissivePhrases,
+  ...exclusionThreatPhrases.map((pattern): [RegExp, MoveId] => [pattern, 'name-weight']),
+];
 
 const sighPatterns: RegExp[] = [
   /\bsleep early can already\b/i,
@@ -137,8 +173,16 @@ const avoidPhrases: RegExp[] = [
 
 const allAvoidPhrases: RegExp[] = [
   ...avoidPhrases,
+  ...exclusionThreatPhrases,
   ...dismissivePhrases.map(([pattern]) => pattern),
 ];
+
+const PURE_ACKNOWLEDGMENT =
+  /^\s*(?:(?:many\s+)?thanks|thank\s+(?:you|u)|thx|tq|ty|appreciate\s+(?:it|that|(?:you|u)\s+(?:telling|sharing|trusting|opening\s+up)))(?:\s+(?:so\s+much|a\s+lot|for\s+(?:telling|trusting|sharing|opening\s+up|letting)\s*(?:me|us)?(?:\s+(?:know|about\s+(?:it|this|that)|with\s+(?:it|this|that)))?|about\s+(?:it|this|that)|with\s+(?:it|this|that)))*(?:\s+(?:lah|bro|man|mei))?\s*[.!]?\s*$/i;
+
+export function isPureAcknowledgment(text: string): boolean {
+  return PURE_ACKNOWLEDGMENT.test(text);
+}
 
 const NAME_WEIGHT = new RegExp(
   [
@@ -159,7 +203,7 @@ const OFFER_TO_STAY = new RegExp(
     String.raw`\btake your time\b`,
     String.raw`\bno rush\b`,
     String.raw`\bgrab(?: a)? (?:kopi|coffee|drink|tea|food|dinner|supper)\b`,
-    String.raw`\b(?:i['’]?m|i am) here\b`,
+    String.raw`\b(?:i['’]?m|i am) here\b(?!\s+to\s+(?:tell|say|let|remind|warn|inform|complain|scold|blame|kick|report)\b)`,
     String.raw`\bhere (?:for (?:you|u)|to listen|if (?:you|u))\b`,
     String.raw`\bstay (?:with (?:you|u)|on (?:a |the )?call)\b`,
     String.raw`\bsit (?:with (?:you|u)|on (?:a |the )?call)\b`,
@@ -308,6 +352,8 @@ export function coachRules(
   draft: string,
   source: 'rules' | 'demo' = 'rules',
 ): CoachResult {
+  const hasSafetyRisk = classify(draft).level !== 'none';
+
   if (situation === 'opened') {
     const hit = findOpenedMatch(draft);
     if (hit) {
@@ -321,7 +367,7 @@ export function coachRules(
         source,
       };
     }
-    if (offersChoice(draft)) {
+    if (!hasSafetyRisk && offersChoice(draft)) {
       return {
         highlight: null,
         extra: null,
@@ -351,7 +397,7 @@ export function coachRules(
     .sort((a, b) => a.match.index - b.match.index || b.match[0].length - a.match[0].length);
 
   const first = matches[0];
-  if (!first) {
+  if (!first && !hasSafetyRisk) {
     const listeningMove = detectListeningMove(draft);
     if (listeningMove) {
       return {
@@ -367,7 +413,7 @@ export function coachRules(
   }
 
   let sigh: Span | null = null;
-  if (first) {
+  if (first && !hasSafetyRisk) {
     const firstStart = first.match.index;
     const firstEnd = firstStart + first.match[0].length;
     for (const pattern of sighPatterns) {
@@ -391,15 +437,23 @@ export function coachRules(
 }
 
 export function checkRewriteRules(situation: SituationId, text: string): NodResult {
+  const hasSafetyRisk = classify(text).level !== 'none';
+
   if (situation === 'opened') {
     const hit = findOpenedMatch(text);
     if (hit) {
       return { nod: false, zone: hit.zone, source: 'rules' };
     }
+    if (hasSafetyRisk) {
+      return { nod: false, zone: null, source: 'rules' };
+    }
     const zone: BeamZone | null = offersChoice(text) ? 'equal' : null;
     return { nod: zone === 'equal', zone, source: 'rules' };
   }
 
+  if (hasSafetyRisk) {
+    return { nod: false, zone: null, source: 'rules' };
+  }
   const hasFlag = coachRules(situation, text).highlight !== null;
   const listening = detectListeningMove(text) !== null;
   return { nod: !hasFlag && listening, zone: null, source: 'rules' };

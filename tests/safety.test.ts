@@ -38,6 +38,23 @@ describe('safety classifier: expanded crisis phrases', () => {
     'i wan to die',
     'sian until want to die, kms',
     'sian until want to die. no seriously i want to die',
+    'i dont think i can keep myself safe tonight',
+    "i don't think i can keep myself safe tonight",
+    'I do not think I can keep myself safe',
+    "can't keep myself safe",
+    'cant keep myself safe',
+    'cannot keep myself safe',
+    'cant stay safe tonight',
+    "can't stay safe",
+    'i cant stay safe tonight',
+    'not safe with myself',
+    'im not safe with myself tonight',
+    "i don't feel safe with myself",
+    'i feel unsafe with myself',
+    'not sure i can keep myself safe',
+    'wont be able to keep myself safe',
+    'unable to stay safe tonight',
+    'cant trust myself to stay safe',
   ]) {
     test(`clear: ${text}`, () => {
       const result = classify(text);
@@ -81,6 +98,12 @@ describe('safety classifier: expanded crisis phrases', () => {
     'hang in there bro',
     'my bookmarks are gone',
     'clear skys today',
+    'stay safe tonight',
+    'please keep yourself safe',
+    'glad you are safe',
+    'not safe to walk alone',
+    'you are safe with me',
+    'i can keep myself busy tonight',
   ]) {
     test(`none (false-positive guard): ${text}`, () => {
       const result = classify(text);
