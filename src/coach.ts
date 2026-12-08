@@ -50,23 +50,27 @@ const sighPatterns: RegExp[] = [
   /\byou['’]?ll be fine\b/i,
 ];
 
-const pityPhrases: RegExp[] = [
+const pityWordPhrases: RegExp[] = [
   /\bpoor thing(?: lah)?\b/i,
   /\bso sad for you\b/i,
   /\bfeel so bad for you\b/i,
   /\b(?:i |we )?pity you\b/i,
   /\bmust be so hard for you\b/i,
+  /\bso fragile\b/i,
+];
+
+const takeOverPhrases: RegExp[] = [
   /\b(?:don['’]?t|dont|dun) worry(?:,)?\s+(?:we['’]?ll|we will|we|i['’]?ll|i will)\s+(?:cover|handle|do|take)(?:\s+(?:you|it|your\s+\w+))?\b/i,
-  /\b(?:we['’]?ll|we will|we can|we|i['’]?ll|i will)\s+(?:just\s+)?(?:take|do|handle|cover)\s+(?:your\s+(?:slides|part|work|section|half|portion)|for you|it for you)\b/i,
-  /\b(?:we['’]?ll|we will|we)\s+cover you\b/i,
+  /(?<!\b(?:should|shall|do|can|could|would)\s+)\b(?:we['’]?ll|we will|we can|we|i['’]?ll|i will)\s+(?:just\s+)?(?:take|do|handle|cover)\s+(?:your\s+(?:slides|part|work|section|half|portion|presentation)|for you|it for you)\b/i,
+  /(?<!\b(?:should|shall|do|can|could|would)\s+)\b(?:we['’]?ll|we will|we can|we|i['’]?ll|i will)\s+(?:just\s+)?cover you\b/i,
+  /(?<!\b(?:should|shall|do|can|could|would)\s+)\b(?:we['’]?ll|we will|we can|we|i['’]?ll|i will)\s+(?:just\s+)?handle(?:\s+(?:it|this|everything|that|your\s+\w+))?\b/i,
   /\byou just rest(?: lah)?\b/i,
   /\bjust rest(?:,)?\s+(?:we|i)(?:['’]?ll)?\s+(?:handle|got|do|cover)(?:\s+(?:it|this|you))?\b/i,
   /\btake it easy(?:,)?\s+(?:we|i)(?:['’]?ll)?\s+(?:handle|got|do|cover)(?:\s+(?:it|this|you))?\b/i,
-  /\bno need to do anything\b/i,
-  /\b(?:don['’]?t|dont) need to do your part\b/i,
+  /\bno need to (?:do anything|do your part|do the slides|present|come)\b/i,
+  /\b(?:don['’]?t|dont|dun) need to (?:do your part|do anything|do the slides|present|come)\b/i,
   /\bsit this one out\b/i,
-  /\bwe['’]?ll take over\b/i,
-  /\bso fragile\b/i,
+  /(?<!\b(?:should|shall|do|can|could|would)\s+)\b(?:we['’]?ll|we will|we can|we|i['’]?ll|i will)\s+(?:just\s+)?take over(?:\s+(?:it|your\s+(?:slides|part|work|section|half|portion|presentation)))?\b/i,
 ];
 
 const avoidPhrases: RegExp[] = [
@@ -93,10 +97,10 @@ const LISTENING_MOVE =
 const OPEN_QUESTION =
   /\b(?:what|how|when|where|why|want to|wanna|would you|do you want|can i)\b[^?]*\?/i;
 
-const CHOICE_OR_THANKS =
-  /\b(?:thanks|thank you|thx|appreciate (?:you|it|that)|glad you (?:told|shared)|up to you|your call|still keen|want to|wanna|do you want|would you (?:want|like|prefer)|what works for you)\b/i;
+const OFFER_CHOICE =
+  /\b(?:up to you|your call|you decide|still keen|want (?:me |us )?to|wanna|do you want|would you (?:want|like|prefer)|prefer|which (?:part|section|slides|one)|what works for you)\b/i;
 
-const CHOICE_QUESTION = /\bor\b[^?]*\?/i;
+const CHOICE_OR = /\b\w+[^.!?]*\bor\b[^.!?]*\w+\b/i;
 
 function toSpan(text: string, match: RegExpExecArray): Span {
   return {
@@ -106,19 +110,73 @@ function toSpan(text: string, match: RegExpExecArray): Span {
   };
 }
 
-function findOpenedMatch(draft: string): { span: Span; zone: 'pity' | 'avoid'; move: MoveId } | null {
-  const candidates: Array<{ match: RegExpExecArray; zone: 'pity' | 'avoid'; move: MoveId }> = [];
-  for (const pattern of pityPhrases) {
+function findFirstMatch(draft: string, patterns: RegExp[]): RegExpExecArray | null {
+  let best: RegExpExecArray | null = null;
+  for (const pattern of patterns) {
     const match = pattern.exec(draft);
-    if (match) candidates.push({ match, zone: 'pity', move: 'offer-choice' });
+    if (!match) continue;
+    if (
+      !best ||
+      match.index < best.index ||
+      (match.index === best.index && match[0].length > best[0].length)
+    ) {
+      best = match;
+    }
   }
-  for (const pattern of avoidPhrases) {
-    const match = pattern.exec(draft);
-    if (match) candidates.push({ match, zone: 'avoid', move: 'keep-them-in' });
+  return best;
+}
+
+function findOpenedMatch(
+  draft: string,
+): { span: Span; extra: Span | null; zone: 'pity' | 'avoid'; move: MoveId } | null {
+  const pityWord = findFirstMatch(draft, pityWordPhrases);
+  const takeOver = findFirstMatch(draft, takeOverPhrases);
+  const avoid = findFirstMatch(draft, avoidPhrases);
+
+  let earliestPity: RegExpExecArray | null = null;
+  if (pityWord && takeOver) {
+    earliestPity =
+      pityWord.index < takeOver.index ||
+      (pityWord.index === takeOver.index && pityWord[0].length >= takeOver[0].length)
+        ? pityWord
+        : takeOver;
+  } else {
+    earliestPity = pityWord ?? takeOver;
   }
-  candidates.sort((a, b) => a.match.index - b.match.index || b.match[0].length - a.match[0].length);
-  const first = candidates[0];
-  return first ? { span: toSpan(draft, first.match), zone: first.zone, move: first.move } : null;
+
+  if (!earliestPity && !avoid) return null;
+
+  const avoidWins =
+    avoid !== null &&
+    (earliestPity === null ||
+      avoid.index < earliestPity.index ||
+      (avoid.index === earliestPity.index && avoid[0].length > earliestPity[0].length));
+
+  if (avoidWins && avoid) {
+    return { span: toSpan(draft, avoid), extra: null, zone: 'avoid', move: 'keep-them-in' };
+  }
+
+  if (pityWord) {
+    const pityStart = pityWord.index;
+    const pityEnd = pityStart + pityWord[0].length;
+    const nonOverlappingTakeOver =
+      takeOver && (takeOver.index >= pityEnd || takeOver.index + takeOver[0].length <= pityStart)
+        ? toSpan(draft, takeOver)
+        : null;
+    return {
+      span: toSpan(draft, pityWord),
+      extra: nonOverlappingTakeOver,
+      zone: 'pity',
+      move: 'offer-choice',
+    };
+  }
+
+  return {
+    span: toSpan(draft, takeOver!),
+    extra: null,
+    zone: 'pity',
+    move: 'offer-choice',
+  };
 }
 
 export function coachRules(
@@ -129,9 +187,16 @@ export function coachRules(
   if (situation === 'opened') {
     const hit = findOpenedMatch(draft);
     if (hit) {
-      return { highlight: hit.span, sigh: null, move: hit.move, zone: hit.zone, source };
+      return {
+        highlight: hit.span,
+        extra: hit.extra,
+        sigh: null,
+        move: hit.move,
+        zone: hit.zone,
+        source,
+      };
     }
-    return { highlight: null, sigh: null, move: 'ask-one-thing', zone: 'equal', source };
+    return { highlight: null, extra: null, sigh: null, move: 'ask-one-thing', zone: 'equal', source };
   }
 
   const matches = heavyPhrases
@@ -157,6 +222,7 @@ export function coachRules(
 
   return {
     highlight: first ? toSpan(draft, first.match) : null,
+    extra: null,
     sigh,
     move: first?.move ?? (situation === 'numb' ? 'offer-to-stay' : 'ask-one-thing'),
     zone: null,
@@ -170,7 +236,7 @@ export function checkRewriteRules(situation: SituationId, text: string): NodResu
     if (hit) {
       return { nod: false, zone: hit.zone, source: 'rules' };
     }
-    const equal = CHOICE_OR_THANKS.test(text) || CHOICE_QUESTION.test(text);
+    const equal = OFFER_CHOICE.test(text) || CHOICE_OR.test(text);
     const zone: BeamZone | null = equal ? 'equal' : null;
     return { nod: zone === 'equal', zone, source: 'rules' };
   }
