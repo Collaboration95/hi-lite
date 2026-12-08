@@ -15,7 +15,7 @@ When a friend texts *"I'm so done lol"* at 1:14 am, you freeze and type *"don't 
 1. **Pick the situation or tap I'm worried.** Choose a chip (`heavy text`, `they opened up`, `exhausted / numb`, `family / NS`), or tap **I'm worried they may be unsafe** to jump straight to the crisis bridge before any typing.
 2. **Type your own draft.** Write only your reply—their text stays out, backed by an on-device paste blocker and safety gate.
 3. **See one highlight and one move.** Nib highlights one phrase in your draft and holds up one move card, or tips the Balance Beam toward Pity when a friend opens up. There is no rewrite button.
-4. **Rewrite in your own voice.** Edit until it sounds like you—Nib nods and the beam levels—then copy to WhatsApp and send it yourself.
+4. **Rewrite in your own voice.** Edit until it sounds like you—Nib nods and the beam levels—then tap **copy reply**, paste it into your chat and send it yourself.
 5. **Worried about their safety?** Tap **Talk to a person now** on any screen to open the crisis bridge: **995** first for immediate danger, **SOS 1767**, **SOS CareText** WhatsApp **9151 1767**, and **mindline 1771** (WhatsApp **+65 6669 1771**).
 
 **Printable table game:** run the 20-minute **Marker & Beam** card at `/card.html` ([live printable card ↗](https://hi-lite.54-251-104-130.sslip.io/card.html)).
