@@ -874,6 +874,10 @@
   margin-top: 24px;
 }
 
+.stage-wide .phone-stage .sent .sent-reply-slot {
+  min-height: 142px;
+}
+
 .stage-wide .phone-stage .sent .bubble {
   max-width: 82%;
   padding: 18px 24px 14px;
@@ -1615,6 +1619,10 @@
   .stage-wide .phone-stage .sent .bubbles {
     gap: 16px;
     margin-top: 16px;
+  }
+
+  .stage-wide .phone-stage .sent .sent-reply-slot {
+    min-height: 123px;
   }
 
   .stage-wide .phone-stage .sent .bubble {

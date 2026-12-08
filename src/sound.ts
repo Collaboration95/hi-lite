@@ -12,6 +12,23 @@ let audioCtx: AudioContext | null = null;
 let noiseBuf: AudioBuffer | null = null;
 let muted = false;
 let popSuppressed = false;
+const activeSources = new Set<AudioScheduledSourceNode>();
+const activeGains = new Set<GainNode>();
+
+function trackSource<T extends AudioScheduledSourceNode>(src: T, gain?: GainNode): T {
+  activeSources.add(src);
+  if (gain) activeGains.add(gain);
+  const cleanup = () => {
+    activeSources.delete(src);
+    if (gain) activeGains.delete(gain);
+  };
+  if (typeof src.addEventListener === 'function') {
+    src.addEventListener('ended', cleanup, { once: true });
+  } else {
+    src.onended = cleanup;
+  }
+  return src;
+}
 
 function getContext(): AudioContext | null {
   if (typeof window === 'undefined') return null;
@@ -56,9 +73,11 @@ function playNoise(ctx: AudioContext, t: number, dur: number, chain: AudioNode[]
   }
   const src = ctx.createBufferSource();
   src.buffer = noiseBuf;
+  const g = gainEnv(ctx, t, env);
+  trackSource(src, g);
   let node: AudioNode = src;
   for (const next of chain) node = node.connect(next);
-  node.connect(gainEnv(ctx, t, env)).connect(ctx.destination);
+  node.connect(g).connect(ctx.destination);
   src.start(t);
   src.stop(t + dur);
 }
@@ -70,7 +89,9 @@ function playTone(
   const osc = ctx.createOscillator();
   osc.type = type;
   expCurve(osc.frequency, t, freq);
-  (filter ? osc.connect(filter) : osc).connect(gainEnv(ctx, t, env)).connect(ctx.destination);
+  const g = gainEnv(ctx, t, env);
+  trackSource(osc, g);
+  (filter ? osc.connect(filter) : osc).connect(g).connect(ctx.destination);
   osc.start(t);
   osc.stop(t + dur);
   return osc;
@@ -96,6 +117,31 @@ function withAudio(play: (ctx: AudioContext, t: number, v: number) => void): voi
 export function setMuted(value: boolean): void { muted = Boolean(value); }
 export function isMuted(): boolean { return muted; }
 export function setPopSuppressed(value: boolean): void { popSuppressed = Boolean(value); }
+
+/** Immediately stop and disconnect any in-flight sound effects (e.g. when the crisis bridge opens). */
+export function stopAllSounds(): void {
+  if (!activeSources.size && !activeGains.size) return;
+  const sources = Array.from(activeSources);
+  const gains = Array.from(activeGains);
+  activeSources.clear();
+  activeGains.clear();
+  const now = audioCtx && audioCtx.state !== 'closed' ? audioCtx.currentTime : 0;
+  for (const g of gains) {
+    try {
+      g.gain.cancelScheduledValues(now);
+      g.gain.setValueAtTime(EPS, now);
+      g.disconnect();
+    } catch { /* never throw */ }
+  }
+  for (const src of sources) {
+    try {
+      src.stop(now);
+    } catch { /* already stopped or unstarted */ }
+    try {
+      src.disconnect();
+    } catch { /* never throw */ }
+  }
+}
 
 /** Call on the first user gesture to create and resume the shared AudioContext. */
 export function unlockAudio(): void {
@@ -126,7 +172,7 @@ export function squeak(scale = 1): void {
       [[0, 1950], [0.13 * s, 2780], [0.26 * s, 2580], [0.39 * s, 2920], [0.52 * s, 2380]],
       [[0.014 * s, 0.095 * v], [0.43 * s, 0.08 * v], [0.53 * s, EPS]], soft,
     );
-    const lfo = ctx.createOscillator();
+    const lfo = trackSource(ctx.createOscillator());
     lfo.frequency.setValueAtTime(34, t);
     const depth = ctx.createGain();
     depth.gain.setValueAtTime(95, t);

@@ -52,6 +52,7 @@ export default function SentScreen({
   });
   const mountedSent = useRef(sent);
   const [step, setStep] = useState(() => (sent && showReply ? 2 : 0));
+  const [showDots, setShowDots] = useState(false);
 
   useEffect(() => {
     if (sentProp === undefined) {
@@ -60,25 +61,34 @@ export default function SentScreen({
     if (!sentProp) {
       mountedSent.current = false;
       setStep(0);
+      setShowDots(false);
     }
   }, [situation, text, sentProp]);
 
   useEffect(() => {
     if (!sent || !showReply) {
       setStep(0);
+      setShowDots(false);
       return;
     }
     if (calm || mountedSent.current) {
       mountedSent.current = false;
       setStep(2);
+      setShowDots(false);
       return;
     }
     setStep(0);
-    const a = window.setTimeout(() => setStep(1), 180);
+    setShowDots(false);
+    const a = window.setTimeout(() => {
+      setStep(1);
+      setShowDots(true);
+    }, 180);
     const b = window.setTimeout(() => setStep(2), 700);
+    const c = window.setTimeout(() => setShowDots(false), 840);
     return () => {
       window.clearTimeout(a);
       window.clearTimeout(b);
+      window.clearTimeout(c);
     };
   }, [sent, showReply, calm]);
 
@@ -114,21 +124,25 @@ export default function SentScreen({
           </div>
         )}
 
-        {sent && showReply && step === 1 && (
-          <div className="bubble them typing" aria-hidden="true">
-            <i />
-            <i />
-            <i />
-          </div>
-        )}
+        {sent && showReply && (
+          <div className="sent-reply-slot">
+            {showDots && (
+              <div className={`bubble them typing${step === 2 ? ' is-exiting' : ''}`} aria-hidden="true">
+                <i />
+                <i />
+                <i />
+              </div>
+            )}
 
-        {sent && showReply && step === 2 && (
-          <div className="bubble them reply sent-reply" data-testid="friend-reply">
-            <span className="bubble-drama" data-testid="dramatised">
-              dramatised
-            </span>
-            <span className="bubble-reply-text">{friendReply}</span>
-            <time>{replyTime}</time>
+            {step === 2 && (
+              <div className="bubble them reply sent-reply" data-testid="friend-reply">
+                <span className="bubble-drama" data-testid="dramatised">
+                  dramatised
+                </span>
+                <span className="bubble-reply-text">{friendReply}</span>
+                <time>{replyTime}</time>
+              </div>
+            )}
           </div>
         )}
 
