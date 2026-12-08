@@ -54,3 +54,4 @@ Click, → or Space: next · ← back · 0: empty intro (press once to play the 
 
 - 00:52 SGT: appendix card 2 headline now says "Your real draft never leaves the phone" (R8 judge panel flagged the old line as clashing with cloud practice). media/deck.pdf refreshed.
 - 01:12 SGT: R8c app screens; privacy card mentions the saved-count line. media/deck.pdf refreshed.
+- 02:31 SGT: R10b app screens. Build loop's video pipeline now reads pitch/script.txt and media/deck.pdf pp.1–12, so keep script markers and page order stable.
