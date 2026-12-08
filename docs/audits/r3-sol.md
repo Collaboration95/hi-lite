@@ -1,0 +1,9 @@
+# R3 Sol re-audit (local) — projector 7/10 (was 5), wow in 1080p video 6/10. Round-1: 6 fixed, 5 partly.
+Orchestrator verdicts in [brackets].
+1. Disclosure coach → edit: beam levels 0.61 s into demo typing; label at 2.09 s; clack at 2.58 s on a flat plank. Lock the pivot position across coach → rewrite at each viewport; in demo keep 15° through typing, then 500 ms to 0° only when the finished edit qualifies; clack + Nib nod + active label on the same frame; Nib feet/size fixed. [ACCEPT — Beam + Rewrite/App: evaluate nod only when typing finished (debounce ≥600 ms after last keystroke), not mid-typing]
+2. Heavy coach sweep: Nib travels through "can already" (line 2) while the mark grows on line 1. Tip 3 px below the marked baseline, 10 px lime stroke behind the words over 550 ms; reserve a 44 px lane under the marked line at 390 px; squeak onset at first contact. [ACCEPT]
+3. Stage draft → coach → edit: sentence jumps (760 centred → 610 left card → 36 px editor). At 1080p one 820 px text column + 520 px art column, 64 px gap; first baseline y≈350, 44 px type in all three states; "on-device rules" 16 px above the field. [ACCEPT]
+4. Bridge: 995 directly under the 44 px back row on mobile (before Nib/heading); at 1200×700 a 64 px emergency row + two-column body (contacts left, steps right), everything above y=670. [ACCEPT — Nib + heading move below 995]
+5. Sent: add a composer with the copied text and a 56 px "send in demo" button; outgoing bubble on tap; ~700 ms then the friend's dramatised reply. [ACCEPT]
+6. Stage: Nib's hand overlaps the card's lower-right by 12 px; on dismiss hold quote/beam in place, Nib → ready, CTA 24 px below. Drop "equal teammate, not porcelain". [ACCEPT]
+7. Practice: "checking practice draft…" while pending, start the animation when the result arrives. [ACCEPT]
