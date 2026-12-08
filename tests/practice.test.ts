@@ -5,6 +5,7 @@ import { PRACTICE } from '../src/practice.ts';
 import { MOVES, SITUATIONS } from '../src/moves.ts';
 import { coachRules } from '../src/coach.ts';
 import { classify } from '../src/safety.ts';
+import { buildPracticeSystemPrompt } from '../src/prompts.ts';
 
 const VALID_MOVE_IDS = new Set(Object.keys(MOVES));
 const VALID_SITUATION_IDS = new Set(SITUATIONS.map((s) => s.id));
@@ -88,5 +89,19 @@ describe('PRACTICE scenarios', () => {
 
     const rawSource = readFileSync(new URL('../src/practice.ts', import.meta.url), 'utf8');
     assert.ok(!PHONE_LIKE_DIGITS.test(rawSource), 'phone-like digits found in src/practice.ts source');
+  });
+
+  it('builds situation-specific prompts with allowed moves per scenario', () => {
+    for (const s of PRACTICE.filter((item) => !item.safetyDrill)) {
+      const prompt = buildPracticeSystemPrompt(s.situation);
+      assert.match(prompt, /Never write or suggest a reply/i);
+      if (s.situation === 'opened') {
+        assert.match(prompt, /"zone": "pity", "moveId": "offer-choice"/);
+        assert.match(prompt, /"zone": "avoid", "moveId": "keep-them-in"/);
+      } else {
+        assert.match(prompt, /"zone" MUST ALWAYS be null/);
+        assert.match(prompt, /never "offer-choice" or "keep-them-in"/);
+      }
+    }
   });
 });
