@@ -47,3 +47,4 @@ One line per round or heartbeat. Newest last. Times SGT.
 - 00:17 · heartbeat: R7a + Astra R7 running; not BLOCKED; nothing to start.
 - 00:18 · R7 Astra 6/10 (docs/audits/r7-astra.md; 67/83 drafts pass). R7b Neon launched on all 8 issues (owns safety/coach/App/Coach/Rewrite; R7a owns Practice/Sent/Beam). Decision: helper's direct question 'are you thinking about suicide?' is a recognised direct ask (no modal, calm help line), per our own HEAVY_CUE.
 - 00:30 · R7a merged (practice beam unscored during check-in, approval on equal landing, 'sent in this demo' badge). 394 tests ✓ · build ✓ · shots ✓ · secrets ✓. R7b running.
+- 00:34 · R7b merged (424 tests ✓, shots ✓, secrets ✓). MILESTONE DEPLOY main@33f29bc live ✓. Launching R8 audits (Sol, Astra, Neon judges) on local preview.

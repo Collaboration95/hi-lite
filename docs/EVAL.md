@@ -61,3 +61,4 @@
 2. Withdrawn offers/exclusion and sarcasm still praised; neutral thanks gets a pity title.
 3. Long drafts push edit/help off-screen on phone.
 **Next:** R7a (Sol: practice beam during check-in, approval on landing, sent badge) + R7b (Astra: safety, state binding, long drafts, exclusion/sarcasm, direct-ask question, ack cue, Singlish variants).
+**R7 shipped (main@33f29bc, milestone deploy, live):** R7a (practice beam unscored during check-in, approval on equal landing, "sent in this demo") + R7b (third-person / not-waking-up safety phrases, approval bound to exact text + calm return after bridge, long drafts scroll on phone, exclusion/withdrawn offers + sarcasm → avoid, direct helper question = calm direct-ask line, neutral thanks → "keep them in", Singlish/punctuation variants). 424 tests, shots ok; live: third-person unsafe → 422 safety, choice → equal, whole-project takeover → pity.
