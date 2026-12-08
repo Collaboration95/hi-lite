@@ -44,3 +44,11 @@
 2. No fresh judge-panel score since R1.
 3. Sol/Astra have not seen R5/R5b.
 **Next:** R6 re-audits (Sol, Astra, 5-persona judges) on local preview → R6 fixes.
+
+## Round 6 · audits 23:55 SGT · v2@local preview (main@d621016 live)
+**Scores:** Neon 5-judge panel 8.19/10 combined (R1 7.51), PS 8.86 (R1 8.40) · Sol 8/10 projector, 8.5/10 video · Astra 6/10 (new safety + praise gaps).
+**Top 3 weaknesses**
+1. Safety-gate phrase gaps ("can't keep myself safe tonight", "don't want to live", "better off dead", …) and bridge bypass after Back.
+2. Off-script drafts mis-scored: sarcasm/ultimatum praised, ambiguous risk praised, "thanks" → pity; common Singlish minimisers/warm replies not covered.
+3. Projector polish: practice 1280×720 crop, disclosure card covers beam, tiny stage sweep Nib.
+**Next:** R6a (Sol fixes), R6b (Astra trust), R6c (/api/llm rate limit + card link) → R6d judges' remaining items (extra safety phrases, Singlish rules, ?chip deep link, in-app card link).
