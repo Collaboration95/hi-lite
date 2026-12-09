@@ -7,7 +7,7 @@ Status: **FINAL** (04:55 SGT, 9 Dec). The app is frozen and live at main@f14de00
 | Deliverable | Where | Status |
 |---|---|---|
 | Slide deck (PDF) | `media/deck.pdf` (slides session, `pitch/`) | Current 32dda37. The slides session may refresh it at 09:30 (e.g. team name) |
-| Presentation video, ≤5 min | `media/hi-lite-presentation.mp4` (+ `media/hi-lite-presentation.srt`) | Done: 4:55, 12.7 MB, −16 LUFS, word-aligned soft English subs, 36 s demo splice, deck 32dda37. Re-render only if the deck or script changes (e.g. team name) |
+| Presentation video, ≤5 min | `media/hi-lite-presentation.mp4` (+ `media/hi-lite-presentation.srt`) | Done: 4:55, 12.7 MB, −16 LUFS, word-aligned soft English subs, 36 s demo splice, deck e2f8006 (12 pp, no on-slide labels; demo splice keeps its overlay). Re-render only if the deck or script changes (e.g. team name) |
 | Product demo video, 45 s | `media/hi-lite-demo.mp4` | Done: 45 s, 2.8 MB |
 | Walkthrough video, 82 s | `media/hi-lite-walkthrough.mp4` | Done: 82 s, 4.3 MB, with callouts |
 | Live app | https://hi-lite.54-251-104-130.sslip.io/ | Live at main@f14de00 (R11d). Live UAT logged in `docs/audits/uat-live.md` |
