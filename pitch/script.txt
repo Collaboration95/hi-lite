@@ -42,4 +42,4 @@ IF YOU'RE RUNNING LONG
 On slide 10, skip the HPB sentence. The 70% figure on slide 2 is on screen, not spoken. Never cut slide 6.
 
 KEYS
-Click, right arrow or space: next. 0: empty intro. 1 to 9: jump to slides 1 to 9. Slides 10 and 11 and the appendix: arrow keys from 9. On the appendix, 1 to 9 and 0 open the cards; Esc closes; Home or left arrow leaves. n: notes. f: fullscreen.
+Click, right arrow or space: next. 0: empty intro. 1 to 9: jump to slides 1 to 9. Slides 10 and 11: arrow keys from 9. n: notes. f: fullscreen.
