@@ -6,7 +6,7 @@
 
 When a friend texts *"I'm so done lol"* at 1:14 am, you freeze and type *"don't stress bro, sleep early can already"*. **Hi-Lite highlights one phrase in your draft and holds up one listening move.** There is no rewrite button—you reply in your own voice, or open the crisis bridge to bring in a human together.
 
-[**Live app ↗**](https://hi-lite.54-251-104-130.sslip.io/) · [**Slides ↗**](media/deck.pdf) · [**Presentation video (4:55) ↗**](media/hi-lite-presentation.mp4) · [**Demo (45 s) ↗**](media/hi-lite-demo.mp4) · [**Walkthrough (82 s) ↗**](media/hi-lite-walkthrough.mp4)
+[**Live app ↗**](https://hi-lite.18-139-127-128.sslip.io/) · [**Slides ↗**](media/deck.pdf) · [**Presentation video (4:55) ↗**](media/hi-lite-presentation.mp4) · [**Demo (45 s) ↗**](media/hi-lite-demo.mp4) · [**Walkthrough (82 s) ↗**](media/hi-lite-walkthrough.mp4)
 
 <sub>All videos are 1920×1080. The presentation has soft English subtitles, also provided as [hi-lite-presentation.srt](media/hi-lite-presentation.srt). Chats in the videos are dramatised and labelled as such. Music credits: [scripts/media/CREDITS.md](scripts/media/CREDITS.md).</sub>
 
@@ -20,7 +20,7 @@ When a friend texts *"I'm so done lol"* at 1:14 am, you freeze and type *"don't 
 4. **Rewrite in your own voice.** Edit until it sounds like you—Nib nods and the beam levels—then tap **copy reply**, paste it into your chat and send it yourself.
 5. **Worried about their safety?** Tap **Talk to a person now** on any screen to open the crisis bridge: **995** first for immediate danger, **SOS 1767**, **SOS CareText** WhatsApp **9151 1767**, and **mindline 1771** (WhatsApp **+65 6669 1771**).
 
-**Printable table game:** run the 20-minute **Marker & Beam** card at `/card.html` ([live printable card ↗](https://hi-lite.54-251-104-130.sslip.io/card.html)).
+**Printable table game:** run the 20-minute **Marker & Beam** card at `/card.html` ([live printable card ↗](https://hi-lite.18-139-127-128.sslip.io/card.html)).
 
 ## Inside
 
@@ -47,7 +47,7 @@ npm test             # unit and safety gate tests
 npm run shots        # headless flow screenshots
 ```
 
-**Deploy:** runs on AWS Lightsail via `deploy/deploy.sh <git-ref>` — see [deploy/README.md](deploy/README.md).
+See the [current Lightsail hosting notes](deploy/README.md) for the live URLs and health checks.
 
 ## Safety and privacy
 
